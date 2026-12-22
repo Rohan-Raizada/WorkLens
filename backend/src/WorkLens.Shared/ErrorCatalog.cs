@@ -39,6 +39,11 @@ public static class ErrorCatalog
             new() { Code = ErrorCodes.Unauthorized, HttpStatus = StatusUnauthorized, Title = "Unauthorized", TypeSlug = "unauthorized", Detail = "Authentication is required to access this resource." },
             new() { Code = ErrorCodes.Forbidden, HttpStatus = StatusForbidden, Title = "Forbidden", TypeSlug = "forbidden", Detail = "You do not have permission to perform this action." },
             new() { Code = ErrorCodes.UnknownField, HttpStatus = StatusUnprocessableEntity, Title = "Unknown field", TypeSlug = "unknown-field", Detail = "The request contains an unexpected field." },
+            new() { Code = ErrorCodes.PageSizeTooLarge, HttpStatus = StatusUnprocessableEntity, Title = "Page size too large", TypeSlug = "page-size-too-large", Detail = "The requested page size exceeds the maximum allowed limit." },
+            new() { Code = ErrorCodes.SortFieldInvalid, HttpStatus = StatusUnprocessableEntity, Title = "Invalid sort field", TypeSlug = "sort-field-invalid", Detail = "The requested sort field is not supported for this resource." },
+            new() { Code = ErrorCodes.FilterFieldInvalid, HttpStatus = StatusUnprocessableEntity, Title = "Invalid filter field", TypeSlug = "filter-field-invalid", Detail = "The requested filter field is not supported for this resource." },
+            new() { Code = ErrorCodes.FilterOperatorInvalid, HttpStatus = StatusUnprocessableEntity, Title = "Invalid filter operator", TypeSlug = "filter-operator-invalid", Detail = "The requested filter operator is not supported." },
+            new() { Code = ErrorCodes.InvalidCursor, HttpStatus = StatusUnprocessableEntity, Title = "Invalid cursor", TypeSlug = "invalid-cursor", Detail = "The pagination cursor is invalid or has been modified." },
         ];
 
         return items.ToDictionary(entry => entry.Code, StringComparer.Ordinal);
