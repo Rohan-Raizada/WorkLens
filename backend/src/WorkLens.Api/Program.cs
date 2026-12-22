@@ -1,12 +1,15 @@
 using WorkLens.Api;
+using WorkLens.Api.Errors;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddWorkLensErrorHandling(builder.Configuration);
 builder.Services.AddControllers();
 builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 
+app.UseWorkLensErrorHandling();
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
