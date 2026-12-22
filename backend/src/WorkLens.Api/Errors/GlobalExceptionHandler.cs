@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using WorkLens.Shared;
 
@@ -28,6 +29,7 @@ public sealed partial class GlobalExceptionHandler(
         return exception switch
         {
             DomainException domain => MapDomainException(domain),
+            DbUpdateConcurrencyException => FromCode(ErrorCodes.ConcurrencyConflict),
             BadHttpRequestException badRequest => MapBadHttpRequest(badRequest),
             JsonException => FromCode(ErrorCodes.MalformedRequest),
             UnauthorizedAccessException => FromCode(ErrorCodes.Forbidden),

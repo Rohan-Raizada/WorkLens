@@ -57,3 +57,7 @@ dotnet_diagnostic.CA1062.severity = none
 [backend/tests/**.cs]
 dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.S1144.severity = none
+
+# EF Core generated migrations are tool-generated; exclude style and analyzer noise on them.
+[**/Migrations/*.cs]
+generated_code = true

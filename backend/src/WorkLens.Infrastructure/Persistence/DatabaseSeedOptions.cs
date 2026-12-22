@@ -1,0 +1,18 @@
+namespace WorkLens.Infrastructure.Persistence;
+
+/// <summary>
+/// Optional bootstrap administrator settings loaded from user-secrets or environment variables.
+/// Passwords must never be committed to source control.
+/// </summary>
+public sealed class DatabaseSeedOptions
+{
+    public const string SectionName = "Seed";
+
+    public string? AdminEmail { get; set; }
+
+    public string AdminDisplayName { get; set; } = "System Administrator";
+
+    public string AdminEmployeeCode { get; set; } = "SYS-001";
+
+    public string? AdminPassword { get; set; }
+}
