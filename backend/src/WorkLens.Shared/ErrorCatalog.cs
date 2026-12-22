@@ -1,0 +1,46 @@
+namespace WorkLens.Shared;
+
+/// <summary>Single source of truth mapping every <see cref="ErrorCodes"/> value to ProblemDetails metadata.</summary>
+public static class ErrorCatalog
+{
+    private const int StatusBadRequest = 400;
+    private const int StatusUnauthorized = 401;
+    private const int StatusForbidden = 403;
+    private const int StatusNotFound = 404;
+    private const int StatusConflict = 409;
+    private const int StatusUnsupportedMediaType = 415;
+    private const int StatusUnprocessableEntity = 422;
+    private const int StatusPreconditionRequired = 428;
+    private const int StatusInternalServerError = 500;
+
+    private static readonly Dictionary<string, ErrorCatalogEntry> Entries = CreateEntries();
+
+    public static IReadOnlyCollection<ErrorCatalogEntry> All => Entries.Values;
+
+    public static ErrorCatalogEntry Resolve(string errorCode)
+    {
+        return Entries.TryGetValue(errorCode, out var entry)
+            ? entry
+            : Entries[ErrorCodes.InternalError];
+    }
+
+    private static Dictionary<string, ErrorCatalogEntry> CreateEntries()
+    {
+        ErrorCatalogEntry[] items =
+        [
+            new() { Code = ErrorCodes.InternalError, HttpStatus = StatusInternalServerError, Title = "Internal server error", TypeSlug = "internal-error", Detail = "An unexpected error occurred." },
+            new() { Code = ErrorCodes.ValidationFailed, HttpStatus = StatusUnprocessableEntity, Title = "Validation failed", TypeSlug = "validation-failed", Detail = "One or more fields are invalid." },
+            new() { Code = ErrorCodes.MalformedRequest, HttpStatus = StatusBadRequest, Title = "Malformed request", TypeSlug = "malformed-request", Detail = "The request could not be parsed." },
+            new() { Code = ErrorCodes.UnsupportedMediaType, HttpStatus = StatusUnsupportedMediaType, Title = "Unsupported media type", TypeSlug = "unsupported-media-type", Detail = "The request content type is not supported." },
+            new() { Code = ErrorCodes.RouteNotFound, HttpStatus = StatusNotFound, Title = "Route not found", TypeSlug = "route-not-found", Detail = "The requested endpoint does not exist." },
+            new() { Code = ErrorCodes.ResourceNotFound, HttpStatus = StatusNotFound, Title = "Resource not found", TypeSlug = "resource-not-found", Detail = "The requested resource was not found." },
+            new() { Code = ErrorCodes.ConcurrencyConflict, HttpStatus = StatusConflict, Title = "Concurrency conflict", TypeSlug = "concurrency-conflict", Detail = "The resource was modified by someone else." },
+            new() { Code = ErrorCodes.PreconditionRequired, HttpStatus = StatusPreconditionRequired, Title = "Precondition required", TypeSlug = "precondition-required", Detail = "An If-Match header with the current version is required." },
+            new() { Code = ErrorCodes.Unauthorized, HttpStatus = StatusUnauthorized, Title = "Unauthorized", TypeSlug = "unauthorized", Detail = "Authentication is required to access this resource." },
+            new() { Code = ErrorCodes.Forbidden, HttpStatus = StatusForbidden, Title = "Forbidden", TypeSlug = "forbidden", Detail = "You do not have permission to perform this action." },
+            new() { Code = ErrorCodes.UnknownField, HttpStatus = StatusUnprocessableEntity, Title = "Unknown field", TypeSlug = "unknown-field", Detail = "The request contains an unexpected field." },
+        ];
+
+        return items.ToDictionary(entry => entry.Code, StringComparer.Ordinal);
+    }
+}
