@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\WorkLens.Application\WorkLens.Application.csproj" />
+    <ProjectReference Include="..\WorkLens.Infrastructure\WorkLens.Infrastructure.csproj" />
+    <ProjectReference Include="..\WorkLens.Shared\WorkLens.Shared.csproj" />
+  </ItemGroup>
+</Project>

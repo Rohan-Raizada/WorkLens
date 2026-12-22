@@ -1,0 +1,30 @@
+# build output
+bin/
+obj/
+dist/
+coverage/
+TestResults/
+*.log
+# dependencies
+node_modules/
+# IDE
+.vs/
+.idea/
+*.user
+*.suo
+# secrets and local config
+.env
+.env.*
+!.env.example
+*.pfx
+*.snk
+*.pem
+*.key
+id_rsa*
+appsettings.*.local.json
+secrets.json
+# OS
+.DS_Store
+Thumbs.db
+# tracker backups
+~$*.xlsx
