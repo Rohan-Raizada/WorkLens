@@ -1,8 +1,14 @@
 using WorkLens.Api;
 using WorkLens.Api.Errors;
+using WorkLens.Api.Security;
+using WorkLens.Domain.Common;
+using WorkLens.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUserContext, HttpCurrentUserContext>();
+builder.Services.AddWorkLensInfrastructure(builder.Configuration);
 builder.Services.AddWorkLensErrorHandling(builder.Configuration);
 builder.Services.AddControllers();
 builder.Services.AddHealthChecks();

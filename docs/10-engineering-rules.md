@@ -69,8 +69,8 @@ Install the hooks once per clone: `node scripts/setup.mjs`. The hooks run `scrip
 - **Branch model:**
   - `main`: releasable branch; updated only by reviewed PR from `dev` (or urgent hotfix PR).
   - `dev`: integration branch with the latest verified code.
-  - Working branches (`feature/<ID>-short-name`, `fix/<ID>-short-name`, `chore/short-name`, `docs/short-name`) branch from the latest `dev` and open PRs back into `dev`. IDs look like `TSK-05` or `AUTH-01`.
-- **Commits:** `type(scope): subject` with type in `feat|fix|test|refactor|docs|chore|build|ci|perf`, scope = module or feature ID, subject in the imperative, under 72 characters. Example: `feat(tasks): TSK-05 enforce transition rules`. Tests-first commits use `test(...)`.
+  - Working branches (`feature/short-name`, `fix/short-name`, `chore/short-name`, `docs/short-name`) branch from the latest `dev` and open PRs back into `dev`. Use plain-English names (e.g., `feature/database-foundation`, `feature/login-and-permissions`) and list tracker IDs in the PR description.
+- **Commits:** `type(scope): subject` with type in `feat|fix|test|refactor|docs|chore|build|ci|perf`, scope = module name, subject in the imperative, under 72 characters. Example: `feat(tasks): enforce task status transition rules`. Tests-first commits use `test(...)`.
 - **Commit hygiene:** each commit builds and passes the unit tests; no "wip" commits on shared branches; never commit generated files, build output or logs.
 - **PRs:** template is mandatory; link the tracker row and scenario IDs; target `dev` (or `main` when promoting a release from `dev`); squash merge feature PRs with the PR title as the Conventional Commit (use a regular merge commit when promoting `dev` -> `main` so history stays aligned); delete feature branches after merge.
 - **`main` and `dev` protection** (set on GitHub): PR required, 1 review, required status checks, up to date, no force-push, no direct push.

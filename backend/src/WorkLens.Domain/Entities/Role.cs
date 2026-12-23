@@ -1,0 +1,17 @@
+using WorkLens.Domain.Common;
+
+namespace WorkLens.Domain.Entities;
+
+/// <summary>A role is a named bundle of permissions managed in the role editor (EMP-08).</summary>
+public sealed class Role : AuditableEntityBase
+{
+    public required string Name { get; set; }
+
+    public string Description { get; set; } = string.Empty;
+
+    public bool IsSystemProtected { get; init; }
+
+    public int PermissionVersion { get; set; } = 1;
+
+    public ICollection<RolePermissionGrant> RolePermissions { get; } = [];
+}
