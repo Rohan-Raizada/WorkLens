@@ -14,4 +14,9 @@ public static class ErrorCodes
     public const string Unauthorized = "UNAUTHORIZED";
     public const string Forbidden = "FORBIDDEN";
     public const string UnknownField = "UNKNOWN_FIELD";
+    public const string PageSizeTooLarge = "PAGE_SIZE_TOO_LARGE";
+    public const string SortFieldInvalid = "SORT_FIELD_INVALID";
+    public const string FilterFieldInvalid = "FILTER_FIELD_INVALID";
+    public const string FilterOperatorInvalid = "FILTER_OPERATOR_INVALID";
+    public const string InvalidCursor = "INVALID_CURSOR";
 }
