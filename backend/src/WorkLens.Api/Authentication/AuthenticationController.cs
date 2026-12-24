@@ -12,6 +12,7 @@ namespace WorkLens.Api.Authentication;
 [Route("api/v1/auth")]
 public sealed class AuthenticationController(
     IAuthenticationService authenticationService,
+    IPasswordChangeService passwordChangeService,
     ICurrentUserContext currentUserContext,
     ProblemDetailsWriter problemDetailsWriter) : ControllerBase
 {
@@ -80,6 +81,33 @@ public sealed class AuthenticationController(
 
         var outcome = await authenticationService.GetCurrentUserAsync(currentUserContext.UserId.Value, cancellationToken);
         return outcome.IsFailure ? ToProblemResult(outcome.Error) : Ok(outcome.Value);
+    }
+
+    [HttpGet("password-policy")]
+    [Authorize(Policy = AuthConstants.AuthenticatedPolicyName)]
+    public IActionResult GetPasswordPolicy() =>
+        Ok(new { PasswordPolicy.MinLength, PasswordPolicy.MaxLength });
+
+    [HttpPost("change-password")]
+    [Authorize(Policy = AuthConstants.AuthenticatedPolicyName)]
+    public async Task<IActionResult> ChangePasswordAsync(
+        [FromBody] ChangePasswordRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!currentUserContext.UserId.HasValue)
+        {
+            var entry = ErrorCatalog.Resolve(ErrorCodes.Unauthorized);
+            return ToProblemResult(new Error(entry.Code, entry.MessageKey));
+        }
+
+        var outcome = await passwordChangeService.ChangeAsync(currentUserContext.UserId.Value, request, cancellationToken);
+        if (outcome.IsFailure)
+        {
+            return ToProblemResult(outcome.Error);
+        }
+
+        AppendRefreshCookie(outcome.Value.RefreshToken, outcome.Value.RefreshExpiresUtc);
+        return Ok(outcome.Value.Payload);
     }
 
     private void AppendRefreshCookie(string rawRefreshToken, DateTime expiresUtc)

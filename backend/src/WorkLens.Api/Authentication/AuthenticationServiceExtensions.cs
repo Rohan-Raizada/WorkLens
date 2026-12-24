@@ -29,6 +29,7 @@ public static class AuthenticationServiceExtensions
         services.AddSingleton<IAccessTokenGenerator, JwtAccessTokenGenerator>();
         services.AddScoped<IPermissionLookup, PermissionLookup>();
         services.AddScoped<IAuthenticationService, AuthenticationService>();
+        services.AddScoped<IPasswordChangeService, PasswordChangeService>();
         services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
         services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
 

@@ -26,4 +26,7 @@ public static class ErrorCodes
     public const string AuthClientHeaderMissing = "AUTH_CLIENT_HEADER_MISSING";
     public const string AuthTokenStale = "AUTH_TOKEN_STALE";
     public const string AuthPasswordChangeRequired = "AUTH_PASSWORD_CHANGE_REQUIRED";
+    public const string AuthCurrentPasswordInvalid = "AUTH_CURRENT_PASSWORD_INVALID";
+    public const string AuthPasswordPolicyViolation = "AUTH_PASSWORD_POLICY_VIOLATION";
+    public const string AuthPasswordUnchanged = "AUTH_PASSWORD_UNCHANGED";
 }

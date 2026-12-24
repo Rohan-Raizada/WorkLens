@@ -1,0 +1,88 @@
+import { ErrorCodes } from '@/shared/constants/errorCodes';
+
+/** All user-visible text, so it can be translated later (PLT-15). */
+export const Messages = {
+  appName: 'WorkLens',
+  signIn: 'Sign in',
+  signOut: 'Sign out',
+  signOutUnconfirmed:
+    'You are signed out on this screen, but the server could not be reached to end the session. Reconnect and reload this page to finish signing out.',
+  email: 'Email',
+  password: 'Password',
+  showPassword: 'Show password',
+  hidePassword: 'Hide password',
+  emailRequired: 'Enter a valid email address.',
+  passwordRequired: 'Enter your password.',
+  changePassword: 'Change password',
+  mustChange: 'You must set a new password before continuing.',
+  currentPassword: 'Current password',
+  newPassword: 'New password',
+  confirmPassword: 'Confirm new password',
+  passwordsDiffer: 'The passwords do not match.',
+  updatePassword: 'Update password',
+  cancel: 'Cancel',
+  accessDenied: 'Access denied',
+  accessDeniedDetail: 'You do not have permission to view this page.',
+  notFound: 'Page not found',
+  goHome: 'Go to the home page',
+  sessionExpired: 'Your session has expired',
+  signInAgain: 'Sign in again',
+  comingSoon: 'This screen has not been built yet.',
+  loadFailed: 'Your account could not be loaded.',
+  retry: 'Try again',
+  loading: 'Loading',
+  skipToContent: 'Skip to content',
+  mainNavigation: 'Main',
+  openMenu: 'Open menu',
+  signInSubtitle: 'Welcome back. Enter your work account to continue.',
+  accountHelp: 'No account or forgot your password? Ask your administrator.',
+  tagline: 'See the work clearly.',
+  highlightLog: 'Log your day in minutes',
+  highlightApprove: 'Timesheets your manager can trust',
+  highlightReport: 'Progress reports without the chasing',
+  useDarkMode: 'Use dark mode',
+  useLightMode: 'Use light mode',
+  capsLockOn: 'Caps Lock is on.',
+  toggleSidebar: 'Collapse or expand the sidebar',
+  sessionExpiredDetail: 'Sign in again to carry on where you left off.',
+  goodMorning: 'Good morning',
+  goodAfternoon: 'Good afternoon',
+  goodEvening: 'Good evening',
+  jumpTo: 'Jump to',
+  noShortcuts: 'Your role has no screens yet. Ask your administrator for access.',
+  passwordStrength: 'Password strength',
+  ruleMet: 'Met',
+  ruleNotMet: 'Not met',
+} as const;
+
+const errorMessages: Record<string, string> = {
+  [ErrorCodes.InvalidCredentials]: 'Email or password is incorrect, or the account is unavailable.',
+  [ErrorCodes.CurrentPasswordInvalid]: 'The current password is not correct.',
+  [ErrorCodes.PasswordUnchanged]: 'The new password must differ from the current one.',
+  [ErrorCodes.PasswordPolicyViolation]: 'The new password does not meet the password rules.',
+  [ErrorCodes.Network]: 'The server cannot be reached. Check your connection and try again.',
+};
+
+export const errorMessageFor = (code: string): string =>
+  errorMessages[code] ?? 'Something went wrong. Please try again.';
+
+export const violationMessages: Record<string, string> = {
+  MIN_LENGTH: 'It is too short.',
+  MAX_LENGTH: 'It is too long.',
+  REQUIRES_UPPER: 'Add an upper-case letter.',
+  REQUIRES_LOWER: 'Add a lower-case letter.',
+  REQUIRES_DIGIT: 'Add a number.',
+  REQUIRES_SYMBOL: 'Add a symbol.',
+  CONTAINS_USER_INFO: 'Do not use your name or email.',
+};
+
+const ruleLabels: Record<string, string> = {
+  REQUIRES_UPPER: 'An upper-case letter',
+  REQUIRES_LOWER: 'A lower-case letter',
+  REQUIRES_DIGIT: 'A number',
+  REQUIRES_SYMBOL: 'A symbol',
+  CONTAINS_USER_INFO: 'Not your name or email',
+};
+
+export const passwordRuleLabels = (code: string, minLength: number): string =>
+  ruleLabels[code] ?? `${minLength.toString()} characters or more`;

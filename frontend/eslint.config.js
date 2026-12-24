@@ -51,6 +51,8 @@ export default tseslint.config(
     ...testingLibrary.configs['flat/react'],
     rules: { ...testingLibrary.configs['flat/react'].rules, 'max-lines-per-function': 'off' },
   },
+  // The one place raw fetch is allowed.
+  { files: ['src/shared/api/apiClient.ts'], rules: { 'no-restricted-syntax': 'off' } },
   { files: ['*.config.{js,ts}'], ...tseslint.configs.disableTypeChecked },
   prettier,
 );

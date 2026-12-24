@@ -20,7 +20,7 @@ public class RefreshCookieTests
     {
         var context = new DefaultHttpContext();
         var problems = new ProblemDetailsWriter(Options.Create(new ErrorOptions()));
-        var controller = new AuthenticationController(new FailingAuthentication(errorCode), new Anonymous(), problems)
+        var controller = new AuthenticationController(new FailingAuthentication(errorCode), new UnusedPasswordChange(), new Anonymous(), problems)
         {
             ControllerContext = new ControllerContext { HttpContext = context },
         };
@@ -28,6 +28,12 @@ public class RefreshCookieTests
         await controller.RefreshAsync(AuthConstants.ExpectedClientHeaderValue, CancellationToken.None);
 
         (context.Response.Headers.SetCookie.Count > 0).ShouldBe(clearsCookie);
+    }
+
+    private sealed class UnusedPasswordChange : IPasswordChangeService
+    {
+        public Task<Result<SessionTokenOutcome<RefreshResponse>>> ChangeAsync(Guid employeeId, ChangePasswordRequest request, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
     }
 
     private sealed class Anonymous : ICurrentUserContext
