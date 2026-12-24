@@ -1,0 +1,119 @@
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.IdentityModel.Tokens;
+using WorkLens.Application.Authentication;
+using WorkLens.Infrastructure.Authentication;
+
+namespace WorkLens.Api.Authentication;
+
+/// <summary>Registers JWT Bearer authentication, cookie/token options, permission policies, and auth services.</summary>
+public static class AuthenticationServiceExtensions
+{
+    private const int MinimumSigningKeyBytes = 32;
+
+    public static IServiceCollection AddWorkLensAuthentication(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        var jwtOptions = BuildJwtOptions(configuration);
+        var signingKeyBytes = ResolveSigningKeyBytes(jwtOptions.SigningKey);
+        jwtOptions.SigningKey = Convert.ToBase64String(signingKeyBytes);
+
+        services.AddMemoryCache();
+        services.Configure<JwtOptions>(target => CopyJwtOptions(jwtOptions, target));
+        services.Configure<AuthOptions>(auth => BindAuthOptions(configuration, auth));
+        services.AddSingleton<IAccessTokenGenerator, JwtAccessTokenGenerator>();
+        services.AddScoped<IPermissionLookup, PermissionLookup>();
+        services.AddScoped<IAuthenticationService, AuthenticationService>();
+        services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
+        services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
+
+        ConfigureJwtBearer(services, jwtOptions, signingKeyBytes);
+        services.AddAuthorization();
+
+        return services;
+    }
+
+    private static void ConfigureJwtBearer(
+        IServiceCollection services,
+        JwtOptions jwt,
+        byte[] signingKeyBytes)
+    {
+        services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            .AddJwtBearer(options =>
+            {
+                options.MapInboundClaims = false;
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidIssuer = jwt.Issuer,
+                    ValidateAudience = true,
+                    ValidAudience = jwt.Audience,
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKey = new SymmetricSecurityKey(signingKeyBytes),
+                    ValidateLifetime = true,
+                    ClockSkew = TimeSpan.FromSeconds(30),
+                };
+            });
+    }
+
+    private static JwtOptions BuildJwtOptions(IConfiguration configuration)
+    {
+        var target = new JwtOptions();
+        var section = configuration.GetSection(JwtOptions.SectionName);
+
+        var issuer = section[nameof(JwtOptions.Issuer)];
+        if (!string.IsNullOrWhiteSpace(issuer))
+        {
+            target.Issuer = issuer;
+        }
+
+        var audience = section[nameof(JwtOptions.Audience)];
+        if (!string.IsNullOrWhiteSpace(audience))
+        {
+            target.Audience = audience;
+        }
+
+        target.SigningKey = section[nameof(JwtOptions.SigningKey)] ?? string.Empty;
+        target.AccessTokenMinutes = ReadPositiveInt(section, nameof(JwtOptions.AccessTokenMinutes), target.AccessTokenMinutes);
+        return target;
+    }
+
+    private static void CopyJwtOptions(JwtOptions source, JwtOptions target)
+    {
+        target.Issuer = source.Issuer;
+        target.Audience = source.Audience;
+        target.SigningKey = source.SigningKey;
+        target.AccessTokenMinutes = source.AccessTokenMinutes;
+    }
+
+    private static void BindAuthOptions(IConfiguration configuration, AuthOptions target)
+    {
+        var section = configuration.GetSection(AuthOptions.SectionName);
+        target.RefreshIdleDays = ReadPositiveInt(section, nameof(AuthOptions.RefreshIdleDays), target.RefreshIdleDays);
+        target.PermissionCacheSeconds = ReadPositiveInt(section, nameof(AuthOptions.PermissionCacheSeconds), target.PermissionCacheSeconds);
+        target.MaxFailedLoginAttempts = ReadPositiveInt(section, nameof(AuthOptions.MaxFailedLoginAttempts), target.MaxFailedLoginAttempts);
+        target.LockoutMinutes = ReadPositiveInt(section, nameof(AuthOptions.LockoutMinutes), target.LockoutMinutes);
+    }
+
+    private static byte[] ResolveSigningKeyBytes(string configuredKey)
+    {
+        if (!string.IsNullOrWhiteSpace(configuredKey) && Encoding.UTF8.GetByteCount(configuredKey) >= MinimumSigningKeyBytes)
+        {
+            return Encoding.UTF8.GetBytes(configuredKey);
+        }
+
+        // Ephemeral key lets tests and unconfigured local runs boot without committing secrets.
+        return RandomNumberGenerator.GetBytes(MinimumSigningKeyBytes);
+    }
+
+    private static int ReadPositiveInt(IConfigurationSection section, string key, int fallback)
+    {
+        return int.TryParse(section[key], NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed) && parsed > 0
+            ? parsed
+            : fallback;
+    }
+}

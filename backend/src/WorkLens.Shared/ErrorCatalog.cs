@@ -44,6 +44,13 @@ public static class ErrorCatalog
             new() { Code = ErrorCodes.FilterFieldInvalid, HttpStatus = StatusUnprocessableEntity, Title = "Invalid filter field", TypeSlug = "filter-field-invalid", Detail = "The requested filter field is not supported for this resource." },
             new() { Code = ErrorCodes.FilterOperatorInvalid, HttpStatus = StatusUnprocessableEntity, Title = "Invalid filter operator", TypeSlug = "filter-operator-invalid", Detail = "The requested filter operator is not supported." },
             new() { Code = ErrorCodes.InvalidCursor, HttpStatus = StatusUnprocessableEntity, Title = "Invalid cursor", TypeSlug = "invalid-cursor", Detail = "The pagination cursor is invalid or has been modified." },
+            new() { Code = ErrorCodes.AuthInvalidCredentials, HttpStatus = StatusUnauthorized, Title = "Authentication failed", TypeSlug = "invalid-credentials", Detail = "Email or password is incorrect, or the account is unavailable." },
+            new() { Code = ErrorCodes.AuthRefreshInvalid, HttpStatus = StatusUnauthorized, Title = "Session expired", TypeSlug = "refresh-invalid", Detail = "Your session is no longer valid. Please sign in again." },
+            new() { Code = ErrorCodes.AuthRefreshReused, HttpStatus = StatusUnauthorized, Title = "Session revoked", TypeSlug = "refresh-reused", Detail = "This session was revoked for security reasons. Please sign in again." },
+            new() { Code = ErrorCodes.AuthRefreshRace, HttpStatus = StatusConflict, Title = "Session refresh in progress", TypeSlug = "refresh-race", Detail = "Your session was just refreshed. Please retry." },
+            new() { Code = ErrorCodes.AuthClientHeaderMissing, HttpStatus = StatusBadRequest, Title = "Missing client header", TypeSlug = "client-header-missing", Detail = "The required X-WL-Client header is missing." },
+            new() { Code = ErrorCodes.AuthTokenStale, HttpStatus = StatusUnauthorized, Title = "Permissions changed", TypeSlug = "token-stale", Detail = "Your permissions changed. Please refresh your session." },
+            new() { Code = ErrorCodes.AuthPasswordChangeRequired, HttpStatus = StatusForbidden, Title = "Password change required", TypeSlug = "password-change-required", Detail = "You must change your temporary password before continuing." },
         ];
 
         return items.ToDictionary(entry => entry.Code, StringComparer.Ordinal);
