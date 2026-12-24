@@ -197,19 +197,11 @@ public sealed class AuthenticationService(
         return FailureFromCode<SessionTokenOutcome<RefreshResponse>>(ErrorCodes.AuthRefreshReused);
     }
 
-    private async Task RevokeFamilyAsync(Guid familyId, DateTime nowUtc, CancellationToken cancellationToken)
-    {
-        var activeFamilyTokens = await dbContext.RefreshTokens
+    // A bulk update, so revoking succeeds even if a rotation changed a token a moment ago.
+    private Task<int> RevokeFamilyAsync(Guid familyId, DateTime nowUtc, CancellationToken cancellationToken) =>
+        dbContext.RefreshTokens
             .Where(token => token.FamilyId == familyId && token.RevokedUtc == null)
-            .ToListAsync(cancellationToken);
-
-        foreach (var token in activeFamilyTokens)
-        {
-            token.RevokedUtc = nowUtc;
-        }
-
-        await dbContext.SaveChangesAsync(cancellationToken);
-    }
+            .ExecuteUpdateAsync(update => update.SetProperty(token => token.RevokedUtc, nowUtc), cancellationToken);
 
     private (string RawToken, DateTime ExpiresUtc) RotateToken(RefreshToken previousToken, DateTime nowUtc, DateTime sessionEndsUtc)
     {

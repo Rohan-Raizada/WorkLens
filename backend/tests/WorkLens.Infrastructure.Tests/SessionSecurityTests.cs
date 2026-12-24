@@ -73,6 +73,21 @@ public class SessionSecurityTests(TestDatabase database)
         loser.Error.Code.ShouldBe(ErrorCodes.AuthRefreshRace);
     }
 
+    /// <summary>Signing out ends the session even when a refresh rotated the token meanwhile.</summary>
+    [Fact]
+    public async Task Logout_OverlappingARefresh_StillEndsTheSession()
+    {
+        var email = await AddEmployeeAsync("logout-race@worklens.test");
+        var token = (await LoginAsync(email, Correct)).Value.RefreshToken;
+        await using var signingOut = database.CreateScope();
+        await ReadTokensAsync(signingOut.ServiceProvider);
+        var rotated = (await RefreshAsync(token)).Value.RefreshToken;
+
+        await CreateService(signingOut.ServiceProvider).LogoutAsync(token);
+
+        (await RefreshAsync(rotated)).Error.Code.ShouldBe(ErrorCodes.AuthRefreshInvalid);
+    }
+
     /// <summary>AUTH-S21: a session ends 30 days after sign-in however often it is refreshed.</summary>
     [Fact]
     [Trait("Scenario", "AUTH-S21")]
