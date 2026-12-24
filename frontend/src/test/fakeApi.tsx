@@ -8,6 +8,7 @@ import type { CurrentUser } from '@/features/auth/authTypes';
 export interface FakeReply {
   status: number;
   body?: unknown;
+  headers?: Record<string, string>;
 }
 
 export type FakeRoutes = Record<string, FakeReply | FakeReply[]>;
@@ -20,9 +21,9 @@ export function fakeApi(routes: FakeRoutes): string[] {
     calls.push(key);
     const entry = routes[key];
     const reply = Array.isArray(entry) ? (entry.length > 1 ? entry.shift() : entry[0]) : entry;
-    const { status, body } = reply ?? { status: 404 };
+    const { status, body, headers = {} } = reply ?? { status: 404 };
     const text = body === undefined ? null : JSON.stringify(body);
-    return Promise.resolve(new Response(text, { status }));
+    return Promise.resolve(new Response(text, { status, headers }));
   };
   vi.stubGlobal('fetch', respond);
   resetApiClient();

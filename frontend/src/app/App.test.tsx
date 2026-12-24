@@ -250,3 +250,28 @@ describe('server trouble', () => {
     expect(calls).toEqual(['POST /api/v1/auth/logout']);
   });
 });
+
+describe('too many attempts', () => {
+  it('AUTH-S12: counts down and blocks sign-in until the wait is over', async () => {
+    fakeApi({
+      ...noSession,
+      'POST /api/v1/auth/login': {
+        status: 429,
+        body: { errorCode: 'AUTH_RATE_LIMITED' },
+        headers: { 'Retry-After': '2' },
+      },
+    });
+    const { user } = renderAppAt('/login');
+
+    await signInWith(user, 'A-Guess-1234!');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Try again in 2 seconds');
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeDisabled();
+    await waitFor(
+      () => {
+        expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled();
+      },
+      { timeout: 4000 },
+    );
+  });
+});

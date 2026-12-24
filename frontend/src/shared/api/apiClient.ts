@@ -44,7 +44,10 @@ async function toError(response: Response): Promise<ApiError> {
     errorCode?: string;
     errors?: FieldErrors;
   };
-  return new ApiError(response.status, problem.errorCode ?? ErrorCodes.Network, problem.errors);
+  return new ApiError(response.status, problem.errorCode ?? ErrorCodes.Network, {
+    fieldErrors: problem.errors,
+    retryAfterSeconds: Number(response.headers.get('Retry-After')) || 0,
+  });
 }
 
 async function requestNewToken(canRetry: boolean): Promise<boolean> {

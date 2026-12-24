@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using WorkLens.Api.Errors;
+using WorkLens.Api.RateLimiting;
 using WorkLens.Application.Authentication;
 using WorkLens.Domain.Common;
 using WorkLens.Shared;
@@ -18,6 +20,7 @@ public sealed class AuthenticationController(
 {
     [HttpPost("login")]
     [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicies.Login)]
     public async Task<IActionResult> LoginAsync([FromBody] LoginRequest request, CancellationToken cancellationToken)
     {
         var outcome = await authenticationService.LoginAsync(request, cancellationToken);
@@ -90,6 +93,7 @@ public sealed class AuthenticationController(
 
     [HttpPost("change-password")]
     [Authorize(Policy = AuthConstants.AuthenticatedPolicyName)]
+    [EnableRateLimiting(RateLimitPolicies.PasswordChange)]
     public async Task<IActionResult> ChangePasswordAsync(
         [FromBody] ChangePasswordRequest request,
         CancellationToken cancellationToken)

@@ -41,8 +41,25 @@ function SignOutWarning(): React.JSX.Element | null {
   return <Alert severity="warning">{Messages.signOutUnconfirmed}</Alert>;
 }
 
+function SubmitButton(props: { isBusy: boolean; isBlocked: boolean }): React.JSX.Element {
+  return (
+    <Button
+      type="submit"
+      variant="contained"
+      size="large"
+      fullWidth
+      loading={props.isBusy}
+      disabled={props.isBlocked}
+      endIcon={<ArrowForward />}
+      sx={{ mt: 2 }}
+    >
+      {Messages.signIn}
+    </Button>
+  );
+}
+
 export function LoginPage(): React.JSX.Element {
-  const { form, error, submit } = useLoginForm();
+  const { form, error, isThrottled, submit } = useLoginForm();
   return (
     <AuthLayout title={Messages.signIn} subtitle={Messages.signInSubtitle}>
       <SignOutWarning />
@@ -53,17 +70,7 @@ export function LoginPage(): React.JSX.Element {
             {error}
           </Alert>
         </Collapse>
-        <Button
-          type="submit"
-          variant="contained"
-          size="large"
-          fullWidth
-          loading={form.formState.isSubmitting}
-          endIcon={<ArrowForward />}
-          sx={{ mt: 2 }}
-        >
-          {Messages.signIn}
-        </Button>
+        <SubmitButton isBusy={form.formState.isSubmitting} isBlocked={isThrottled} />
       </form>
       <Typography variant="body2" color="text.secondary" sx={{ mt: 3 }}>
         {Messages.accountHelp}
