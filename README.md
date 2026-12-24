@@ -15,13 +15,36 @@ Developer work tracking and progress reporting: projects and tasks, daily work l
 
 ## First-time setup
 
-Requirements: .NET SDK 10.0.301 or later, Node 22 or later (24 recommended), Git, SQL Server LocalDB (from Phase 0.4).
+Requirements: .NET SDK 10.0.301 or later, Node 22 or later (24 recommended), Git, MySQL Server 8.0.
 
 ```powershell
 node scripts/setup.mjs            # installs the git hooks (commit and push checks)
 npm --prefix frontend install     # frontend dependencies
 dotnet restore backend/WorkLens.sln
 ```
+
+## Local database
+
+1. As a MySQL administrator (for example in MySQL Workbench), create the databases and a user that can reach only them:
+
+   ```sql
+   CREATE DATABASE worklens CHARACTER SET utf8mb4;
+   CREATE DATABASE worklens_test CHARACTER SET utf8mb4;
+   CREATE USER 'worklens'@'localhost' IDENTIFIED BY '<your password>';
+   GRANT ALL PRIVILEGES ON worklens.* TO 'worklens'@'localhost';
+   GRANT ALL PRIVILEGES ON worklens_test.* TO 'worklens'@'localhost';
+   ```
+
+2. Copy `backend/.env.example` to `backend/.env` and fill it in. The file is ignored by git.
+3. Run the API. In Development it applies migrations and seeds the permissions, the System Administrator role and the first admin:
+
+   ```powershell
+   dotnet run --project backend/src/WorkLens.Api
+   ```
+
+4. View the data in HeidiSQL or MySQL Workbench: host `localhost`, port `3306`, database `worklens`.
+
+`.env` is read only when `ASPNETCORE_ENVIRONMENT` is `Development`, which the launch profiles set. Integration tests **drop and recreate** `worklens_test` (or the database named by `ConnectionStrings__WorkLensTestDatabase`, which must end in `_test`).
 
 ## Everyday commands
 

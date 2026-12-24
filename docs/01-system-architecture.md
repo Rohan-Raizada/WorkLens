@@ -16,7 +16,7 @@
 | 1 | **Modular monolith**, one deployable API, one SPA | Internal tool, small team; microservices would add cost with no benefit | Microservices (rejected: operational overhead) |
 | 2 | **Clean Architecture** (Domain, Application, Infrastructure, Api) | Dependency rule keeps rules independent of EF/HTTP | N-tier with EF in services (harder to test) |
 | 3 | **.NET 10 LTS**, ASP.NET Core controllers | LTS, SDK 10 already installed; controllers give filters, conventions and OpenAPI maturity | Minimal APIs (fine, but conventions and filters are more work) |
-| 4 | **EF Core + SQL Server**; Dapper only for heavy read models in reports | Strong migrations; SQL Server is available locally | PostgreSQL (equally good; changeable behind the provider) |
+| 4 | **EF Core + MySQL 8.0** (Microting provider); Dapper only for heavy read models in reports | Strong migrations; MySQL is available locally and viewable in the team's tools | PostgreSQL (equally good; changeable behind the provider) |
 | 5 | **No MediatR**; use plain application services plus a small generic pipeline | MediatR is now commercial; services are easier to follow for a team of this size | MediatR/Wolverine |
 | 6 | **Result pattern** (`Result<T>` with `Error`) for expected failures; exceptions only for the unexpected | Predictable flow, cheap, testable | Exceptions for control flow |
 | 7 | **Permission-based RBAC** with roles as permission bundles in the DB | Roles change; permissions in code do not | Hard-coded role checks |
@@ -35,7 +35,7 @@ Each decision is recorded as a short ADR file in `docs/adr/` when it is first im
 flowchart LR
     U[Users: Developer, Manager, Admin, Reviewer] -->|HTTPS| SPA[React SPA]
     SPA -->|REST /api/v1 + JWT| API[ASP.NET Core API]
-    API --> DB[(SQL Server)]
+    API --> DB[(MySQL)]
     API --> SMTP[SMTP / email provider]
     API --> LOGS[(Log sink: Seq / App Insights)]
     JOBS[Background jobs: same host] --> DB
@@ -55,7 +55,7 @@ backend/
   tests/
     WorkLens.Domain.Tests/
     WorkLens.Application.Tests/
-    WorkLens.Infrastructure.Tests/   (repository and query tests on a real SQL Server)
+    WorkLens.Infrastructure.Tests/   (repository and query tests on a real MySQL)
     WorkLens.Api.IntegrationTests/   (WebApplicationFactory, end-to-end HTTP)
     WorkLens.Architecture.Tests/     (NetArchTest: dependency rules, naming, permissions on endpoints)
 ```
@@ -120,8 +120,8 @@ Every failure returns RFC 9457 `application/problem+json`:
 - **Keys:** `Guid` version 7 (`Guid.CreateVersion7()`, time-ordered, generated in the application so the ID is known before save and the audit trail can reference it) for aggregates; `int` for small lookup tables.
 - **Enums stored as strings** (`HasConversion<string>()`) with a check constraint, so the data is readable and safe against reordering.
 - **Dates:** instants as `datetimeoffset` in UTC; business days as `date` (`DateOnly`). A work log belongs to a **work date**, never derived from a timestamp at report time.
-- **Soft delete** (`IsDeleted`, `DeletedAt`, `DeletedBy`) with a global query filter; unique indexes are filtered to non-deleted rows.
-- **Concurrency:** `rowversion` on mutable aggregates; a stale update returns 409 with the current state.
+- **Soft delete** (`IsDeleted`, `DeletedAt`, `DeletedBy`) with a global query filter; unique indexes apply to non-deleted rows only, through a generated `ActiveMarker` column (MySQL has no filtered indexes).
+- **Concurrency:** an application-managed `RowVersion` value on mutable aggregates; a stale update returns 409 with the current state.
 - **Money-free, but precision matters:** durations are stored as integer **minutes**, never floating hours.
 - **Indexes:** designed from the report queries first (`work_logs(employee_id, work_date)`, `work_logs(task_id)`, `tasks(project_id, status)`, `blockers(status, raised_at)`).
 - **Tables:** the six core tables from the proposal plus `teams`, `project_members`, `activity_types`, `company_events`, `event_participations`, `leaves`, `holidays`, `offices`, `timesheets`, `task_status_history`, `roles`, `permissions`, `role_permissions`, `employee_roles`, `refresh_tokens`, `password_reset_tokens`, `notifications`, `outbox_messages`, `audit_logs`, `settings`, `recurring_templates`.
@@ -186,7 +186,7 @@ frontend/
 | Environment | Purpose | Data |
 |---|---|---|
 | Local | Development | Demo seed |
-| CI | Build, test, lint on every PR | Ephemeral SQL Server (service container) |
+| CI | Build, test, lint on every PR | Ephemeral MySQL (service container) |
 | Dev | Integrated main branch | Demo seed |
 | UAT | Business sign-off | Anonymised sample |
 | Prod | Live | Real |

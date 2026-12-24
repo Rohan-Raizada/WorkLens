@@ -7,7 +7,7 @@ Goal: **every scenario in every feature spec is covered by an automated test, an
 | Layer | Tooling | What it proves | Share |
 |---|---|---|---|
 | Backend unit | xUnit, NSubstitute, Shouldly (or AwesomeAssertions), AutoFixture/Bogus builders | Domain rules, rule chains, strategies, calculators, validators, services with fakes | about 60% |
-| Backend integration (data) | xUnit + real SQL Server (CI service container; locally LocalDB or a dev instance) | EF mappings, specifications, filters, soft delete, concurrency, indexes, migrations | about 15% |
+| Backend integration (data) | xUnit + real MySQL (CI service container; locally the `worklens_test` database) | EF mappings, specifications, filters, soft delete, concurrency, indexes, migrations | about 15% |
 | Backend API integration | `WebApplicationFactory`, real DB, `Respawn` to reset | Full HTTP behaviour: auth, permissions, ProblemDetails, audit rows, outbox rows | about 10% |
 | Architecture | NetArchTest | Layering, naming, permission on every endpoint, no `DateTime.UtcNow` | small, strict |
 | Frontend unit | Vitest | Utilities, hooks, Zod schemas, mappers, constants | about 10% |
@@ -16,7 +16,7 @@ Goal: **every scenario in every feature spec is covered by an automated test, an
 | End-to-end | Playwright (Chromium; Firefox and WebKit nightly) | Critical journeys per role through the real stack | about 5% |
 | Non-functional | k6 (load), OWASP ZAP baseline (security), Stryker.NET and Stryker JS (mutation) | Performance targets, common vulnerabilities, test strength | scheduled |
 
-No Docker is installed on the current development machine, so Testcontainers is not the default. The suite reads the connection string from configuration; locally it uses LocalDB (the `MSSQLLocalDB` instance exists) and CI uses a SQL Server service container. If Docker is added later, switching to Testcontainers is a one-file change.
+No Docker is installed on the current development machine, so Testcontainers is not the default. The suite reads the connection string from configuration; locally it uses the `worklens_test` database on MySQL 8.0 and CI uses a MySQL service container. If Docker is added later, switching to Testcontainers is a one-file change.
 
 ## 2. Scenario traceability (how "all scenarios covered" is enforced)
 
@@ -102,7 +102,7 @@ flowchart LR
     A[PR opened] --> B[Restore + build, warnings as errors]
     B --> C[Lint + format + typecheck]
     C --> D[Unit tests + coverage]
-    D --> E[Integration tests on SQL Server]
+    D --> E[Integration tests on MySQL]
     E --> F[Scenario traceability + OpenAPI diff]
     F --> G[Security: dependency audit, secret scan, SAST]
     G --> H[Build artifacts]

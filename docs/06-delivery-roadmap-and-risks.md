@@ -83,7 +83,7 @@ gantt
 | 3 | CI pipeline running build + format + analyzers on a PR |
 | 4 | Vite app, strict TS, ESLint + Prettier + Husky; CI frontend job |
 | 5 | `Shared` types, constants classes, `IClock`, first enums; unit tests for `Result` and paging |
-| 6 | `DbContext`, base entities, soft-delete filter, audit interceptor, first migration; data tests on SQL Server |
+| 6 | `DbContext`, base entities, soft-delete filter, audit interceptor, first migration; data tests on MySQL |
 | 7 | Roles, permissions, seed; `HasPermission` attribute and policy provider with tests |
 | 8 | Login and refresh endpoints with tests; ProblemDetails mapper |
 | 9 | Frontend API client generation, login page using shared form components, route guard |
@@ -105,7 +105,7 @@ gantt
 
 ## Open decisions to settle in Phase 0
 
-1. Database: SQL Server assumed (tooling is present). Confirm.
+1. Database: MySQL 8.0 (decided, B14).
 2. Hosting: **local machine for now**, source on GitHub (decision B13). The email provider is chosen later; `IEmailSender` hides it.
 3. SSO: local accounts in the MVP; is company SSO (Entra ID / OIDC) wanted later? The auth module is designed so an external identity provider can be added without changing the permission model.
 4. Who owns the holiday calendar and event calendar, and is there answered: yes, offices are first-class (decision B12).

@@ -19,14 +19,14 @@ internal sealed class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
         builder.Property(employee => employee.UpdatedUtc).HasPrecision(3);
         builder.Property(employee => employee.DeletedUtc).HasPrecision(3);
         builder.Property(employee => employee.LockedOutUntilUtc).HasPrecision(3);
-        builder.Property(employee => employee.RowVersion).IsRowVersion();
+        builder.Property(employee => employee.RowVersion).IsConcurrencyStamp();
 
         builder.HasOne(employee => employee.Office)
             .WithMany()
             .HasForeignKey(employee => employee.OfficeId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasIndex(employee => employee.Email).IsUnique().HasFilter("[IsDeleted] = 0");
-        builder.HasIndex(employee => employee.EmployeeCode).IsUnique().HasFilter("[IsDeleted] = 0");
+        builder.HasUniqueIndexAmongActive(nameof(Employee.Email));
+        builder.HasUniqueIndexAmongActive(nameof(Employee.EmployeeCode));
     }
 }

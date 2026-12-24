@@ -16,7 +16,7 @@ internal sealed class RoleConfiguration : IEntityTypeConfiguration<Role>
         builder.Property(role => role.CreatedUtc).HasPrecision(3);
         builder.Property(role => role.UpdatedUtc).HasPrecision(3);
         builder.Property(role => role.DeletedUtc).HasPrecision(3);
-        builder.Property(role => role.RowVersion).IsRowVersion();
-        builder.HasIndex(role => role.Name).IsUnique().HasFilter("[IsDeleted] = 0");
+        builder.Property(role => role.RowVersion).IsConcurrencyStamp();
+        builder.HasUniqueIndexAmongActive(nameof(Role.Name));
     }
 }

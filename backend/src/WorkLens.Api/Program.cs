@@ -1,9 +1,12 @@
 using WorkLens.Api;
 using WorkLens.Api.Authentication;
+using WorkLens.Api.Configuration;
 using WorkLens.Api.Errors;
 using WorkLens.Api.Security;
 using WorkLens.Domain.Common;
 using WorkLens.Infrastructure;
+
+DotEnvLoader.LoadIfPresent();
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,6 +27,7 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapHealthChecks(ApiRoutes.HealthLive);
 
+await app.PrepareDevelopmentDatabaseAsync();
 await app.RunAsync();
 
 /// <summary>Entry point marker so integration tests can start the app with WebApplicationFactory.</summary>

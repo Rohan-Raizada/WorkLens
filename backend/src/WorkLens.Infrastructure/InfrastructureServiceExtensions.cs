@@ -12,6 +12,9 @@ public static class InfrastructureServiceExtensions
 {
     public const string DatabaseConnectionStringName = "WorkLensDatabase";
 
+    /// <summary>Oldest MySQL server the generated SQL must run on. Fixed so that tooling needs no live server.</summary>
+    private static readonly MySqlServerVersion MinimumServerVersion = new(new Version(8, 0, 36));
+
     public static IServiceCollection AddWorkLensInfrastructure(
         this IServiceCollection services,
         IConfiguration configuration)
@@ -24,12 +27,23 @@ public static class InfrastructureServiceExtensions
 
         services.AddDbContext<WorkLensDbContext>((serviceProvider, options) =>
         {
-            var connectionString = configuration.GetConnectionString(DatabaseConnectionStringName);
-            options.UseSqlServer(connectionString);
+            UseWorkLensMySql(options, configuration.GetConnectionString(DatabaseConnectionStringName));
             options.AddInterceptors(serviceProvider.GetRequiredService<AuditSaveChangesInterceptor>());
         });
 
         return services;
+    }
+
+    private static void UseWorkLensMySql(DbContextOptionsBuilder options, string? connectionString)
+    {
+        // Requests that never query (and test hosts) must work without a configured database.
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            options.UseMySql(MinimumServerVersion);
+            return;
+        }
+
+        options.UseMySql(connectionString, MinimumServerVersion);
     }
 
     private static void BindSeedOptions(IConfiguration configuration, DatabaseSeedOptions seedOptions)
