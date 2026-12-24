@@ -51,6 +51,9 @@ public static class ErrorCatalog
             new() { Code = ErrorCodes.AuthClientHeaderMissing, HttpStatus = StatusBadRequest, Title = "Missing client header", TypeSlug = "client-header-missing", Detail = "The required X-WL-Client header is missing." },
             new() { Code = ErrorCodes.AuthTokenStale, HttpStatus = StatusUnauthorized, Title = "Permissions changed", TypeSlug = "token-stale", Detail = "Your permissions changed. Please refresh your session." },
             new() { Code = ErrorCodes.AuthPasswordChangeRequired, HttpStatus = StatusForbidden, Title = "Password change required", TypeSlug = "password-change-required", Detail = "You must change your temporary password before continuing." },
+            new() { Code = ErrorCodes.AuthCurrentPasswordInvalid, HttpStatus = StatusBadRequest, Title = "Current password is wrong", TypeSlug = "current-password-invalid", Detail = "The current password is not correct." },
+            new() { Code = ErrorCodes.AuthPasswordPolicyViolation, HttpStatus = StatusBadRequest, Title = "Password not accepted", TypeSlug = "password-policy", Detail = "The new password does not meet the password rules." },
+            new() { Code = ErrorCodes.AuthPasswordUnchanged, HttpStatus = StatusBadRequest, Title = "Password unchanged", TypeSlug = "password-unchanged", Detail = "The new password must differ from the current one." },
         ];
 
         return items.ToDictionary(entry => entry.Code, StringComparer.Ordinal);

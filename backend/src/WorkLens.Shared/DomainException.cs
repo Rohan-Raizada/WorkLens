@@ -46,6 +46,18 @@ public sealed class DomainException : Exception
         };
     }
 
+    public static DomainException PasswordPolicy(string field, IEnumerable<string> violations)
+    {
+        var errors = violations.Select(code => new FieldValidationError(code, code)).ToList();
+        return new DomainException(ErrorCodes.AuthPasswordPolicyViolation)
+        {
+            FieldErrors = new Dictionary<string, IReadOnlyList<FieldValidationError>>(StringComparer.Ordinal)
+            {
+                [field] = errors,
+            },
+        };
+    }
+
     public static DomainException ConcurrencyConflict(string currentVersion, object? currentResource = null)
     {
         return new DomainException(ErrorCodes.ConcurrencyConflict)
