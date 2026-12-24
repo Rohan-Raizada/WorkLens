@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using WorkLens.Application.Authentication;
+using WorkLens.Shared;
 
 namespace WorkLens.Api.Authentication;
 
@@ -24,6 +25,7 @@ public sealed class PermissionAuthorizationHandler(IPermissionLookup permissionL
 
         if (RequiresPasswordChange(context.User))
         {
+            context.Fail(new AuthorizationFailureReason(this, ErrorCodes.AuthPasswordChangeRequired));
             return;
         }
 
@@ -35,6 +37,7 @@ public sealed class PermissionAuthorizationHandler(IPermissionLookup permissionL
 
         if (!MatchesPermissionVersion(context.User, snapshot.PermissionVersion))
         {
+            context.Fail(new AuthorizationFailureReason(this, ErrorCodes.AuthTokenStale));
             return;
         }
 

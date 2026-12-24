@@ -56,6 +56,16 @@ public static class ErrorCatalog
             new() { Code = ErrorCodes.AuthPasswordPolicyViolation, HttpStatus = StatusBadRequest, Title = "Password not accepted", TypeSlug = "password-policy", Detail = "The new password does not meet the password rules." },
             new() { Code = ErrorCodes.AuthPasswordUnchanged, HttpStatus = StatusBadRequest, Title = "Password unchanged", TypeSlug = "password-unchanged", Detail = "The new password must differ from the current one." },
             new() { Code = ErrorCodes.AuthRateLimited, HttpStatus = StatusTooManyRequests, Title = "Too many attempts", TypeSlug = "rate-limited", Detail = "Too many attempts. Please wait before trying again." },
+            new() { Code = ErrorCodes.RoleNotFound, HttpStatus = StatusNotFound, Title = "Role not found", TypeSlug = "role-not-found", Detail = "The role does not exist." },
+            new() { Code = ErrorCodes.RoleNameDuplicate, HttpStatus = StatusBadRequest, Title = "Role name taken", TypeSlug = "role-name-duplicate", Detail = "Another role already has this name." },
+            new() { Code = ErrorCodes.RolePermissionsRequired, HttpStatus = StatusBadRequest, Title = "No permissions", TypeSlug = "role-permissions-required", Detail = "A role needs at least one permission." },
+            new() { Code = ErrorCodes.RolePermissionInvalid, HttpStatus = StatusBadRequest, Title = "Unknown permission", TypeSlug = "role-permission-invalid", Detail = "A permission code is not recognised." },
+            new() { Code = ErrorCodes.RolePermissionDependencyMissing, HttpStatus = StatusUnprocessableEntity, Title = "Required permission missing", TypeSlug = "role-permission-dependency", Detail = "A permission needs another one that is not selected." },
+            new() { Code = ErrorCodes.RoleCannotGrantUnheld, HttpStatus = StatusForbidden, Title = "Cannot grant", TypeSlug = "role-cannot-grant-unheld", Detail = "You cannot grant a permission you do not hold." },
+            new() { Code = ErrorCodes.RoleSystemProtected, HttpStatus = StatusConflict, Title = "Protected role", TypeSlug = "role-system-protected", Detail = "This role cannot be changed or deleted." },
+            new() { Code = ErrorCodes.RoleInUse, HttpStatus = StatusConflict, Title = "Role in use", TypeSlug = "role-in-use", Detail = "Remove the role from everyone before deleting it." },
+            new() { Code = ErrorCodes.RoleLastRoleManager, HttpStatus = StatusConflict, Title = "Last role manager", TypeSlug = "role-last-manager", Detail = "Somebody active must still be able to manage roles." },
+            new() { Code = ErrorCodes.RoleLimitReached, HttpStatus = StatusConflict, Title = "Too many roles", TypeSlug = "role-limit-reached", Detail = "The maximum number of roles has been reached." },
         ];
 
         return items.ToDictionary(entry => entry.Code, StringComparer.Ordinal);

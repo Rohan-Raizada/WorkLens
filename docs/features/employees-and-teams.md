@@ -658,7 +658,7 @@ flowchart TD
 
 ## EMP-08 Roles and permissions management (role editor)
 
-**1. Purpose.** Let an administrator create, edit, clone and delete roles from a screen and choose exactly which permissions each role carries. Roles are **data that the business owns**, not seed data: the product ships the list of *permissions* (what can be granted, fixed in code because endpoints check them) but no business roles other than one protected bootstrap role.
+**1. Purpose.** Let an administrator create, edit, clone and delete roles from a screen and choose exactly which permissions each role carries. Roles are **data that the business owns**: the product ships the list of *permissions* (fixed in code because endpoints check them), one protected role, and editable starter roles (Developer, Manager, Admin/HR and Reviewer).
 
 **2. Actors and permissions.** `roles.manage` (scope all) for the Roles screens and every write. Listing roles for pickers (EMP-01 filter, EMP-02, EMP-04) needs `employees.manage` or `roles.manage`. Read-only role detail for `employees.view` holders is not offered in this phase.
 
@@ -731,7 +731,7 @@ flowchart TD
 ```
 
 **5. Business rules and validations**
-1. **Roles are created in the application**, never by a migration or seeder, with one exception: the protected **System Administrator** role (`isSystem = true`) is created at first start-up so that the first administrator can sign in and build the rest. Rule 9 explains its protection.
+1. **Seeding.** At first start-up the system creates the protected **System Administrator** role (`isSystem = true`) and the starter roles Developer, Manager, Admin/HR and Reviewer, taken from the permission matrix in `03-feature-catalog-and-permission-matrix.md`. Each starter role is created once, found again by its code (including after deletion), so renames, permission changes and deletions survive restarts. All other roles are created in the application.
 2. `name`: required, trimmed, 3 to 50 characters, unique case-insensitively among non-deleted roles (`ROLE_NAME_DUPLICATE`). `description`: optional, up to 250 characters. A `code` (immutable slug, for example `manager`) is generated from the name at creation, for imports and audit; renaming a role never changes its code.
 3. A role has at least 1 permission (`ROLE_PERMISSIONS_REQUIRED`). Every permission code must exist in the code-defined permission catalog (`ROLE_PERMISSION_INVALID`); duplicates in the request are ignored.
 4. **Dependencies** are defined once in code (`PermissionDependencies`): for example `projects.manage` requires `projects.view`, `tasks.manage` requires `tasks.view`, `employees.manage` requires `employees.view`, `reports.view.all` requires `reports.view.team`. The editor ticks required permissions automatically and prevents unticking a permission that another ticked one needs; the API rejects a violating set with `ROLE_PERMISSION_DEPENDENCY_MISSING` and lists the missing codes.
@@ -768,7 +768,8 @@ flowchart TD
 
 | ID | Given / When / Then | Layer |
 |---|---|---|
-| EMP-S110 | Given a fresh install, when the system starts, then exactly one role exists: System Administrator, holding every permission, and no Developer, Manager, Admin/HR or Reviewer rows exist | Integration |
+| EMP-S110 | Given a fresh install, when the system starts, then System Administrator holds every permission and the editable roles Developer, Manager, Admin/HR and Reviewer exist | Integration |
+| EMP-S157 | Given a starter role was renamed, changed or deleted, when the system starts again, then it stays that way | Integration |
 | EMP-S111 | Given an admin with roles.manage, when creating "Team Lead" with valid permissions, then 201, the code is `team-lead`, and the audit ROLE_CREATED lists the permissions | Integration |
 | EMP-S112 | Given a name that differs only by case or surrounding spaces from an existing role, when creating, then 400 ROLE_NAME_DUPLICATE | Unit |
 | EMP-S113 | Given names of 2 and 51 characters, when saving, then VALIDATION_FAILED; 3 and 50 characters pass | Unit |

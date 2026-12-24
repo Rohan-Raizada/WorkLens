@@ -7,6 +7,9 @@ public sealed class Role : AuditableEntityBase
 {
     public required string Name { get; set; }
 
+    /// <summary>A fixed identifier made from the first name. Renaming the role does not change it.</summary>
+    public required string Code { get; init; }
+
     public string Description { get; set; } = string.Empty;
 
     public bool IsSystemProtected { get; init; }

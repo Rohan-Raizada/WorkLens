@@ -9,7 +9,7 @@ Last updated 2026-12-22. Paste or point a new session at this file, then at `doc
 .NET 10 (SDK 10.0.301), ASP.NET Core controllers, EF Core, MySQL 8.0 (decision B14), xUnit + NSubstitute + Shouldly, NetArchTest. React 19 + TypeScript 6.0 (strict), Vite, TanStack Query, React Hook Form + Zod, MUI, Vitest, Testing Library, ESLint 9, Prettier. Node 24. Modular monolith, Clean Architecture (Shared, Domain, Application, Infrastructure, Api).
 
 ## Decisions made (full list: `docs/07-decisions-and-open-questions.md`)
-- Permission-based RBAC, deny by default. Roles are NOT seeded; created in a role editor (EMP-08). Only the permission catalog, protected System Administrator role and bootstrap admin are seeded.
+- Permission-based RBAC, deny by default. Starter roles (Developer, Manager, Admin/HR and Reviewer) are seeded once and editable; admins add more in the role editor (EMP-08). Also seeded: permission catalog, protected System Administrator role, bootstrap admin.
 - No business reference data seeded: categories, activity types, offices, holidays, leave types, blocker types are created in the UI (CFG-01..07), with reviewable "suggested sets" and a first-run setup checklist (CFG-07). Logging is blocked (`SETUP_INCOMPLETE`) until one office and one category exist.
 - Offices replace "locations". Roles are assigned with a scope: organization-wide or specific offices (HR per office).
 - Accounts are created by Admin/HR with a temporary password shown once; user signs in on /login and must change it. No invite links, works without email. Self sign-up is off by default; when enabled in Application settings (CFG-08) each request needs Admin/HR approval (B1, AUTH-07).

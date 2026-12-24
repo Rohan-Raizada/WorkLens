@@ -30,4 +30,14 @@ public static class ErrorCodes
     public const string AuthPasswordPolicyViolation = "AUTH_PASSWORD_POLICY_VIOLATION";
     public const string AuthPasswordUnchanged = "AUTH_PASSWORD_UNCHANGED";
     public const string AuthRateLimited = "AUTH_RATE_LIMITED";
+    public const string RoleNotFound = "ROLE_NOT_FOUND";
+    public const string RoleNameDuplicate = "ROLE_NAME_DUPLICATE";
+    public const string RolePermissionsRequired = "ROLE_PERMISSIONS_REQUIRED";
+    public const string RolePermissionInvalid = "ROLE_PERMISSION_INVALID";
+    public const string RolePermissionDependencyMissing = "ROLE_PERMISSION_DEPENDENCY_MISSING";
+    public const string RoleCannotGrantUnheld = "ROLE_CANNOT_GRANT_UNHELD";
+    public const string RoleSystemProtected = "ROLE_SYSTEM_PROTECTED";
+    public const string RoleInUse = "ROLE_IN_USE";
+    public const string RoleLastRoleManager = "ROLE_LAST_ROLE_MANAGER";
+    public const string RoleLimitReached = "ROLE_LIMIT_REACHED";
 }

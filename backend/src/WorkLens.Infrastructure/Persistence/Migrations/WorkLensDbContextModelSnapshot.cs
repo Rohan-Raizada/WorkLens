@@ -450,6 +450,11 @@ namespace WorkLens.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasComputedColumnSql("CASE WHEN `IsDeleted` = 0 THEN 1 END", true);
 
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("varchar(80)");
+
                     b.Property<Guid?>("CreatedByUserId")
                         .HasColumnType("char(36)");
 
@@ -498,6 +503,9 @@ namespace WorkLens.Infrastructure.Persistence.Migrations
                         .HasColumnType("datetime(3)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Code", "ActiveMarker")
+                        .IsUnique();
 
                     b.HasIndex("Name", "ActiveMarker")
                         .IsUnique();
