@@ -16,10 +16,11 @@ public static class AuthenticationServiceExtensions
 
     public static IServiceCollection AddWorkLensAuthentication(
         this IServiceCollection services,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        bool allowTemporaryKey)
     {
         var jwtOptions = BuildJwtOptions(configuration);
-        var signingKeyBytes = ResolveSigningKeyBytes(jwtOptions.SigningKey);
+        var signingKeyBytes = ResolveSigningKeyBytes(jwtOptions.SigningKey, allowTemporaryKey);
         jwtOptions.SigningKey = Convert.ToBase64String(signingKeyBytes);
 
         services.AddMemoryCache();
@@ -95,19 +96,27 @@ public static class AuthenticationServiceExtensions
     {
         var section = configuration.GetSection(AuthOptions.SectionName);
         target.RefreshIdleDays = ReadPositiveInt(section, nameof(AuthOptions.RefreshIdleDays), target.RefreshIdleDays);
+        target.RefreshAbsoluteDays = ReadPositiveInt(section, nameof(AuthOptions.RefreshAbsoluteDays), target.RefreshAbsoluteDays);
+        target.RefreshRaceGraceSeconds = ReadPositiveInt(section, nameof(AuthOptions.RefreshRaceGraceSeconds), target.RefreshRaceGraceSeconds);
         target.PermissionCacheSeconds = ReadPositiveInt(section, nameof(AuthOptions.PermissionCacheSeconds), target.PermissionCacheSeconds);
         target.MaxFailedLoginAttempts = ReadPositiveInt(section, nameof(AuthOptions.MaxFailedLoginAttempts), target.MaxFailedLoginAttempts);
         target.LockoutMinutes = ReadPositiveInt(section, nameof(AuthOptions.LockoutMinutes), target.LockoutMinutes);
     }
 
-    private static byte[] ResolveSigningKeyBytes(string configuredKey)
+    private static byte[] ResolveSigningKeyBytes(string configuredKey, bool allowTemporaryKey)
     {
         if (!string.IsNullOrWhiteSpace(configuredKey) && Encoding.UTF8.GetByteCount(configuredKey) >= MinimumSigningKeyBytes)
         {
             return Encoding.UTF8.GetBytes(configuredKey);
         }
 
-        // Ephemeral key lets tests and unconfigured local runs boot without committing secrets.
+        if (!allowTemporaryKey)
+        {
+            throw new InvalidOperationException(
+                $"Auth:Jwt:SigningKey must be set to at least {MinimumSigningKeyBytes} bytes.");
+        }
+
+        // A temporary key lets an unconfigured Development run boot without committing secrets.
         return RandomNumberGenerator.GetBytes(MinimumSigningKeyBytes);
     }
 

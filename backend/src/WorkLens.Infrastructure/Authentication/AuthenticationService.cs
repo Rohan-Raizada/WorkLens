@@ -44,7 +44,7 @@ public sealed class AuthenticationService(
 
         ResetLockout(employee);
         var familyId = Guid.CreateVersion7();
-        var (createdRefreshToken, rawRefreshToken) = CreateRefreshTokenRow(employee.Id, familyId, nowUtc);
+        var (createdRefreshToken, rawRefreshToken) = CreateRefreshTokenRow(employee.Id, familyId, nowUtc, nowUtc.AddDays(options.Value.RefreshAbsoluteDays));
         await dbContext.SaveChangesAsync(cancellationToken);
 
         permissionLookup.InvalidateEmployee(employee.Id);
@@ -85,17 +85,46 @@ public sealed class AuthenticationService(
             return FailureFromCode<SessionTokenOutcome<RefreshResponse>>(ErrorCodes.AuthRefreshInvalid);
         }
 
-        var (newRawToken, newExpiresUtc) = RotateToken(storedToken, nowUtc);
-        await dbContext.SaveChangesAsync(cancellationToken);
+        return await RotateAsync(storedToken, nowUtc, cancellationToken);
+    }
 
-        var accessToken = accessTokenGenerator.GenerateAccessToken(BuildClaims(storedToken.Employee, storedToken.FamilyId));
+    private async Task<Result<SessionTokenOutcome<RefreshResponse>>> RotateAsync(
+        RefreshToken storedToken,
+        DateTime nowUtc,
+        CancellationToken cancellationToken)
+    {
+        var sessionEndsUtc = await ReadSessionEndAsync(storedToken.FamilyId, cancellationToken);
+        if (sessionEndsUtc <= nowUtc)
+        {
+            return FailureFromCode<SessionTokenOutcome<RefreshResponse>>(ErrorCodes.AuthRefreshInvalid);
+        }
+
+        var (newRawToken, newExpiresUtc) = RotateToken(storedToken, nowUtc, sessionEndsUtc);
+        try
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // Another request rotated this token first; nothing from this one was saved.
+            return FailureFromCode<SessionTokenOutcome<RefreshResponse>>(ErrorCodes.AuthRefreshRace);
+        }
+
         var payload = new RefreshResponse
         {
-            AccessToken = accessToken,
+            AccessToken = accessTokenGenerator.GenerateAccessToken(BuildClaims(storedToken.Employee, storedToken.FamilyId)),
             ExpiresIn = accessTokenGenerator.AccessTokenLifetimeSeconds,
         };
 
         return Result.Success(new SessionTokenOutcome<RefreshResponse>(payload, newRawToken, newExpiresUtc));
+    }
+
+    private async Task<DateTime> ReadSessionEndAsync(Guid familyId, CancellationToken cancellationToken)
+    {
+        var signedInUtc = await dbContext.RefreshTokens
+            .Where(token => token.FamilyId == familyId)
+            .MinAsync(token => token.CreatedUtc, cancellationToken);
+        return signedInUtc.AddDays(options.Value.RefreshAbsoluteDays);
     }
 
     public async Task LogoutAsync(string? rawRefreshToken, CancellationToken cancellationToken = default)
@@ -150,13 +179,7 @@ public sealed class AuthenticationService(
             return;
         }
 
-        employee.FailedLoginCount++;
-        if (employee.FailedLoginCount >= options.Value.MaxFailedLoginAttempts)
-        {
-            employee.LockedOutUntilUtc = nowUtc.AddMinutes(options.Value.LockoutMinutes);
-        }
-
-        await dbContext.SaveChangesAsync(cancellationToken);
+        await FailedAttempts.RecordAsync(dbContext, employee.Id, nowUtc, options.Value, cancellationToken);
     }
 
     private async Task<Result<SessionTokenOutcome<RefreshResponse>>> HandleReusedTokenAsync(
@@ -174,32 +197,24 @@ public sealed class AuthenticationService(
         return FailureFromCode<SessionTokenOutcome<RefreshResponse>>(ErrorCodes.AuthRefreshReused);
     }
 
-    private async Task RevokeFamilyAsync(Guid familyId, DateTime nowUtc, CancellationToken cancellationToken)
-    {
-        var activeFamilyTokens = await dbContext.RefreshTokens
+    // A bulk update, so revoking succeeds even if a rotation changed a token a moment ago.
+    private Task<int> RevokeFamilyAsync(Guid familyId, DateTime nowUtc, CancellationToken cancellationToken) =>
+        dbContext.RefreshTokens
             .Where(token => token.FamilyId == familyId && token.RevokedUtc == null)
-            .ToListAsync(cancellationToken);
+            .ExecuteUpdateAsync(update => update.SetProperty(token => token.RevokedUtc, nowUtc), cancellationToken);
 
-        foreach (var token in activeFamilyTokens)
-        {
-            token.RevokedUtc = nowUtc;
-        }
-
-        await dbContext.SaveChangesAsync(cancellationToken);
-    }
-
-    private (string RawToken, DateTime ExpiresUtc) RotateToken(RefreshToken previousToken, DateTime nowUtc)
+    private (string RawToken, DateTime ExpiresUtc) RotateToken(RefreshToken previousToken, DateTime nowUtc, DateTime sessionEndsUtc)
     {
-        var (replacement, newRawToken) = CreateRefreshTokenRow(previousToken.EmployeeId, previousToken.FamilyId, nowUtc);
+        var (replacement, newRawToken) = CreateRefreshTokenRow(previousToken.EmployeeId, previousToken.FamilyId, nowUtc, sessionEndsUtc);
         previousToken.RevokedUtc = nowUtc;
         previousToken.ReplacedByTokenId = replacement.Id;
         return (newRawToken, replacement.ExpiresUtc);
     }
 
-    private (RefreshToken Token, string RawToken) CreateRefreshTokenRow(Guid employeeId, Guid familyId, DateTime nowUtc)
+    private (RefreshToken Token, string RawToken) CreateRefreshTokenRow(Guid employeeId, Guid familyId, DateTime nowUtc, DateTime sessionEndsUtc)
     {
         var rawToken = RefreshTokenHashHelper.GenerateRawToken();
-        var expiresUtc = nowUtc.AddDays(options.Value.RefreshIdleDays);
+        var idleExpiresUtc = nowUtc.AddDays(options.Value.RefreshIdleDays);
 
         var token = new RefreshToken
         {
@@ -207,7 +222,7 @@ public sealed class AuthenticationService(
             FamilyId = familyId,
             TokenHash = RefreshTokenHashHelper.HashToken(rawToken),
             CreatedUtc = nowUtc,
-            ExpiresUtc = expiresUtc,
+            ExpiresUtc = idleExpiresUtc < sessionEndsUtc ? idleExpiresUtc : sessionEndsUtc,
         };
 
         dbContext.RefreshTokens.Add(token);

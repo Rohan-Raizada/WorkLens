@@ -13,7 +13,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserContext, HttpCurrentUserContext>();
 builder.Services.AddWorkLensInfrastructure(builder.Configuration);
-builder.Services.AddWorkLensAuthentication(builder.Configuration);
+builder.Services.AddWorkLensAuthentication(builder.Configuration, builder.Environment.IsDevelopment());
 builder.Services.AddWorkLensErrorHandling(builder.Configuration);
 builder.Services.AddControllers();
 builder.Services.AddHealthChecks();
