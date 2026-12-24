@@ -356,7 +356,7 @@ flowchart TD
 ```
 
 **5. Business rules and validations**
-1. Policy comes from system settings (CFG-03) and is read through `IPasswordPolicy`. Defaults: min length 12 (configurable 8..64), max length 128 (fixed), require lower, upper, digit, symbol (each toggle), must not contain the email local part or the user's first/last name (case-insensitive, length >= 4), must not be in the bundled top-10,000 common-passwords list, must not equal any of the last 5 passwords (`AUTH_PASSWORD_REUSED`).
+1. Policy comes from application settings (CFG-03) and is read through `IPasswordPolicy`. Defaults: min length 12 (configurable 8..64), max length 128 (fixed), require lower, upper, digit, symbol (each toggle), must not contain the email local part or the user's first/last name (case-insensitive, length >= 4), must not be in the bundled top-10,000 common-passwords list, must not equal any of the last 5 passwords (`AUTH_PASSWORD_REUSED`).
 2. `newPassword` must differ from `currentPassword`: `AUTH_PASSWORD_UNCHANGED`.
 3. Wrong current password -> 400 `AUTH_CURRENT_PASSWORD_INVALID`. It counts toward the lockout counter (AUTH-05) so the endpoint cannot be used to brute-force an unlocked session.
 4. Violations are returned as `violations: ["MIN_LENGTH","REQUIRES_DIGIT",...]` (constants), never the password value or hash details.
@@ -755,3 +755,80 @@ flowchart TD
 | AUTH-S116 | Given an unknown API path, when called, then 404 ProblemDetails JSON (not HTML) | Integration |
 | AUTH-S117 | Given each error page, when an accessibility scan runs, then no WCAG 2.2 AA violations and a single h1 | Component |
 | AUTH-S118 | Given an unsaved draft marked with useDraftGuard, when the session expires and the user signs back in, then the draft is restored in the form and never written to web storage | Component |
+
+---
+
+## AUTH-07 Self sign-up with approval (off by default)
+
+**1. Purpose.** When an administrator enables `feature.selfSignUp.enabled` (CFG-08), a person can ask for an account from the login page. A request is **not an account**: nobody can sign in until Admin/HR approves it.
+
+**2. Actors and permissions.** Submitting: anonymous, only while the feature is on. Listing, approving, rejecting: `employees.manage`, within the caller's office scope.
+
+**3. Wireframe**
+
+```text
+Login page (feature on)                 Sign up (/sign-up)
+| ( Sign in )                     |     | [FormField] First name *  Last name *          |
+| Forgot password?                |     | [FormField] Email *                            |
+| New here? [ Sign up ]           |     | [FormField] Password *  Confirm password *     |
+                                        | ( Request account )        Back to sign in     |
+
+Employees > Sign-up requests (/employees/sign-up-requests)
+| [DataTable] Name | Email | Requested on | Status        ( Approve )  ( Reject ) |
+```
+
+**4. Flow**
+
+```mermaid
+flowchart TD
+  A[Open /sign-up] --> B{Feature on?}
+  B -- no --> B1[Not-found page, API 403 FEATURE_DISABLED]
+  B -- yes --> C[Submit name, email, password]
+  C --> D[202 generic message]
+  D --> E[Request PENDING]
+  E --> F{Admin or HR reviews}
+  F -- approve --> G[Set office, role, manager: employee created ACTIVE]
+  F -- reject --> H[Request REJECTED, nobody can sign in]
+```
+
+**5. Business rules and validations**
+
+1. The register endpoint always answers the same generic 202, whether or not the email already has an account or a request, so it cannot be used to discover emails. A duplicate creates nothing.
+2. The password follows the password policy (CFG-03) and only its hash is stored. An approved user keeps it and is not forced to change it.
+3. Until approval, sign-in returns the same generic `AUTH_INVALID_CREDENTIALS` as any other failure.
+4. Approval asks for the same office, role, team, manager and joining date as EMP-02 and applies the same scope rules (`ROLE_SCOPE_EXCEEDS_CALLER`). The request never chooses its own role.
+5. A request is decided once. A second decision: `SIGNUP_ALREADY_DECIDED` (409).
+6. A rejected email may submit again.
+7. Register is rate limited (PLT-10). Submit, approve and reject are audited without the password.
+8. Turning the feature off stops new requests; pending ones can still be approved or rejected.
+
+**6. UI states.** Submitting: button spinner. Success: "If the details can be used, your request has been sent for approval." Error: field errors inline, banner for server errors. Empty request list: [EmptyState] "No pending requests".
+
+**7. API**
+
+| Method | Path | Permission | Request | Response | Error codes |
+|---|---|---|---|---|---|
+| POST | /api/v1/auth/register | public (feature on) | `{ firstName, lastName, email, password }` | 202 | VALIDATION_FAILED, AUTH_PASSWORD_POLICY, FEATURE_DISABLED, AUTH_RATE_LIMITED |
+| GET | /api/v1/sign-up-requests | `employees.manage` | `status?`, paging | paged list | VALIDATION_FAILED |
+| POST | /api/v1/sign-up-requests/{id}/approve | `employees.manage` | `officeId, roleIds[], teamId?, managerId?, joiningDate` | 201 employee | SIGNUP_ALREADY_DECIDED, EMP_EMAIL_DUPLICATE, EMP_ROLE_INVALID, EMP_OFFICE_FORBIDDEN, ROLE_SCOPE_EXCEEDS_CALLER |
+| POST | /api/v1/sign-up-requests/{id}/reject | `employees.manage` | `{ reason }` | 200 | SIGNUP_ALREADY_DECIDED |
+
+**8. Scenarios**
+
+| ID | Given / When / Then | Layer |
+|---|---|---|
+| AUTH-S119 | Given the default settings, when register is called, then 403 FEATURE_DISABLED and nothing is stored | Integration |
+| AUTH-S120 | Given the feature off, when the login page loads, then no Sign up link shows and /sign-up shows the not-found page | Component |
+| AUTH-S121 | Given the feature on, when valid details are submitted, then 202, a PENDING request with a password hash, and no employee | Integration |
+| AUTH-S122 | Given an email that already has an account, when registering, then the same 202 body and nothing is created | Integration |
+| AUTH-S123 | Given a password that breaks the policy, then 422 AUTH_PASSWORD_POLICY | Unit |
+| AUTH-S124 | Given a pending request, when signing in with its password, then 401 AUTH_INVALID_CREDENTIALS | Integration |
+| AUTH-S125 | Given approval with office and role, then an ACTIVE employee exists, the chosen password works and no forced change happens | Integration |
+| AUTH-S126 | Given a rejected request, when signing in, then 401; a new request with that email is accepted | Integration |
+| AUTH-S127 | Given an already decided request, when approving or rejecting again, then 409 SIGNUP_ALREADY_DECIDED | Integration |
+| AUTH-S128 | Given HR scoped to office A, when approving into office B, then 403 and the request stays PENDING | Integration |
+| AUTH-S129 | Given a caller without employees.manage, when listing or deciding requests, then 403 | Integration |
+| AUTH-S130 | Given repeated register calls beyond the limit, then 429 AUTH_RATE_LIMITED | Integration |
+| AUTH-S131 | Given the feature turned off with pending requests, then they can still be approved and no new one is accepted | Integration |
+| AUTH-S132 | Given submit, approve and reject, then each is audited and no entry holds a password or hash | Integration |
+| AUTH-S133 | Given the feature on, when a person signs up, an admin approves and the person signs in, then they reach their dashboard | E2E |

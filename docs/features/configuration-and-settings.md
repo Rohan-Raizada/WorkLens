@@ -1,6 +1,6 @@
-# CFG: Configuration (CFG-01 .. CFG-07)
+# CFG: Configuration (CFG-01 .. CFG-08)
 
-Admin-owned reference data and system settings. Everything else (logs, timesheets, reports, calendar) reads from here, so the rules are strict: **never hard delete, never silently rewrite history, every change audited (ADT-02), every change invalidates the cache (PLT-09).**
+Admin-owned reference data and application settings. Everything else (logs, timesheets, reports, calendar) reads from here, so the rules are strict: **never hard delete, never silently rewrite history, every change audited (ADT-02), every change invalidates the cache (PLT-09).**
 
 ## Module conventions
 
@@ -227,7 +227,7 @@ Loading skeleton; Empty [EmptyState] with CTA; Error banner + retry; Forbidden: 
 
 ---
 
-## CFG-03 System settings
+## CFG-03 Application settings
 
 ### 1. Purpose
 One admin screen for the tunable business limits: daily hour limit and warning, edit window, blocker escalation days, hours per day, week start, password policy, and the utilization strategy. Settings are typed, bounded and audited.
@@ -243,7 +243,7 @@ Password policy values are readable by anyone (the change-password form needs th
 ### 3. Wireframe
 ```text
 +------------------------------------------------------------------------------------+
-| [PageHeader] System settings                              ( Discard ) ( Save all ) |
+| [PageHeader] Application settings                              ( Discard ) ( Save all ) |
 | [Tabs]  Work logs | Calendar | Blockers | Security | Reporting                     |
 +------------------------------------------------------------------------------------+
 | Work logs                                                                          |
@@ -742,3 +742,74 @@ The engine must still recognise a few categories (for example idle time caused b
 | CFG-S114 | Given an HR user of office A, when adding a holiday, then it applies to office A only | Integration |
 | CFG-S115 | Given an employee transferred from office A to B, then their expected hours use A's calendar before the effective date and B's after | Unit |
 | CFG-S116 | Given the HR create-office-user flow in a browser: create employee in office A, assign HR role scoped to A, sign in as that user and see only office A | E2E |
+
+---
+
+## CFG-08 Feature switches (Application settings, Features tab)
+
+**1. Purpose.** Let an administrator turn optional features on or off without a release.
+
+**2. Actors and permissions.** Change: `settings.manage`. Reading which features are on: any signed-in user; the anonymous login page may read only `selfSignUp`.
+
+**3. Wireframe** (route `/admin/settings`, tab "Features")
+
+```text
+| [PageHeader] Application settings                          ( Discard ) ( Save all ) |
+| [Tabs]  Features | Work logs | Calendar | Blockers | Security | Reporting           |
+| [Toggle OFF] Self sign-up          People can request an account; Admin/HR approves  |
+| [Toggle ON ] Company events                                                          |
+| [Toggle ON ] Leave                                                                   |
+| [Toggle ON ] Blockers                                                                |
+| [Toggle ON ] Timesheet approval    Off: a submitted week is approved at once         |
+| Login, projects, tasks and work logs are always on.                                  |
+```
+
+**4. Flow**
+
+```mermaid
+flowchart TD
+  A[Admin switches a feature off] --> B[Confirm dialog]
+  B --> C[PUT /settings]
+  C --> D{Open items block it?}
+  D -- yes --> E[409 FEATURE_IN_USE with count]
+  D -- no --> F[Saved, audited, cache evicted]
+  F --> G[Menu and routes hidden, API answers FEATURE_DISABLED]
+```
+
+**5. Business rules and validations**
+
+| Key | Default | Effect when off |
+|---|---|---|
+| `feature.selfSignUp.enabled` | false | AUTH-07 hidden and register refused |
+| `feature.companyEvents.enabled` | true | Event screens and endpoints refused; logs already created stay in reports |
+| `feature.leave.enabled` | true | No new leave requests; approved leave still reduces expected hours; holidays are unaffected |
+| `feature.blockers.enabled` | true | No new blockers; cannot be turned off while any blocker is open (`FEATURE_IN_USE`) |
+| `feature.timesheetApproval.enabled` | true | A submitted week is approved and locked at once; cannot be turned off while weeks await approval (`FEATURE_IN_USE`) |
+
+1. Keys are `SettingDefinition` constants like every other setting (CFG-03): bounded, cached, audited, saved atomically.
+2. The server enforces each switch. Hiding a menu is not enforcement. A disabled endpoint answers 403 `FEATURE_DISABLED`.
+3. Turning a feature off never deletes data; turning it on again shows it as before.
+4. A switch does not grant permissions: a user needs both the feature on and the permission.
+5. Login, employees, projects, tasks and work logs have no switch.
+
+**6. UI states.** Turning off asks for confirmation ([ConfirmDialog]). `FEATURE_IN_USE` shows the number of open items and keeps the toggle on.
+
+**7. API.** Saved through `PUT /api/v1/settings` (CFG-03). `GET /api/v1/features/public` (anonymous) returns only `{ selfSignUp }`. Signed-in users read switches from `GET /api/v1/settings/effective`.
+
+**8. Scenarios**
+
+| ID | Given / When / Then | Layer |
+|---|---|---|
+| CFG-S117 | Given a fresh install, then self sign-up is off and the other four features are on | Integration |
+| CFG-S118 | Given a feature off, when any of its endpoints is called with the right permission, then 403 FEATURE_DISABLED | Integration |
+| CFG-S119 | Given a feature off, then its menu entries and routes are hidden | Component |
+| CFG-S120 | Given a feature turned off and on again, then its earlier data is shown unchanged | Integration |
+| CFG-S121 | Given a user without settings.manage, when changing a switch, then 403 and no change | Integration |
+| CFG-S122 | Given a switch is changed, then an audit row holds key, old value, new value and actor | Integration |
+| CFG-S123 | Given an open blocker, when blockers is turned off, then 409 FEATURE_IN_USE | Integration |
+| CFG-S124 | Given a week awaiting approval, when timesheet approval is turned off, then 409 FEATURE_IN_USE | Integration |
+| CFG-S125 | Given timesheet approval off, when a week is submitted, then it is approved and locked at once | Unit |
+| CFG-S126 | Given leave off with approved leave, then expected hours for those days are still reduced | Unit |
+| CFG-S127 | Given company events off, then time already logged from events still appears in reports | Integration |
+| CFG-S128 | Given an anonymous caller, when reading public features, then only selfSignUp is returned | Integration |
+| CFG-S129 | Given an admin switching a feature off, then a confirm dialog appears and Cancel sends no request | Component |

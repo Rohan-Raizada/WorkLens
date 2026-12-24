@@ -108,7 +108,7 @@ flowchart TD
 
 ## EMP-02 Create employee account with credentials
 
-**1. Purpose.** An administrator or HR user creates an employee account directly. The system issues a **temporary password**; the person signs in on the normal login page with their email and that password and is asked to choose their own password at once. Anyone may change their password again at any time (AUTH-04). There is no self sign-up (decision B1).
+**1. Purpose.** An administrator or HR user creates an employee account directly. The system issues a **temporary password**; the person signs in on the normal login page with their email and that password and is asked to choose their own password at once. Anyone may change their password again at any time (AUTH-04). Self sign-up is a separate, optional path that is off by default (AUTH-07, decision B1).
 
 **2. Actors and permissions.** `employees.manage`. An organization-wide holder (administrator) can create in any office; an office-scoped holder (for example HR for one office) can create only in their own offices (`EMP_OFFICE_FORBIDDEN`, CFG-04 addendum).
 

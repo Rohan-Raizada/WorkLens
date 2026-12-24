@@ -17,7 +17,7 @@ internal sealed class OfficeConfiguration : IEntityTypeConfiguration<Office>
         builder.Property(office => office.CreatedUtc).HasPrecision(3);
         builder.Property(office => office.UpdatedUtc).HasPrecision(3);
         builder.Property(office => office.DeletedUtc).HasPrecision(3);
-        builder.Property(office => office.RowVersion).IsRowVersion();
-        builder.HasIndex(office => office.Code).IsUnique().HasFilter("[IsDeleted] = 0");
+        builder.Property(office => office.RowVersion).IsConcurrencyStamp();
+        builder.HasUniqueIndexAmongActive(nameof(Office.Code));
     }
 }

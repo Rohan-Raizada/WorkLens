@@ -18,6 +18,7 @@ Single source of truth for **what** gets built. Every feature has an ID. The ID 
 | AUTH-04 | Change password; forced change on first login | ALL | P1 | Password policy from settings |
 | AUTH-05 | Account lockout and login throttling | ALL | P1 | 5 failures locks for 15 min; generic error text (no user enumeration) |
 | AUTH-06 | Route guards and permission-aware navigation | ALL | P1 | FE: menu, routes and buttons are driven by permissions, not role names |
+| AUTH-07 | Self sign-up with Admin/HR approval (off by default) | public; approval `employees.manage` | P2 | A request is not an account until approved |
 
 ### EMP: Employees and teams
 
@@ -75,11 +76,12 @@ Single source of truth for **what** gets built. Every feature has an ID. The ID 
 |---|---|---|---|
 | CFG-01 | Work categories CRUD (activate/deactivate, never hard delete; optional purpose tag) | ADM (`categories.manage`) | P1 |
 | CFG-02 | Activity types CRUD with flags (CountsAsWork, Mandatory, NonBillable) | ADM (`activitytypes.manage`) | P1 |
-| CFG-03 | System settings: daily hour limit and warning, edit window, escalation days, hours per day, week start, password policy | ADM | P1 |
+| CFG-03 | Application settings: daily hour limit and warning, edit window, escalation days, hours per day, week start, password policy | ADM | P1 |
 | CFG-04 | Offices and working calendar (week-offs per office); the first office is required before time can be logged | ADM (`offices.manage`) | P1 |
 | CFG-05 | Leave types with rules and yearly entitlements (data, not an enum) | ADM (`leavetypes.manage`) | P1 |
 | CFG-06 | Blocker types (data, not an enum) | ADM (`blockertypes.manage`) | P1 |
 | CFG-07 | First-run setup checklist and suggested sets (replaces seeding of reference data) | any holder of a setup permission | P1 |
+| CFG-08 | Feature switches: self sign-up, company events, leave, blockers, timesheet approval | ADM (`settings.manage`) | P2 |
 
 ### EVT: Company events
 

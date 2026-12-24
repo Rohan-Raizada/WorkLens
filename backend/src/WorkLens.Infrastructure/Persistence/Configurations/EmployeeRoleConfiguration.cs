@@ -15,7 +15,7 @@ internal sealed class EmployeeRoleConfiguration : IEntityTypeConfiguration<Emplo
         builder.Property(assignment => assignment.CreatedUtc).HasPrecision(3);
         builder.Property(assignment => assignment.UpdatedUtc).HasPrecision(3);
         builder.Property(assignment => assignment.DeletedUtc).HasPrecision(3);
-        builder.Property(assignment => assignment.RowVersion).IsRowVersion();
+        builder.Property(assignment => assignment.RowVersion).IsConcurrencyStamp();
 
         builder.HasOne(assignment => assignment.Employee)
             .WithMany(employee => employee.EmployeeRoles)
@@ -27,8 +27,6 @@ internal sealed class EmployeeRoleConfiguration : IEntityTypeConfiguration<Emplo
             .HasForeignKey(assignment => assignment.RoleId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasIndex(assignment => new { assignment.EmployeeId, assignment.RoleId })
-            .IsUnique()
-            .HasFilter("[IsDeleted] = 0");
+        builder.HasUniqueIndexAmongActive(nameof(EmployeeRole.EmployeeId), nameof(EmployeeRole.RoleId));
     }
 }

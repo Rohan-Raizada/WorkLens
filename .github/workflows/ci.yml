@@ -30,6 +30,19 @@ jobs:
 
   verify:
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          # Throwaway database that exists only for this job and is reachable only from it.
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: worklens_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1" --health-interval=10s --health-timeout=5s --health-retries=10
+    env:
+      ConnectionStrings__WorkLensTestDatabase: Server=127.0.0.1;Port=3306;Database=worklens_test;User Id=root
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4

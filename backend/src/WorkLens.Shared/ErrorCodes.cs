@@ -19,4 +19,11 @@ public static class ErrorCodes
     public const string FilterFieldInvalid = "FILTER_FIELD_INVALID";
     public const string FilterOperatorInvalid = "FILTER_OPERATOR_INVALID";
     public const string InvalidCursor = "INVALID_CURSOR";
+    public const string AuthInvalidCredentials = "AUTH_INVALID_CREDENTIALS";
+    public const string AuthRefreshInvalid = "AUTH_REFRESH_INVALID";
+    public const string AuthRefreshReused = "AUTH_REFRESH_REUSED";
+    public const string AuthRefreshRace = "AUTH_REFRESH_RACE";
+    public const string AuthClientHeaderMissing = "AUTH_CLIENT_HEADER_MISSING";
+    public const string AuthTokenStale = "AUTH_TOKEN_STALE";
+    public const string AuthPasswordChangeRequired = "AUTH_PASSWORD_CHANGE_REQUIRED";
 }

@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using WorkLens.Domain.Common;
 using WorkLens.Domain.Entities;
+using WorkLens.Infrastructure.Persistence.Configurations;
 
 namespace WorkLens.Infrastructure.Persistence;
 
@@ -92,6 +93,7 @@ public sealed class AuditSaveChangesInterceptor(
 
         auditableEntity.UpdatedUtc = occurredUtc;
         auditableEntity.UpdatedByUserId = actorUserId;
+        entry.Property(nameof(IAuditableEntity.RowVersion)).CurrentValue = Guid.NewGuid().ToByteArray();
     }
 
     private AuditLogEntry BuildAuditLogEntry(EntityEntry entry, Guid? actorUserId, DateTime occurredUtc)
@@ -154,7 +156,7 @@ public sealed class AuditSaveChangesInterceptor(
         foreach (var property in entry.Properties)
         {
             var propertyName = property.Metadata.Name;
-            if (string.Equals(propertyName, nameof(IAuditableEntity.RowVersion), StringComparison.Ordinal))
+            if (IsBookkeepingColumn(propertyName))
             {
                 continue;
             }
@@ -164,6 +166,9 @@ public sealed class AuditSaveChangesInterceptor(
 
         return JsonSerializer.Serialize(values);
     }
+
+    private static bool IsBookkeepingColumn(string propertyName) =>
+        propertyName is nameof(IAuditableEntity.RowVersion) or PersistenceConventions.ActiveMarkerColumn;
 
     private static object? ReadAuditPropertyValue(PropertyEntry property, bool useOriginalValues)
     {

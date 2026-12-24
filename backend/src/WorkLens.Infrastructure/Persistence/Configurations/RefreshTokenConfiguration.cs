@@ -14,7 +14,8 @@ internal sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<Refre
         builder.Property(token => token.TokenHash).HasMaxLength(128).IsRequired();
         builder.Property(token => token.CreatedUtc).HasPrecision(3);
         builder.Property(token => token.ExpiresUtc).HasPrecision(3);
-        builder.Property(token => token.RevokedUtc).HasPrecision(3);
+        // A concurrency token, so only one of several simultaneous rotations can revoke a token.
+        builder.Property(token => token.RevokedUtc).HasPrecision(3).IsConcurrencyToken();
 
         builder.HasOne(token => token.Employee)
             .WithMany()
