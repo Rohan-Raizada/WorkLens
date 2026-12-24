@@ -214,3 +214,39 @@ describe('home and feedback', () => {
     expect(screen.getByRole('button', { name: 'Use light mode' })).toBeInTheDocument();
   });
 });
+
+describe('server trouble', () => {
+  it('offers a retry instead of the sign-in form when the session cannot be checked', async () => {
+    fakeApi({ 'POST /api/v1/auth/refresh': { status: 503 } });
+    renderAppAt('/');
+
+    expect(await screen.findByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sign in' })).not.toBeInTheDocument();
+  });
+
+  it('signs out on screen even when the server cannot confirm it, and says so', async () => {
+    fakeApi({ ...sessionOf(aUser()), 'POST /api/v1/auth/logout': { status: 503 } });
+    const { user } = renderAppAt('/');
+
+    await user.click(await screen.findByRole('button', { name: 'Meera Nair' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Sign out' }));
+
+    expect(await screen.findByRole('button', { name: 'Sign in' })).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent(/could not be reached/i);
+  });
+
+  it('finishes an unconfirmed sign-out on the next load instead of restoring the session', async () => {
+    fakeApi({ ...sessionOf(aUser()), 'POST /api/v1/auth/logout': { status: 503 } });
+    const view = renderAppAt('/');
+    await view.user.click(await screen.findByRole('button', { name: 'Meera Nair' }));
+    await view.user.click(screen.getByRole('menuitem', { name: 'Sign out' }));
+    await screen.findByRole('button', { name: 'Sign in' });
+    view.unmount();
+
+    const calls = fakeApi(sessionOf(aUser()));
+    renderAppAt('/');
+
+    expect(await screen.findByRole('button', { name: 'Sign in' })).toBeInTheDocument();
+    expect(calls).toEqual(['POST /api/v1/auth/logout']);
+  });
+});

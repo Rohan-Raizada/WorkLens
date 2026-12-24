@@ -2,17 +2,8 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { AuthContext, type AuthContextValue } from '@/features/auth/AuthContext';
 import * as authApi from '@/features/auth/authApi';
 import type { AuthState } from '@/features/auth/authTypes';
-import { onSessionExpired, refreshSession } from '@/shared/api/apiClient';
-
-/** Turns the refresh cookie, if there is one, back into a signed-in user. */
-async function restoreSession(): Promise<AuthState> {
-  try {
-    if (!(await refreshSession())) return { status: 'anonymous', reason: 'none' };
-    return { status: 'authenticated', user: await authApi.getCurrentUser() };
-  } catch {
-    return { status: 'failed' };
-  }
-}
+import { endSession, restoreSession } from '@/features/auth/restoreSession';
+import { onSessionExpired } from '@/shared/api/apiClient';
 
 type AuthActions = Pick<AuthContextValue, 'signIn' | 'signOut' | 'updatePassword'>;
 
@@ -23,8 +14,7 @@ function useAuthActions(setState: (state: AuthState) => void): AuthActions {
         setState({ status: 'authenticated', user: await authApi.login(email, password) });
       },
       signOut: async () => {
-        await authApi.logout();
-        setState({ status: 'anonymous', reason: 'signedOut' });
+        setState(await endSession());
       },
       updatePassword: async (change) => {
         setState({ status: 'authenticated', user: await authApi.changePassword(change) });

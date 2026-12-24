@@ -1,6 +1,7 @@
 import { ArrowForward } from '@mui/icons-material';
 import { Alert, Button, Collapse, TextField, Typography } from '@mui/material';
 import type { UseFormReturn } from 'react-hook-form';
+import { useAuth } from '@/features/auth/AuthContext';
 import type { LoginForm } from '@/features/auth/schemas';
 import { useLoginForm } from '@/features/auth/useLoginForm';
 import { AuthLayout } from '@/shared/components/AuthLayout';
@@ -34,10 +35,17 @@ function LoginFields({ form }: { form: UseFormReturn<LoginForm> }): React.JSX.El
   );
 }
 
+function SignOutWarning(): React.JSX.Element | null {
+  const { state } = useAuth();
+  if (state.status !== 'anonymous' || state.reason !== 'signOutUnconfirmed') return null;
+  return <Alert severity="warning">{Messages.signOutUnconfirmed}</Alert>;
+}
+
 export function LoginPage(): React.JSX.Element {
   const { form, error, submit } = useLoginForm();
   return (
     <AuthLayout title={Messages.signIn} subtitle={Messages.signInSubtitle}>
+      <SignOutWarning />
       <form noValidate onSubmit={(event) => void submit(event)}>
         <LoginFields form={form} />
         <Collapse in={error !== null} unmountOnExit>

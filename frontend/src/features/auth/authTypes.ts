@@ -9,5 +9,5 @@ export interface CurrentUser {
 export type AuthState =
   | { status: 'loading' }
   | { status: 'failed' }
-  | { status: 'anonymous'; reason: 'none' | 'signedOut' | 'expired' }
+  | { status: 'anonymous'; reason: 'none' | 'signedOut' | 'signOutUnconfirmed' | 'expired' }
   | { status: 'authenticated'; user: CurrentUser };

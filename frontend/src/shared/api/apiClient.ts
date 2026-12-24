@@ -55,9 +55,13 @@ async function requestNewToken(canRetry: boolean): Promise<boolean> {
     return true;
   }
 
+  // Only a 401 means the session is over. A server fault must not sign anyone out.
+  if (response.status === UNAUTHORIZED) return false;
+
   // Another tab rotated the cookie a moment ago; the new cookie is already in place.
-  const isRace = (await toError(response)).code === ErrorCodes.RefreshRace;
-  return isRace && canRetry ? requestNewToken(false) : false;
+  const error = await toError(response);
+  if (error.code === ErrorCodes.RefreshRace && canRetry) return requestNewToken(false);
+  throw error;
 }
 
 /** Concurrent callers share one refresh, so a rotating cookie is never used twice. */

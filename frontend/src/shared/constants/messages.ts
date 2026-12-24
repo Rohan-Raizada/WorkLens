@@ -5,6 +5,8 @@ export const Messages = {
   appName: 'WorkLens',
   signIn: 'Sign in',
   signOut: 'Sign out',
+  signOutUnconfirmed:
+    'You are signed out on this screen, but the server could not be reached to end the session. Reconnect and reload this page to finish signing out.',
   email: 'Email',
   password: 'Password',
   showPassword: 'Show password',

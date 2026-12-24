@@ -8,7 +8,7 @@ import { AppRoutes } from '@/shared/constants/appRoutes';
 type Anonymous = Extract<AuthState, { status: 'anonymous' }>;
 
 function signInRedirect({ reason }: Anonymous, from: string): string {
-  if (reason === 'signedOut') return AppRoutes.Login;
+  if (reason === 'signedOut' || reason === 'signOutUnconfirmed') return AppRoutes.Login;
   const target = reason === 'expired' ? AppRoutes.SessionExpired : AppRoutes.Login;
   return `${target}?returnUrl=${encodeURIComponent(from)}`;
 }
