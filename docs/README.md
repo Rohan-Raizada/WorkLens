@@ -18,11 +18,11 @@ WorkLens gives a clear view of where everyone's time goes: projects, tasks, dail
 
 (Step `04` is the `features/` folder: the numbering follows the order in which you would read them.)
 
-## Feature specs (`features/`): 15 files, 1,452 test scenarios
+## Feature specs (`features/`): 15 files, 1,480 test scenarios
 
 | File | Covers | Scenarios | ID prefix |
 |---|---|---|---|
-| [authentication-and-session.md](features/authentication-and-session.md) | Sign-in, tokens, password reset, app shell, error pages | 118 | `AUTH` |
+| [authentication-and-session.md](features/authentication-and-session.md) | Sign-in, tokens, password reset, app shell, error pages, self sign-up | 133 | `AUTH` |
 | [employees-and-teams.md](features/employees-and-teams.md) | Employee directory, account creation with temporary passwords, role assignment, role editor, teams, profile | 156 | `EMP` |
 | [projects.md](features/projects.md) | Projects, members, status lifecycle, overview | 80 | `PRJ` |
 | [tasks.md](features/tasks.md) | Tasks, board, transitions, sub-tasks, comments | 154 | `TSK` |
@@ -31,7 +31,7 @@ WorkLens gives a clear view of where everyone's time goes: projects, tasks, dail
 | [leave-and-holidays.md](features/leave-and-holidays.md) | Leave, holidays, expected-hours calculator | 90 | `LVE` |
 | [blockers.md](features/blockers.md) | Raising, escalating and resolving blockers | 75 | `BLK` |
 | [timesheets.md](features/timesheets.md) | Weekly submit, approve, return, lock | 65 | `TMS` |
-| [configuration-and-settings.md](features/configuration-and-settings.md) | Categories, activity types, settings, offices, leave types, blocker types, first-run setup | 116 | `CFG` |
+| [configuration-and-settings.md](features/configuration-and-settings.md) | Categories, activity types, settings, offices, leave types, blocker types, first-run setup, feature switches | 129 | `CFG` |
 | [reports.md](features/reports.md) | Weekly, project, utilization, blocker, review-pack, event reports and export | 103 | `RPT` |
 | [dashboards.md](features/dashboards.md) | Developer, manager, admin and reviewer dashboards | 48 | `DSH` |
 | [notifications.md](features/notifications.md) | In-app and email notifications | 48 | `NTF` |
@@ -40,13 +40,13 @@ WorkLens gives a clear view of where everyone's time goes: projects, tasks, dail
 
 ## Tech stack (decided)
 
-- **Backend:** .NET 10 (LTS), ASP.NET Core controllers, EF Core, SQL Server, FluentValidation, Serilog, xUnit
+- **Backend:** .NET 10 (LTS), ASP.NET Core controllers, EF Core, MySQL 8.0, FluentValidation, Serilog, xUnit
 - **Frontend:** React 19, TypeScript (strict), Vite, TanStack Query, React Hook Form + Zod, MUI, Vitest, React Testing Library, Playwright, Storybook
 - **Quality:** Roslyn analyzers + `.editorconfig`, ESLint 9 + Prettier, architecture tests, mutation tests, CI gates
 
 ## Assumptions to confirm
 
-1. SQL Server is the database (client tools and a LocalDB instance exist on the development machine; Docker is not installed).
+1. MySQL 8.0 is the database (decision B14; Docker is not installed on the development machine).
 2. Local accounts in the first release; SSO later.
 3. A single company, so no multi-tenancy.
 4. Modular monolith, one deployable API and one SPA.
