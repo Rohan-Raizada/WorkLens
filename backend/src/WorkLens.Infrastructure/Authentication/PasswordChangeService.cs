@@ -70,25 +70,21 @@ public sealed class PasswordChangeService(
         DateTime nowUtc,
         CancellationToken cancellationToken)
     {
-        employee.FailedLoginCount++;
-        var isNowLocked = employee.FailedLoginCount >= options.Value.MaxFailedLoginAttempts;
+        var isNowLocked = await FailedAttempts.RecordAsync(dbContext, employee.Id, nowUtc, options.Value, cancellationToken);
         if (isNowLocked)
         {
-            employee.LockedOutUntilUtc = nowUtc.AddMinutes(options.Value.LockoutMinutes);
             await RevokeAllSessionsAsync(employee.Id, nowUtc, cancellationToken);
         }
 
-        await dbContext.SaveChangesAsync(cancellationToken);
         return Failure(isNowLocked ? ErrorCodes.AuthRefreshInvalid : ErrorCodes.AuthCurrentPasswordInvalid);
     }
 
-    private async Task RevokeAllSessionsAsync(Guid employeeId, DateTime nowUtc, CancellationToken cancellationToken)
-    {
-        var liveTokens = await dbContext.RefreshTokens
+    // A bulk update that runs at once: it cannot be blocked by a rotation, and if the save that
+    // follows fails, the user is signed out rather than left with old sessions.
+    private Task<int> RevokeAllSessionsAsync(Guid employeeId, DateTime nowUtc, CancellationToken cancellationToken) =>
+        dbContext.RefreshTokens
             .Where(token => token.EmployeeId == employeeId && token.RevokedUtc == null)
-            .ToListAsync(cancellationToken);
-        liveTokens.ForEach(token => token.RevokedUtc = nowUtc);
-    }
+            .ExecuteUpdateAsync(update => update.SetProperty(token => token.RevokedUtc, nowUtc), cancellationToken);
 
     private async Task<Result<SessionTokenOutcome<RefreshResponse>>> StartSessionAsync(
         Employee employee,

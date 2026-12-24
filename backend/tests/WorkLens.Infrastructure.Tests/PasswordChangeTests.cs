@@ -51,6 +51,24 @@ public class PasswordChangeTests(TestDatabase database)
         (await context.Employees.SingleAsync(e => e.Id == employeeId)).FailedLoginCount.ShouldBe(1);
     }
 
+    /// <summary>AUTH-S50: wrong current passwords sent together are each counted, and the fifth locks the account.</summary>
+    [Fact]
+    [Trait("Scenario", "AUTH-S50")]
+    public async Task Change_GivenParallelWrongPasswords_LocksAndEndsSessions()
+    {
+        var employeeId = await AddEmployeeAsync("burst@worklens.test");
+
+        await Task.WhenAll(Enumerable.Range(0, 12)
+            .Select(_ => ChangeAsync(employeeId, new("Not-The-Password-1!", Replacement), new CapturingTokenGenerator())));
+
+        await using var scope = database.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<WorkLensDbContext>();
+        var employee = await context.Employees.SingleAsync(e => e.Id == employeeId);
+        employee.FailedLoginCount.ShouldBe(5);
+        employee.LockedOutUntilUtc.ShouldNotBeNull();
+        (await context.RefreshTokens.AnyAsync(t => t.EmployeeId == employeeId && t.RevokedUtc == null)).ShouldBeFalse();
+    }
+
     private async Task<Result<SessionTokenOutcome<RefreshResponse>>> ChangeAsync(
         Guid employeeId,
         ChangePasswordRequest request,
