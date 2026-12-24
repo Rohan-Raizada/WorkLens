@@ -1,4 +1,5 @@
 import {
+  Divider,
   List,
   ListItemButton,
   ListItemIcon,
@@ -26,6 +27,14 @@ const entryStyle = {
   '&.Mui-selected': { color: 'primary.main', fontWeight: 600 },
 } as const;
 
+const compactEntryStyle = {
+  ...entryStyle,
+  justifyContent: 'center',
+  px: 0,
+  minHeight: 40,
+  '&:hover': {},
+} as const;
+
 function NavEntry(
   props: Omit<NavProps, 'permissions'> & { item: NavigationItem },
 ): React.JSX.Element {
@@ -40,34 +49,35 @@ function NavEntry(
         to={item.route}
         selected={pathname === item.route}
         onClick={props.onNavigate}
-        sx={entryStyle}
+        aria-label={isCompact ? item.label : undefined}
+        sx={isCompact ? compactEntryStyle : entryStyle}
       >
-        <ListItemIcon sx={{ minWidth: 40, color: 'inherit' }}>
+        <ListItemIcon sx={{ minWidth: isCompact ? 0 : 40, color: 'inherit' }}>
           {Icon && <Icon fontSize="small" />}
         </ListItemIcon>
-        <ListItemText
-          primary={item.label}
-          sx={{ opacity: isCompact ? 0 : 1, whiteSpace: 'nowrap' }}
-        />
+        {!isCompact && <ListItemText primary={item.label} sx={{ whiteSpace: 'nowrap' }} />}
       </ListItemButton>
     </Tooltip>
   );
 }
 
+/** A heading when there is room for one, otherwise a line between the groups. */
+function GroupLabel({ name, isCompact }: { name: string; isCompact: boolean }): React.JSX.Element {
+  if (isCompact) return <Divider component="li" sx={{ mb: 1 }} />;
+  return <ListSubheader sx={{ bgcolor: 'transparent' }}>{name}</ListSubheader>;
+}
+
 export function SideNav({ permissions, ...entryProps }: NavProps): React.JSX.Element {
   const items = visibleItems(permissions);
+  const { isCompact = false } = entryProps;
   return (
     <>
       {groups.map((group) => {
         const members = items.filter((item) => item.group === group);
         if (members.length === 0) return null;
-        const heading = group && (
-          <ListSubheader sx={{ bgcolor: 'transparent', opacity: entryProps.isCompact ? 0 : 1 }}>
-            {group}
-          </ListSubheader>
-        );
+        const heading = group && <GroupLabel name={group} isCompact={isCompact} />;
         return (
-          <List key={group ?? 'main'} dense subheader={heading} sx={{ px: 1.5 }}>
+          <List key={group ?? 'main'} dense subheader={heading} sx={{ px: isCompact ? 1 : 1.5 }}>
             {members.map((item) => (
               <NavEntry key={item.route} item={item} {...entryProps} />
             ))}
