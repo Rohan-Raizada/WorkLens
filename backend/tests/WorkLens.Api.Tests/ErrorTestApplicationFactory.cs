@@ -13,6 +13,7 @@ public sealed class ErrorTestApplicationFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Production");
+        builder.UseSetting("Auth:Jwt:SigningKey", Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N"));
         builder.ConfigureServices(services =>
         {
             services.AddControllers().AddApplicationPart(typeof(TestErrorsController).Assembly);

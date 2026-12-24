@@ -419,6 +419,7 @@ namespace WorkLens.Infrastructure.Persistence.Migrations
                         .HasColumnType("char(36)");
 
                     b.Property<DateTime?>("RevokedUtc")
+                        .IsConcurrencyToken()
                         .HasPrecision(3)
                         .HasColumnType("datetime(3)");
 

@@ -45,7 +45,12 @@ public sealed class AuthenticationController(
         var outcome = await authenticationService.RefreshAsync(rawRefreshToken, cancellationToken);
         if (outcome.IsFailure)
         {
-            ClearRefreshCookie();
+            // After a lost race the cookie already holds the winner's new token.
+            if (!string.Equals(outcome.Error.Code, ErrorCodes.AuthRefreshRace, StringComparison.Ordinal))
+            {
+                ClearRefreshCookie();
+            }
+
             return ToProblemResult(outcome.Error);
         }
 
