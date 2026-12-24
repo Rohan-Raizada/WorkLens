@@ -15,6 +15,8 @@ export const AppRoutes = {
   Employees: '/employees',
   Teams: '/teams',
   Roles: '/admin/roles',
+  RoleNew: '/admin/roles/new',
+  RoleDetail: '/admin/roles/:roleId',
   SetupChecklist: '/admin/setup',
   Categories: '/admin/categories',
   ActivityTypes: '/admin/activity-types',
@@ -23,5 +25,10 @@ export const AppRoutes = {
   Holidays: '/admin/holidays',
   AuditLog: '/admin/audit',
 } as const;
+
+export const roleRoute = (id: string): string => `${AppRoutes.Roles}/${encodeURIComponent(id)}`;
+
+export const roleCopyRoute = (id: string): string =>
+  `${AppRoutes.RoleNew}?from=${encodeURIComponent(id)}`;
 
 export type AppRoute = (typeof AppRoutes)[keyof typeof AppRoutes];

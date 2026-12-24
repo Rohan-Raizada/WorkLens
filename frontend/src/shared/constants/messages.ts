@@ -61,6 +61,14 @@ const errorMessages: Record<string, string> = {
   [ErrorCodes.PasswordUnchanged]: 'The new password must differ from the current one.',
   [ErrorCodes.PasswordPolicyViolation]: 'The new password does not meet the password rules.',
   [ErrorCodes.RateLimited]: 'Too many attempts. Please wait before trying again.',
+  [ErrorCodes.ConcurrencyConflict]: 'Somebody else changed this. Reload to see their version.',
+  [ErrorCodes.RoleNotFound]: 'This role no longer exists.',
+  [ErrorCodes.RoleNameDuplicate]: 'Another role already has this name.',
+  [ErrorCodes.RoleCannotGrantUnheld]: 'You cannot grant a permission you do not hold.',
+  [ErrorCodes.RoleSystemProtected]: 'This role cannot be changed or deleted.',
+  [ErrorCodes.RoleInUse]: 'Somebody still has this role. Remove it from them first.',
+  [ErrorCodes.RoleLastRoleManager]: 'Somebody active must still be able to manage roles.',
+  [ErrorCodes.RoleLimitReached]: 'The maximum number of roles has been reached.',
   [ErrorCodes.Network]: 'The server cannot be reached. Check your connection and try again.',
 };
 

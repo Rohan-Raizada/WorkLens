@@ -7,4 +7,6 @@ export const ApiRoutes = {
   Me: '/auth/me',
   PasswordChange: '/auth/change-password',
   PasswordPolicy: '/auth/password-policy',
+  Roles: '/roles',
+  Permissions: '/permissions',
 } as const;

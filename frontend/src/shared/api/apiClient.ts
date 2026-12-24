@@ -6,8 +6,10 @@ const UNAUTHORIZED = 401;
 const NO_CONTENT = 204;
 
 export interface RequestOptions {
-  method?: 'GET' | 'POST';
+  method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
   body?: unknown;
+  /** The version being replaced, so that someone else's change is not overwritten. */
+  ifMatch?: string;
 }
 
 // The access token is kept in memory only, never in web storage (AUTH-01 rule 9).
@@ -29,12 +31,17 @@ export const resetApiClient = (): void => {
   notifyExpired = () => undefined;
 };
 
-function send(path: string, { method = 'GET', body }: RequestOptions): Promise<Response> {
+function headersFor({ body, ifMatch }: RequestOptions): Record<string, string> {
   const headers: Record<string, string> = { 'X-WL-Client': 'web' };
   if (accessToken !== null) headers['Authorization'] = `Bearer ${accessToken}`;
   if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (ifMatch !== undefined) headers['If-Match'] = `"${ifMatch}"`;
+  return headers;
+}
 
-  const init: RequestInit = { method, headers, credentials: 'same-origin' };
+function send(path: string, options: RequestOptions): Promise<Response> {
+  const { method = 'GET', body } = options;
+  const init: RequestInit = { method, headers: headersFor(options), credentials: 'same-origin' };
   if (body !== undefined) init.body = JSON.stringify(body);
   return fetch(`${API_BASE}${path}`, init);
 }

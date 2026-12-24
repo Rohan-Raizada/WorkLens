@@ -4,12 +4,14 @@ import { navigationItems } from '@/app/navigation.config';
 import { HomePage } from '@/app/pages/HomePage';
 import { NotFoundPage, SessionExpiredPage } from '@/app/pages/StatusPages';
 import { GuardedPage } from '@/app/RequirePermission';
+import { RoleEditorRoute, RoleListRoute } from '@/app/RoleRoutes';
 import { ChangePasswordPage } from '@/features/auth/ChangePasswordPage';
 import { AnonymousOnly, ProtectedRoute } from '@/features/auth/guards';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { AppRoutes } from '@/shared/constants/appRoutes';
 
-const unbuiltPages = navigationItems.filter((item) => item.route !== AppRoutes.Dashboard);
+const builtRoutes: readonly string[] = [AppRoutes.Dashboard, AppRoutes.Roles];
+const unbuiltPages = navigationItems.filter((item) => !builtRoutes.includes(item.route));
 
 export function AppRouter(): React.JSX.Element {
   return (
@@ -22,6 +24,9 @@ export function AppRouter(): React.JSX.Element {
         <Route element={<AppShell />}>
           <Route path={AppRoutes.Dashboard} element={<HomePage />} />
           <Route path={AppRoutes.PasswordChange} element={<ChangePasswordPage />} />
+          <Route path={AppRoutes.Roles} element={<RoleListRoute />} />
+          <Route path={AppRoutes.RoleNew} element={<RoleEditorRoute />} />
+          <Route path={AppRoutes.RoleDetail} element={<RoleEditorRoute />} />
           {unbuiltPages.map((item) => (
             <Route key={item.route} path={item.route} element={<GuardedPage item={item} />} />
           ))}
