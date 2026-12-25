@@ -82,13 +82,14 @@ function RoleBox(props: {
 const fieldsetStyle = { border: 1, borderColor: 'divider', borderRadius: 2, p: 2, m: 0 } as const;
 
 export function RolePicker(props: {
-  form: EmployeeFormState;
+  selected: string[];
   roles: RoleOption[];
+  onChange: (roleIds: string[]) => void;
 }): React.JSX.Element {
-  const selected = props.form.values.roleIds;
+  const { selected } = props;
   const toggle = (id: string): void => {
     const next = selected.includes(id) ? selected.filter((held) => held !== id) : [...selected, id];
-    props.form.change({ roleIds: next });
+    props.onChange(next);
   };
   return (
     <Box component="fieldset" sx={fieldsetStyle}>
