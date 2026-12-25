@@ -66,6 +66,11 @@ public static class ErrorCatalog
             new() { Code = ErrorCodes.RoleInUse, HttpStatus = StatusConflict, Title = "Role in use", TypeSlug = "role-in-use", Detail = "Remove the role from everyone before deleting it." },
             new() { Code = ErrorCodes.RoleLastRoleManager, HttpStatus = StatusConflict, Title = "Last role manager", TypeSlug = "role-last-manager", Detail = "Somebody active must still be able to manage roles." },
             new() { Code = ErrorCodes.RoleLimitReached, HttpStatus = StatusConflict, Title = "Too many roles", TypeSlug = "role-limit-reached", Detail = "The maximum number of roles has been reached." },
+            new() { Code = ErrorCodes.EmpEmailDuplicate, HttpStatus = StatusConflict, Title = "Email taken", TypeSlug = "emp-email-duplicate", Detail = "An employee with this email already exists." },
+            new() { Code = ErrorCodes.EmpRoleInvalid, HttpStatus = StatusBadRequest, Title = "Unknown role", TypeSlug = "emp-role-invalid", Detail = "A selected role does not exist." },
+            new() { Code = ErrorCodes.EmpJoiningDateInvalid, HttpStatus = StatusBadRequest, Title = "Joining date out of range", TypeSlug = "emp-joining-date", Detail = "The joining date is out of range." },
+            new() { Code = ErrorCodes.EmpCannotResetSelf, HttpStatus = StatusConflict, Title = "Use change password", TypeSlug = "emp-cannot-reset-self", Detail = "Change your own password on the password screen." },
+            new() { Code = ErrorCodes.RoleScopeExceedsCaller, HttpStatus = StatusForbidden, Title = "Access exceeds yours", TypeSlug = "role-scope-exceeds", Detail = "You cannot act on access you do not hold yourself." },
         ];
 
         return items.ToDictionary(entry => entry.Code, StringComparer.Ordinal);
