@@ -20,6 +20,10 @@ public sealed class WorkLensDbContext(DbContextOptions<WorkLensDbContext> option
 
     public DbSet<SystemSetting> SystemSettings => Set<SystemSetting>();
 
+    public DbSet<Project> Projects => Set<Project>();
+
+    public DbSet<ProjectMember> ProjectMembers => Set<ProjectMember>();
+
     public DbSet<Employee> Employees => Set<Employee>();
 
     public DbSet<EmployeeRole> EmployeeRoles => Set<EmployeeRole>();

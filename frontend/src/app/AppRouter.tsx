@@ -1,3 +1,4 @@
+import { ProjectDetailRoute, ProjectListRoute } from '@/app/ProjectRoutes';
 import { SettingsRoute } from '@/app/SettingsRoutes';
 import { ActivityTypeListRoute } from '@/app/ActivityTypeRoutes';
 import { CategoryListRoute } from '@/app/CategoryRoutes';
@@ -23,8 +24,19 @@ const builtRoutes: readonly string[] = [
   AppRoutes.Categories,
   AppRoutes.ActivityTypes,
   AppRoutes.Settings,
+  AppRoutes.Projects,
 ];
 const unbuiltPages = navigationItems.filter((item) => !builtRoutes.includes(item.route));
+
+/** The reference data screens an administrator maintains. */
+const configurationRoutes = (): React.JSX.Element => (
+  <>
+    <Route path={AppRoutes.Offices} element={<OfficeListRoute />} />
+    <Route path={AppRoutes.Categories} element={<CategoryListRoute />} />
+    <Route path={AppRoutes.ActivityTypes} element={<ActivityTypeListRoute />} />
+    <Route path={AppRoutes.Settings} element={<SettingsRoute />} />
+  </>
+);
 
 export function AppRouter(): React.JSX.Element {
   return (
@@ -43,10 +55,9 @@ export function AppRouter(): React.JSX.Element {
           <Route path={AppRoutes.Employees} element={<EmployeeListRoute />} />
           <Route path={AppRoutes.EmployeeNew} element={<NewEmployeeRoute />} />
           <Route path={AppRoutes.EmployeeDetail} element={<EmployeeDetailRoute />} />
-          <Route path={AppRoutes.Offices} element={<OfficeListRoute />} />
-          <Route path={AppRoutes.Categories} element={<CategoryListRoute />} />
-          <Route path={AppRoutes.ActivityTypes} element={<ActivityTypeListRoute />} />
-          <Route path={AppRoutes.Settings} element={<SettingsRoute />} />
+          {configurationRoutes()}
+          <Route path={AppRoutes.Projects} element={<ProjectListRoute />} />
+          <Route path={AppRoutes.ProjectDetail} element={<ProjectDetailRoute />} />
           {unbuiltPages.map((item) => (
             <Route key={item.route} path={item.route} element={<GuardedPage item={item} />} />
           ))}
