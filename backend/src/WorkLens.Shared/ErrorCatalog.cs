@@ -102,5 +102,9 @@ public static class ErrorCatalog
         new() { Code = ErrorCodes.ActivityFlagsInvalid, HttpStatus = StatusUnprocessableEntity, Title = "Flags contradict", TypeSlug = "activity-flags-invalid", Detail = "Mandatory activities must count as work." },
         new() { Code = ErrorCodes.CategoryNotFound, HttpStatus = StatusUnprocessableEntity, Title = "Unknown category", TypeSlug = "category-not-found", Detail = "The work category does not exist." },
         new() { Code = ErrorCodes.CategoryInactive, HttpStatus = StatusUnprocessableEntity, Title = "Category is inactive", TypeSlug = "category-inactive", Detail = "Choose an active work category." },
+        new() { Code = ErrorCodes.SettingUnknown, HttpStatus = StatusUnprocessableEntity, Title = "Unknown setting", TypeSlug = "setting-unknown", Detail = "There is no setting with this key." },
+        new() { Code = ErrorCodes.SettingOutOfRange, HttpStatus = StatusUnprocessableEntity, Title = "Value not accepted", TypeSlug = "setting-out-of-range", Detail = "A setting is outside its allowed range." },
+        new() { Code = ErrorCodes.SettingCrossFieldInvalid, HttpStatus = StatusUnprocessableEntity, Title = "Settings disagree", TypeSlug = "setting-cross-field-invalid", Detail = "The daily warning cannot be above the daily limit." },
+        new() { Code = ErrorCodes.PasswordPolicyTooWeak, HttpStatus = StatusUnprocessableEntity, Title = "Password rules too weak", TypeSlug = "password-policy-too-weak", Detail = "At least three kinds of character must stay required." },
     ];
 }

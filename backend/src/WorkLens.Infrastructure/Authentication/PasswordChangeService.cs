@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using WorkLens.Application.Authentication;
 using WorkLens.Application.Security;
+using WorkLens.Application.Settings;
 using WorkLens.Domain.Entities;
 using WorkLens.Infrastructure.Persistence;
 using WorkLens.Shared;
@@ -14,7 +15,8 @@ public sealed class PasswordChangeService(
     IPasswordHasher passwordHasher,
     IAccessTokenGenerator accessTokenGenerator,
     TimeProvider timeProvider,
-    IOptions<AuthOptions> options) : IPasswordChangeService
+    IOptions<AuthOptions> options,
+    ISettingsService settings) : IPasswordChangeService
 {
     private const string NewPasswordField = "newPassword";
 
@@ -37,13 +39,14 @@ public sealed class PasswordChangeService(
             return await RecordWrongPasswordAsync(employee, nowUtc, cancellationToken);
         }
 
-        EnsureAcceptable(request, employee);
+        var rules = PasswordRules.From(await settings.ValuesAsync(cancellationToken));
+        EnsureAcceptable(request, employee, rules);
         ApplyNewPassword(employee, request.NewPassword);
         await RevokeAllSessionsAsync(employee.Id, nowUtc, cancellationToken);
         return await StartSessionAsync(employee, nowUtc, cancellationToken);
     }
 
-    private static void EnsureAcceptable(ChangePasswordRequest request, Employee employee)
+    private static void EnsureAcceptable(ChangePasswordRequest request, Employee employee, PasswordRules rules)
     {
         var newPassword = request.NewPassword ?? string.Empty;
         if (string.Equals(newPassword, request.CurrentPassword, StringComparison.Ordinal))
@@ -51,7 +54,7 @@ public sealed class PasswordChangeService(
             throw new DomainException(ErrorCodes.AuthPasswordUnchanged);
         }
 
-        var violations = PasswordPolicy.FindViolations(newPassword, employee.Email, employee.DisplayName);
+        var violations = PasswordPolicy.FindViolations(newPassword, employee.Email, employee.DisplayName, rules);
         if (violations.Count > 0)
         {
             throw DomainException.PasswordPolicy(NewPasswordField, violations);

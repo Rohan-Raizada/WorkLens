@@ -59,6 +59,10 @@ public static class ErrorCodes
     public const string ActivityFlagsInvalid = "ACTIVITY_FLAGS_INVALID";
     public const string CategoryNotFound = "CATEGORY_NOT_FOUND";
     public const string CategoryInactive = "CATEGORY_INACTIVE";
+    public const string SettingUnknown = "SETTING_UNKNOWN";
+    public const string SettingOutOfRange = "SETTING_OUT_OF_RANGE";
+    public const string SettingCrossFieldInvalid = "SETTING_CROSS_FIELD_INVALID";
+    public const string PasswordPolicyTooWeak = "PASSWORD_POLICY_TOO_WEAK";
     public const string RoleNotFound = "ROLE_NOT_FOUND";
     public const string RoleNameDuplicate = "ROLE_NAME_DUPLICATE";
     public const string RolePermissionsRequired = "ROLE_PERMISSIONS_REQUIRED";

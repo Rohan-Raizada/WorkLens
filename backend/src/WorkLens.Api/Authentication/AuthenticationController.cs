@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using WorkLens.Api.Errors;
 using WorkLens.Api.RateLimiting;
 using WorkLens.Application.Authentication;
+using WorkLens.Application.Settings;
 using WorkLens.Domain.Common;
 using WorkLens.Shared;
 
@@ -88,8 +89,13 @@ public sealed class AuthenticationController(
 
     [HttpGet("password-policy")]
     [Authorize(Policy = AuthConstants.AuthenticatedPolicyName)]
-    public IActionResult GetPasswordPolicy() =>
-        Ok(new { PasswordPolicy.MinLength, PasswordPolicy.MaxLength });
+    public async Task<IActionResult> GetPasswordPolicyAsync(
+        [FromServices] ISettingsService settings,
+        CancellationToken cancellationToken)
+    {
+        var rules = PasswordRules.From(await settings.ValuesAsync(cancellationToken));
+        return Ok(new { rules.MinLength, PasswordPolicy.MaxLength });
+    }
 
     [HttpPost("change-password")]
     [Authorize(Policy = AuthConstants.AuthenticatedPolicyName)]
