@@ -1,6 +1,5 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
-using WorkLens.Application.Authentication;
 using WorkLens.Application.Employees;
 using WorkLens.Application.Security;
 using WorkLens.Domain.Constants;
@@ -14,7 +13,7 @@ namespace WorkLens.Infrastructure.Employees;
 /// <summary>Creates accounts and resets their passwords. A caller can only act on access they hold, apart from work permissions.</summary>
 public sealed class EmployeeService(
     WorkLensDbContext dbContext,
-    IPermissionLookup permissionLookup,
+    AccountAccess access,
     IPasswordHasher passwordHasher,
     TimeProvider timeProvider) : IEmployeeService
 {
@@ -47,8 +46,8 @@ public sealed class EmployeeService(
         var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
         var valid = EmployeeRules.Validate(input, today);
         await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
-        await LockAccountWritesAsync(cancellationToken);
-        await EnsureEmailFreeAsync(valid.Email!, cancellationToken);
+        await access.LockWritesAsync(cancellationToken);
+        await access.EnsureEmailFreeAsync(valid.Email!, ownId: null, cancellationToken);
         await EnsureRolesAssignableAsync(callerId, valid.RoleIds!, cancellationToken);
 
         var password = TemporaryPassword.Generate();
@@ -69,15 +68,19 @@ public sealed class EmployeeService(
         }
 
         await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
-        await LockAccountWritesAsync(cancellationToken);
+        await access.LockWritesAsync(cancellationToken);
         var employee = await dbContext.Employees.SingleOrDefaultAsync(entry => entry.Id == employeeId, cancellationToken)
             ?? throw new DomainException(ErrorCodes.ResourceNotFound);
-        await EnsureNotAboveCallerAsync(callerId, await PermissionsOfAsync(employeeId, cancellationToken), cancellationToken);
+        await access.EnsureAccountNotAboveCallerAsync(callerId, employeeId, cancellationToken);
+        if (!employee.IsActive)
+        {
+            throw new DomainException(ErrorCodes.EmpNotActive);
+        }
 
         var password = TemporaryPassword.Generate();
         await ReplacePasswordAsync(employee, password, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
-        permissionLookup.InvalidateEmployee(employeeId);
+        access.Forget(employeeId);
         return new TemporaryCredential(employee.Id, employee.EmployeeCode, employee.Email, password);
     }
 
@@ -122,28 +125,8 @@ public sealed class EmployeeService(
         employee.LockedOutUntilUtc = null;
         employee.PermissionVersion++;
 
-        DateTime? revokedUtc = timeProvider.GetUtcNow().UtcDateTime;
-        await dbContext.RefreshTokens
-            .Where(token => token.EmployeeId == employee.Id && token.RevokedUtc == null)
-            .ExecuteUpdateAsync(update => update.SetProperty(token => token.RevokedUtc, revokedUtc), cancellationToken);
+        await access.EndSessionsAsync(employee.Id, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
-    }
-
-    // The same row the role editor holds, so a role cannot be deleted while it is being handed out.
-    private Task<int> LockAccountWritesAsync(CancellationToken cancellationToken) =>
-        dbContext.Permissions
-            .Where(permission => permission.Code == PermissionCatalog.RolesManage)
-            .ExecuteUpdateAsync(
-                update => update.SetProperty(permission => permission.GroupName, permission => permission.GroupName),
-                cancellationToken);
-
-    private async Task EnsureEmailFreeAsync(string email, CancellationToken cancellationToken)
-    {
-        // Inactive and deleted accounts keep their address.
-        if (await dbContext.Employees.IgnoreQueryFilters().AnyAsync(entry => entry.Email == email, cancellationToken))
-        {
-            throw new DomainException(ErrorCodes.EmpEmailDuplicate);
-        }
     }
 
     private async Task EnsureRolesAssignableAsync(
@@ -160,28 +143,7 @@ public sealed class EmployeeService(
             throw new DomainException(ErrorCodes.EmpRoleInvalid);
         }
 
-        await EnsureNotAboveCallerAsync(callerId, roles.SelectMany(codes => codes), cancellationToken);
-    }
-
-    private async Task<List<string>> PermissionsOfAsync(Guid employeeId, CancellationToken cancellationToken) =>
-        await dbContext.EmployeeRoles.AsNoTracking()
-            .Where(held => held.EmployeeId == employeeId)
-            .SelectMany(held => held.Role.RolePermissions)
-            .Select(grant => grant.Permission.Code)
-            .ToListAsync(cancellationToken);
-
-    private async Task EnsureNotAboveCallerAsync(
-        Guid callerId,
-        IEnumerable<string> permissions,
-        CancellationToken cancellationToken)
-    {
-        var caller = await permissionLookup.GetAccessSnapshotAsync(callerId, cancellationToken);
-        bool IsBeyondCaller(string code) =>
-            !WorkPermissions.All.Contains(code) && caller?.Permissions.Contains(code) != true;
-        if (permissions.Any(IsBeyondCaller))
-        {
-            throw new DomainException(ErrorCodes.RoleScopeExceedsCaller);
-        }
+        await access.EnsureNotAboveCallerAsync(callerId, roles.SelectMany(codes => codes), cancellationToken);
     }
 
     private async Task<string> NextCodeAsync(CancellationToken cancellationToken)

@@ -2,6 +2,7 @@ import { LockReset } from '@mui/icons-material';
 import {
   Chip,
   IconButton,
+  Link as MuiLink,
   Paper,
   Stack,
   Table,
@@ -13,7 +14,9 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
+import { Link } from 'react-router';
 import type { EmployeeSummary } from '@/features/employees/employeesApi';
+import { employeeRoute } from '@/shared/constants/appRoutes';
 import { EmployeeMessages } from '@/shared/constants/employeeMessages';
 
 interface TableProps {
@@ -44,12 +47,23 @@ function ResetButton({
   );
 }
 
+function PersonName({ person }: { person: EmployeeSummary }): React.JSX.Element {
+  return (
+    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+      <MuiLink component={Link} to={employeeRoute(person.id)} variant="subtitle2">
+        {person.displayName}
+      </MuiLink>
+      {!person.isActive && <Chip size="small" label={EmployeeMessages.inactive} />}
+    </Stack>
+  );
+}
+
 function PersonRow(props: TableProps & { person: EmployeeSummary }): React.JSX.Element {
   const { person } = props;
   return (
     <TableRow hover>
       <TableCell>
-        <Typography variant="subtitle2">{person.displayName}</Typography>
+        <PersonName person={person} />
         <Typography variant="body2" color="text.secondary">
           {person.email}
         </Typography>
@@ -63,7 +77,7 @@ function PersonRow(props: TableProps & { person: EmployeeSummary }): React.JSX.E
         </Stack>
       </TableCell>
       <TableCell align="right">
-        {person.id !== props.currentUserId && (
+        {person.isActive && person.id !== props.currentUserId && (
           <ResetButton person={person} onReset={props.onReset} />
         )}
       </TableCell>
