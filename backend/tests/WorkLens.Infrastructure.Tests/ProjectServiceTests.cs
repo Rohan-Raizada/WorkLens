@@ -26,6 +26,7 @@ public class ProjectServiceTests(TestDatabase database) : IAsyncLifetime
 
     public Task InitializeAsync() => RunAsync(async context =>
     {
+        await context.ProjectStatusHistory.ExecuteDeleteAsync();
         await context.ProjectMembers.ExecuteDeleteAsync();
         return await context.Projects.ExecuteDeleteAsync();
     });
@@ -183,6 +184,101 @@ public class ProjectServiceTests(TestDatabase database) : IAsyncLifetime
             .CountAsync(entry => entry.ProjectId == project.Id && entry.EmployeeId == developer));
 
         periods.ShouldBe(2);
+    }
+
+    /// <summary>PRJ-S55: unarchiving puts back the status the project had.</summary>
+    [Fact]
+    [Trait("Scenario", "PRJ-S55")]
+    public async Task Unarchive_RestoresTheEarlierStatus()
+    {
+        var owner = await PersonAsync(Manager);
+        var project = await CreateAsync(owner, "ARCH", "Archive me");
+        project = await MoveAsync(owner, project, "Active");
+        project = await MoveAsync(owner, project, "OnHold");
+        project = await MoveAsync(owner, project, "Archived");
+
+        await LifecycleAsync(service => service.UnarchiveAsync(owner, project.Id, project.Version));
+
+        (await GetAsync(owner, project.Id)).Status.ShouldBe("OnHold");
+    }
+
+    /// <summary>PRJ-S56: an archived project leaves the list but can still be opened, read only.</summary>
+    [Fact]
+    [Trait("Scenario", "PRJ-S56")]
+    public async Task Archived_IsHiddenAndReadOnly()
+    {
+        var owner = await PersonAsync(Manager);
+        var project = await CreateAsync(owner, "GONE", "Old work");
+        project = await MoveAsync(owner, project, "Archived");
+
+        var edit = await Should.ThrowAsync<DomainException>(() => RenameAsync(owner, project, "New name"));
+        var add = await Should.ThrowAsync<DomainException>(() => AddAsync(owner, project.Id, owner));
+
+        (await ListAsync(owner)).ShouldBeEmpty();
+        (await GetAsync(owner, project.Id)).CanEdit.ShouldBeFalse();
+        edit.ErrorCode.ShouldBe(ErrorCodes.PrjReadOnly);
+        add.ErrorCode.ShouldBe(ErrorCodes.PrjReadOnly);
+    }
+
+    /// <summary>PRJ-S57: only the owner or an administrator changes the status.</summary>
+    [Fact]
+    [Trait("Scenario", "PRJ-S57")]
+    public async Task Move_ByAManagerWhoDoesNotOwnIt_IsRefused()
+    {
+        var owner = await PersonAsync(Manager);
+        var member = await PersonAsync(Manager);
+        var project = await CreateAsync(owner, "OWNED", "Owned work");
+        await AddAsync(owner, project.Id, member);
+
+        var failure = await Should.ThrowAsync<DomainException>(() => MoveAsync(member, project, "Active"));
+
+        failure.ErrorCode.ShouldBe(ErrorCodes.Forbidden);
+    }
+
+    /// <summary>PRJ-S58: a status change over somebody else's change is refused.</summary>
+    [Fact]
+    [Trait("Scenario", "PRJ-S58")]
+    public async Task Move_GivenStaleVersion_IsRefused()
+    {
+        var owner = await PersonAsync(Manager);
+        var project = await CreateAsync(owner, "RACE", "Race");
+        await MoveAsync(owner, project, "Active");
+
+        var failure = await Should.ThrowAsync<DomainException>(() => MoveAsync(owner, project, "Archived"));
+
+        failure.ErrorCode.ShouldBe(ErrorCodes.ConcurrencyConflict);
+    }
+
+    /// <summary>An archived name may be reused, after which the old project cannot come back under it.</summary>
+    [Fact]
+    public async Task Unarchive_GivenTheNameWasReused_IsRefused()
+    {
+        var owner = await PersonAsync(Manager);
+        var project = await CreateAsync(owner, "FIRST", "Reused");
+        project = await MoveAsync(owner, project, "Archived");
+        await CreateAsync(owner, "SECOND", "Reused");
+
+        var failure = await Should.ThrowAsync<DomainException>(
+            () => LifecycleAsync(service => service.UnarchiveAsync(owner, project.Id, project.Version)));
+
+        failure.ErrorCode.ShouldBe(ErrorCodes.PrjNameDuplicate);
+    }
+
+    private Task<bool> LifecycleAsync(Func<ProjectLifecycleService, Task> action) =>
+        WithAccessAsync(async (context, access) =>
+        {
+            await action(new ProjectLifecycleService(context, access, TimeProvider.System));
+            return true;
+        });
+
+    private Task<ProjectDetail> GetAsync(Guid caller, Guid projectId) =>
+        ProjectsAsync(service => service.GetAsync(caller, projectId));
+
+    private async Task<ProjectDetail> MoveAsync(Guid caller, ProjectDetail project, string status)
+    {
+        await LifecycleAsync(service => service.ChangeAsync(
+            caller, project.Id, project.Version, new ProjectStatusChange(status, null)));
+        return await GetAsync(caller, project.Id);
     }
 
     private async Task<T> RunAsync<T>(Func<WorkLensDbContext, Task<T>> action)

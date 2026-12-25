@@ -25,6 +25,8 @@ export interface Project extends Omit<ProjectSummary, 'memberCount'> {
   endDate: string | null;
   canEdit: boolean;
   canManageMembers: boolean;
+  allowedStatuses: ProjectStatus[];
+  canUnarchive: boolean;
   version: string;
 }
 
@@ -54,12 +56,19 @@ export interface Person {
 
 const projectPath = (id: string): string => `${ApiRoutes.Projects}/${encodeURIComponent(id)}`;
 
+export interface ProjectFilter {
+  page: number;
+  search: string;
+  showArchived: boolean;
+}
+
 export const listProjects = (
-  page: number,
-  search: string,
+  filter: ProjectFilter,
 ): Promise<{ items: ProjectSummary[]; totalCount: number }> => {
-  const query = `page=${page.toString()}&pageSize=${PROJECT_PAGE_SIZE.toString()}`;
-  return apiRequest(`${ApiRoutes.Projects}?${query}&q=${encodeURIComponent(search)}`);
+  const query = `page=${filter.page.toString()}&pageSize=${PROJECT_PAGE_SIZE.toString()}`;
+  const archived = filter.showArchived ? '&showArchived=true' : '';
+  const search = encodeURIComponent(filter.search);
+  return apiRequest(`${ApiRoutes.Projects}?${query}&q=${search}${archived}`);
 };
 
 export const getProject = (id: string): Promise<Project> => apiRequest(projectPath(id));
@@ -86,3 +95,28 @@ export const removeMember = (id: string, employeeId: string): Promise<void> =>
 
 export const makeOwner = (id: string, ownerId: string): Promise<void> =>
   apiRequest(`${projectPath(id)}/owner`, { method: 'PUT', body: { ownerId } });
+
+export interface HistoryEntry {
+  fromStatus: ProjectStatus;
+  toStatus: ProjectStatus;
+  changedByName: string;
+  changedUtc: string;
+  reason: string | null;
+}
+
+export const listHistory = (id: string): Promise<HistoryEntry[]> =>
+  apiRequest(`${projectPath(id)}/status-history`);
+
+export const changeStatus = (
+  project: Project,
+  toStatus: ProjectStatus,
+  reason: string,
+): Promise<void> =>
+  apiRequest(`${projectPath(project.id)}/status`, {
+    method: 'POST',
+    body: { toStatus, reason: reason.trim() || null },
+    ifMatch: project.version,
+  });
+
+export const unarchiveProject = (project: Project): Promise<void> =>
+  apiRequest(`${projectPath(project.id)}/unarchive`, { method: 'POST', ifMatch: project.version });

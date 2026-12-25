@@ -1,8 +1,9 @@
 import { Add } from '@mui/icons-material';
-import { Button, Stack, TextField, Typography } from '@mui/material';
+import { Button, Checkbox, FormControlLabel, Stack, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 import { ProjectDialog } from '@/features/projects/ProjectDialog';
 import { ProjectResults } from '@/features/projects/ProjectResults';
+import type { ProjectFilter } from '@/features/projects/projectsApi';
 import { ProjectMessages } from '@/shared/constants/projectMessages';
 
 interface PageProps {
@@ -25,16 +26,34 @@ function Heading({ onNew }: { onNew: (() => void) | null }): React.JSX.Element {
   );
 }
 
-function Search(props: { value: string; onChange: (value: string) => void }): React.JSX.Element {
+function Filters(props: {
+  filter: ProjectFilter;
+  onChange: (patch: Partial<ProjectFilter>) => void;
+}): React.JSX.Element {
   return (
-    <TextField
-      size="small"
-      label={ProjectMessages.search}
-      value={props.value}
-      onChange={(event) => {
-        props.onChange(event.target.value);
-      }}
-    />
+    <Stack direction="row" spacing={2}>
+      <TextField
+        size="small"
+        fullWidth
+        label={ProjectMessages.search}
+        value={props.filter.search}
+        onChange={(event) => {
+          props.onChange({ search: event.target.value, page: 1 });
+        }}
+      />
+      <FormControlLabel
+        sx={{ whiteSpace: 'nowrap' }}
+        label={ProjectMessages.showArchived}
+        control={
+          <Checkbox
+            checked={props.filter.showArchived}
+            onChange={(event) => {
+              props.onChange({ showArchived: event.target.checked, page: 1 });
+            }}
+          />
+        }
+      />
+    </Stack>
   );
 }
 
@@ -43,24 +62,24 @@ function NewProject(props: { canChooseOwner: boolean; onClose: () => void }): Re
 }
 
 export function ProjectsPage({ canCreate, canChooseOwner }: PageProps): React.JSX.Element {
-  const [filter, setFilter] = useState({ page: 1, search: '' });
+  const [filter, setFilter] = useState<ProjectFilter>({ page: 1, search: '', showArchived: false });
   const [isCreating, setIsCreating] = useState(false);
   const open = (): void => {
     setIsCreating(true);
   };
-  const showPage = (page: number): void => {
-    setFilter((current) => ({ ...current, page }));
+  const change = (patch: Partial<ProjectFilter>): void => {
+    setFilter((current) => ({ ...current, ...patch }));
   };
   return (
     <Stack spacing={3}>
       <Heading onNew={canCreate ? open : null} />
-      <Search
-        value={filter.search}
-        onChange={(search) => {
-          setFilter({ page: 1, search });
+      <Filters filter={filter} onChange={change} />
+      <ProjectResults
+        filter={filter}
+        onPage={(page) => {
+          change({ page });
         }}
       />
-      <ProjectResults page={filter.page} search={filter.search} onPage={showPage} />
       {isCreating && (
         <NewProject
           canChooseOwner={canChooseOwner}

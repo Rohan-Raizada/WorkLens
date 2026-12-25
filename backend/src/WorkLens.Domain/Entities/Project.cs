@@ -15,6 +15,9 @@ public sealed class Project : AuditableEntityBase
 
     public ProjectStatus Status { get; set; } = ProjectStatus.Planned;
 
+    /// <summary>What unarchiving goes back to; set only while archived.</summary>
+    public ProjectStatus? StatusBeforeArchive { get; set; }
+
     public required Guid OwnerId { get; set; }
 
     public required DateOnly StartDate { get; set; }

@@ -1,20 +1,23 @@
 import { Alert, TablePagination } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { listProjects, PROJECT_PAGE_SIZE } from '@/features/projects/projectsApi';
+import {
+  listProjects,
+  PROJECT_PAGE_SIZE,
+  type ProjectFilter,
+} from '@/features/projects/projectsApi';
 import { ProjectsTable } from '@/features/projects/ProjectsTable';
 import { FullPageSpinner, LoadFailed } from '@/shared/components/PageStates';
 import { ProjectMessages } from '@/shared/constants/projectMessages';
 
 interface ResultsProps {
-  page: number;
-  search: string;
+  filter: ProjectFilter;
   onPage: (page: number) => void;
 }
 
-export function ProjectResults({ page, search, onPage }: ResultsProps): React.JSX.Element {
+export function ProjectResults({ filter, onPage }: ResultsProps): React.JSX.Element {
   const projects = useQuery({
-    queryKey: ['projects', 'list', page, search],
-    queryFn: () => listProjects(page, search),
+    queryKey: ['projects', 'list', filter],
+    queryFn: () => listProjects(filter),
   });
   if (projects.isError) return <LoadFailed onRetry={() => void projects.refetch()} />;
   if (projects.data === undefined) return <FullPageSpinner />;
@@ -26,7 +29,7 @@ export function ProjectResults({ page, search, onPage }: ResultsProps): React.JS
       <TablePagination
         component="div"
         count={totalCount}
-        page={page - 1}
+        page={filter.page - 1}
         rowsPerPage={PROJECT_PAGE_SIZE}
         rowsPerPageOptions={[PROJECT_PAGE_SIZE]}
         onPageChange={(_event, index) => {

@@ -25,7 +25,13 @@ public sealed class ProjectService(
         }
 
         var caller = await access.CallerAsync(callerId, cancellationToken);
-        var projects = Search(access.Visible(caller), query.Q);
+        var visible = access.Visible(caller);
+        if (!query.ShowArchived)
+        {
+            visible = visible.Where(project => project.Status != ProjectStatus.Archived);
+        }
+
+        var projects = Search(visible, query.Q);
         var total = await projects.CountAsync(cancellationToken);
         var page = projects.OrderBy(project => project.Name)
             .Skip((query.Page - 1) * query.PageSize)
@@ -80,6 +86,7 @@ public sealed class ProjectService(
         var project = await access.FindAsync(caller, projectId, cancellationToken);
         EnsureEditable(caller, project, version, input);
         var valid = ProjectRules.Validate(input with { Code = project.Code });
+        EnsureAllowedByStatus(project, valid);
         await EnsureFreeAsync(valid, projectId, cancellationToken);
         Apply(project, valid);
         await dbContext.SaveChangesAsync(cancellationToken);
@@ -103,6 +110,20 @@ public sealed class ProjectService(
         if (input.Code is not null && !string.Equals(input.Code, project.Code, StringComparison.Ordinal))
         {
             throw DomainException.ForField(ErrorCodes.ValidationFailed, "code", [ProjectRules.FormatCode]);
+        }
+    }
+
+    /// <summary>A completed project takes a new description and nothing else.</summary>
+    private static void EnsureAllowedByStatus(Project project, ProjectInput valid)
+    {
+        var isUnchanged = string.Equals(valid.Name, project.Name, StringComparison.Ordinal)
+            && string.Equals(valid.Type, project.Type.ToString(), StringComparison.Ordinal)
+            && valid.StartDate == project.StartDate
+            && valid.EndDate == project.EndDate
+            && valid.EstimatedHours == project.EstimatedHours;
+        if (project.Status == ProjectStatus.Archived || (project.Status == ProjectStatus.Completed && !isUnchanged))
+        {
+            throw new DomainException(ErrorCodes.PrjReadOnly);
         }
     }
 
@@ -201,8 +222,12 @@ public sealed class ProjectService(
             StartDate = project.StartDate,
             EndDate = project.EndDate,
             EstimatedHours = project.EstimatedHours,
-            CanEdit = caller.CanManage(project.OwnerId),
-            CanManageMembers = caller.CanManageMembers(project.OwnerId),
+            CanEdit = caller.CanManage(project.OwnerId) && project.Status != ProjectStatus.Archived,
+            CanManageMembers = caller.CanManageMembers(project.OwnerId) && project.Status != ProjectStatus.Archived,
+            AllowedStatuses = caller.CanManage(project.OwnerId)
+                ? [.. ProjectStateMachine.TargetsFrom(project.Status).Select(status => status.ToString())]
+                : [],
+            CanUnarchive = caller.CanManage(project.OwnerId) && project.Status == ProjectStatus.Archived,
             Version = Convert.ToBase64String(project.RowVersion),
         };
 }
