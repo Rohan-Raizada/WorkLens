@@ -20,8 +20,12 @@ public sealed class EmployeeLifecycleService(
         var employee = await LoadAsync(employeeId, cancellationToken);
         var roles = await dbContext.EmployeeRoles.AsNoTracking()
             .Where(link => link.EmployeeId == employeeId)
-            .Select(link => link.Role.Name)
+            .Select(link => new { link.RoleId, link.Role.Name })
             .ToListAsync(cancellationToken);
+        var managerId = await dbContext.EmployeeManagerAssignments.AsNoTracking()
+            .Where(row => row.EmployeeId == employeeId && row.EffectiveTo == null)
+            .Select(row => (Guid?)row.ManagerId)
+            .SingleOrDefaultAsync(cancellationToken);
         return new EmployeeDetail
         {
             Id = employee.Id,
@@ -30,7 +34,9 @@ public sealed class EmployeeLifecycleService(
             Email = employee.Email,
             JoiningDate = employee.JoinDate,
             IsActive = employee.IsActive,
-            Roles = [.. roles.Order(StringComparer.Ordinal)],
+            Roles = [.. roles.Select(role => role.Name).Order(StringComparer.Ordinal)],
+            RoleIds = [.. roles.Select(role => role.RoleId)],
+            ManagerId = managerId,
             Version = Convert.ToBase64String(employee.RowVersion),
         };
     }
@@ -45,8 +51,7 @@ public sealed class EmployeeLifecycleService(
         var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
         var valid = EmployeeRules.Validate(changes, today);
         await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
-        var employee = await LoadForChangeAsync(callerId, employeeId, cancellationToken);
-        EnsureCurrent(employee, version);
+        var employee = await access.LoadForChangeAsync(callerId, employeeId, version, cancellationToken);
 
         if (!string.Equals(employee.Email, valid.Email, StringComparison.Ordinal))
         {
@@ -74,15 +79,21 @@ public sealed class EmployeeLifecycleService(
         }
 
         await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
-        var employee = await LoadForChangeAsync(callerId, employeeId, cancellationToken);
-        EnsureCurrent(employee, version);
+        var employee = await access.LoadForChangeAsync(callerId, employeeId, version, cancellationToken);
+        var hasReports = await dbContext.EmployeeManagerAssignments.AnyAsync(
+            row => row.ManagerId == employeeId && row.EffectiveTo == null && row.Employee.IsActive,
+            cancellationToken);
+        if (hasReports)
+        {
+            throw new DomainException(ErrorCodes.EmpHasActiveReports);
+        }
+
         employee.IsActive = false;
         employee.LastWorkingDate = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
         employee.PermissionVersion++;
         await access.EndSessionsAsync(employeeId, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
-        await EnsureSomeoneHoldsAsync(PermissionCatalog.EmployeesManage, ErrorCodes.EmpLastAdmin, cancellationToken);
-        await EnsureSomeoneHoldsAsync(PermissionCatalog.RolesManage, ErrorCodes.RoleLastRoleManager, cancellationToken);
+        await access.EnsureStillManageableAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         access.Forget(employeeId);
     }
@@ -93,7 +104,7 @@ public sealed class EmployeeLifecycleService(
         CancellationToken cancellationToken = default)
     {
         await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
-        var employee = await LoadForChangeAsync(callerId, employeeId, cancellationToken);
+        var employee = await access.LoadForChangeAsync(callerId, employeeId, version: null, cancellationToken);
         if (employee.IsActive)
         {
             throw new DomainException(ErrorCodes.EmpNotInactive);
@@ -113,39 +124,7 @@ public sealed class EmployeeLifecycleService(
         return new TemporaryCredential(employee.Id, employee.EmployeeCode, employee.Email, password);
     }
 
-    private static void EnsureCurrent(Employee employee, string version)
-    {
-        var current = Convert.ToBase64String(employee.RowVersion);
-        if (!string.Equals(current, version, StringComparison.Ordinal))
-        {
-            throw DomainException.ConcurrencyConflict(current);
-        }
-    }
-
     private async Task<Employee> LoadAsync(Guid employeeId, CancellationToken cancellationToken) =>
         await dbContext.Employees.SingleOrDefaultAsync(entry => entry.Id == employeeId, cancellationToken)
         ?? throw new DomainException(ErrorCodes.ResourceNotFound);
-
-    private async Task<Employee> LoadForChangeAsync(
-        Guid callerId,
-        Guid employeeId,
-        CancellationToken cancellationToken)
-    {
-        await access.LockWritesAsync(cancellationToken);
-        var employee = await LoadAsync(employeeId, cancellationToken);
-        await access.EnsureAccountNotAboveCallerAsync(callerId, employeeId, cancellationToken);
-        return employee;
-    }
-
-    private async Task EnsureSomeoneHoldsAsync(string permission, string errorCode, CancellationToken cancellationToken)
-    {
-        var isHeld = await dbContext.Employees.AnyAsync(
-            employee => employee.IsActive && employee.EmployeeRoles.Any(
-                link => link.Role.RolePermissions.Any(grant => grant.Permission.Code == permission)),
-            cancellationToken);
-        if (!isHeld)
-        {
-            throw new DomainException(errorCode);
-        }
-    }
 }

@@ -75,6 +75,11 @@ public static class ErrorCatalog
             new() { Code = ErrorCodes.EmpLastAdmin, HttpStatus = StatusConflict, Title = "Last account manager", TypeSlug = "emp-last-admin", Detail = "Somebody active must still be able to manage accounts." },
             new() { Code = ErrorCodes.EmpNotInactive, HttpStatus = StatusConflict, Title = "Account is active", TypeSlug = "emp-not-inactive", Detail = "Only an inactive account can be reactivated." },
             new() { Code = ErrorCodes.EmpNotActive, HttpStatus = StatusConflict, Title = "Account is inactive", TypeSlug = "emp-not-active", Detail = "Reactivate the account first." },
+            new() { Code = ErrorCodes.EmpRolesRequired, HttpStatus = StatusBadRequest, Title = "Roles are required", TypeSlug = "emp-roles-required", Detail = "At least one role is required." },
+            new() { Code = ErrorCodes.EmpCannotChangeOwnRoles, HttpStatus = StatusConflict, Title = "Not your own roles", TypeSlug = "emp-cannot-change-own-roles", Detail = "You cannot change your own roles." },
+            new() { Code = ErrorCodes.EmpManagerInvalid, HttpStatus = StatusBadRequest, Title = "Manager is invalid", TypeSlug = "emp-manager-invalid", Detail = "Choose another active employee." },
+            new() { Code = ErrorCodes.EmpManagerCycle, HttpStatus = StatusConflict, Title = "Reporting loop", TypeSlug = "emp-manager-cycle", Detail = "This would create a reporting loop." },
+            new() { Code = ErrorCodes.EmpHasActiveReports, HttpStatus = StatusConflict, Title = "Has direct reports", TypeSlug = "emp-has-active-reports", Detail = "Give their reports another manager first." },
         ];
 
         return items.ToDictionary(entry => entry.Code, StringComparer.Ordinal);

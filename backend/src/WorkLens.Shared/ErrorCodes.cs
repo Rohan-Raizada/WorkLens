@@ -39,6 +39,11 @@ public static class ErrorCodes
     public const string EmpLastAdmin = "EMP_LAST_ADMIN";
     public const string EmpNotInactive = "EMP_NOT_INACTIVE";
     public const string EmpNotActive = "EMP_NOT_ACTIVE";
+    public const string EmpRolesRequired = "EMP_ROLES_REQUIRED";
+    public const string EmpCannotChangeOwnRoles = "EMP_CANNOT_CHANGE_OWN_ROLES";
+    public const string EmpManagerInvalid = "EMP_MANAGER_INVALID";
+    public const string EmpManagerCycle = "EMP_MANAGER_CYCLE";
+    public const string EmpHasActiveReports = "EMP_HAS_ACTIVE_REPORTS";
     public const string RoleNotFound = "ROLE_NOT_FOUND";
     public const string RoleNameDuplicate = "ROLE_NAME_DUPLICATE";
     public const string RolePermissionsRequired = "ROLE_PERMISSIONS_REQUIRED";
