@@ -1,7 +1,7 @@
 import { Button } from '@mui/material';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ConfirmActionDialog } from '@/features/employees/ConfirmActionDialog';
+import { ConfirmActionDialog } from '@/shared/components/ConfirmActionDialog';
 import { CredentialDialog } from '@/features/employees/CredentialDialog';
 import {
   deactivateEmployee,

@@ -63,7 +63,7 @@ export const navigationItems: readonly NavigationItem[] = [
   {
     label: 'Offices',
     route: AppRoutes.Offices,
-    any: [P.SettingsManage, P.OfficesManage],
+    any: [P.OfficesManage],
     group: 'Admin',
   },
   { label: 'Holidays', route: AppRoutes.Holidays, any: [P.HolidaysManage], group: 'Admin' },

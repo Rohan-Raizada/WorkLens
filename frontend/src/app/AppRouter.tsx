@@ -4,6 +4,7 @@ import { EmployeeDetailRoute, EmployeeListRoute, NewEmployeeRoute } from '@/app/
 import { navigationItems } from '@/app/navigation.config';
 import { HomePage } from '@/app/pages/HomePage';
 import { NotFoundPage, SessionExpiredPage } from '@/app/pages/StatusPages';
+import { OfficeListRoute } from '@/app/OfficeRoutes';
 import { GuardedPage } from '@/app/RequirePermission';
 import { RoleEditorRoute, RoleListRoute } from '@/app/RoleRoutes';
 import { ChangePasswordPage } from '@/features/auth/ChangePasswordPage';
@@ -11,7 +12,12 @@ import { AnonymousOnly, ProtectedRoute } from '@/features/auth/guards';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { AppRoutes } from '@/shared/constants/appRoutes';
 
-const builtRoutes: readonly string[] = [AppRoutes.Dashboard, AppRoutes.Roles, AppRoutes.Employees];
+const builtRoutes: readonly string[] = [
+  AppRoutes.Dashboard,
+  AppRoutes.Roles,
+  AppRoutes.Employees,
+  AppRoutes.Offices,
+];
 const unbuiltPages = navigationItems.filter((item) => !builtRoutes.includes(item.route));
 
 export function AppRouter(): React.JSX.Element {
@@ -31,6 +37,7 @@ export function AppRouter(): React.JSX.Element {
           <Route path={AppRoutes.Employees} element={<EmployeeListRoute />} />
           <Route path={AppRoutes.EmployeeNew} element={<NewEmployeeRoute />} />
           <Route path={AppRoutes.EmployeeDetail} element={<EmployeeDetailRoute />} />
+          <Route path={AppRoutes.Offices} element={<OfficeListRoute />} />
           {unbuiltPages.map((item) => (
             <Route key={item.route} path={item.route} element={<GuardedPage item={item} />} />
           ))}

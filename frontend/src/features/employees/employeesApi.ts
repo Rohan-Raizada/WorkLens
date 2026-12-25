@@ -28,6 +28,7 @@ export interface NewEmployee {
   email: string;
   joiningDate: string;
   roleIds: string[];
+  officeId: string | null;
 }
 
 export interface Credential {
@@ -50,10 +51,14 @@ export interface EmployeeDetail extends EmployeeSummary {
   joiningDate: string;
   roleIds: string[];
   managerId: string | null;
+  officeId: string | null;
   version: string;
 }
 
-export type EmployeeChanges = Pick<EmployeeDetail, 'displayName' | 'email' | 'joiningDate'>;
+export type EmployeeChanges = Pick<
+  EmployeeDetail,
+  'displayName' | 'email' | 'joiningDate' | 'officeId'
+>;
 
 const employeePath = (id: string): string => `${ApiRoutes.Employees}/${encodeURIComponent(id)}`;
 
@@ -96,3 +101,11 @@ export const setManager = (
     body: { managerId },
     ifMatch: person.version,
   });
+
+export interface OfficeOption {
+  id: string;
+  name: string;
+  isActive: boolean;
+}
+
+export const listOfficeOptions = (): Promise<OfficeOption[]> => apiRequest(ApiRoutes.Offices);

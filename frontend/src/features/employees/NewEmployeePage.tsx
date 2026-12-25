@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router';
 import { CredentialDialog } from '@/features/employees/CredentialDialog';
 import { PersonFields, RolePicker } from '@/features/employees/EmployeeFields';
 import { listRoleOptions, type RoleOption } from '@/features/employees/employeesApi';
+import { OfficeSelect } from '@/features/employees/OfficeSelect';
 import { useEmployeeForm, type EmployeeFormState } from '@/features/employees/useEmployeeForm';
 import { errorCodeOf } from '@/shared/api/ApiError';
 import { FullPageSpinner, LoadFailed } from '@/shared/components/PageStates';
@@ -38,6 +39,20 @@ function Actions({ form }: { form: EmployeeFormState }): React.JSX.Element {
   );
 }
 
+function Details({ form }: { form: EmployeeFormState }): React.JSX.Element {
+  return (
+    <>
+      <PersonFields form={form} />
+      <OfficeSelect
+        value={form.values.officeId ?? ''}
+        onChange={(officeId) => {
+          form.change({ officeId: officeId === '' ? null : officeId });
+        }}
+      />
+    </>
+  );
+}
+
 function EmployeeForm({ roles }: { roles: RoleOption[] }): React.JSX.Element {
   const form = useEmployeeForm();
   const navigate = useNavigate();
@@ -48,7 +63,7 @@ function EmployeeForm({ roles }: { roles: RoleOption[] }): React.JSX.Element {
   return (
     <Box component="form" noValidate onSubmit={submit} sx={{ display: 'grid', gap: 2 }}>
       <Failure form={form} />
-      <PersonFields form={form} />
+      <Details form={form} />
       <RolePicker
         selected={form.values.roleIds}
         roles={roles}
