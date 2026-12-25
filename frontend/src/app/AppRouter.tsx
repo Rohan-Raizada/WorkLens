@@ -1,3 +1,4 @@
+import { ActivityTypeListRoute } from '@/app/ActivityTypeRoutes';
 import { CategoryListRoute } from '@/app/CategoryRoutes';
 import { Route, Routes } from 'react-router';
 import { AppShell } from '@/app/AppShell';
@@ -19,6 +20,7 @@ const builtRoutes: readonly string[] = [
   AppRoutes.Employees,
   AppRoutes.Offices,
   AppRoutes.Categories,
+  AppRoutes.ActivityTypes,
 ];
 const unbuiltPages = navigationItems.filter((item) => !builtRoutes.includes(item.route));
 
@@ -41,6 +43,7 @@ export function AppRouter(): React.JSX.Element {
           <Route path={AppRoutes.EmployeeDetail} element={<EmployeeDetailRoute />} />
           <Route path={AppRoutes.Offices} element={<OfficeListRoute />} />
           <Route path={AppRoutes.Categories} element={<CategoryListRoute />} />
+          <Route path={AppRoutes.ActivityTypes} element={<ActivityTypeListRoute />} />
           {unbuiltPages.map((item) => (
             <Route key={item.route} path={item.route} element={<GuardedPage item={item} />} />
           ))}
