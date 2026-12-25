@@ -70,6 +70,9 @@ public static class ErrorCodes
     public const string PrjMemberInvalid = "PRJ_MEMBER_INVALID";
     public const string PrjMemberLimit = "PRJ_MEMBER_LIMIT";
     public const string PrjOwnerRemoval = "PRJ_OWNER_REMOVAL";
+    public const string PrjInvalidTransition = "PRJ_INVALID_TRANSITION";
+    public const string PrjReasonRequired = "PRJ_REASON_REQUIRED";
+    public const string PrjReadOnly = "PRJ_READ_ONLY";
     public const string RoleNotFound = "ROLE_NOT_FOUND";
     public const string RoleNameDuplicate = "ROLE_NAME_DUPLICATE";
     public const string RolePermissionsRequired = "ROLE_PERMISSIONS_REQUIRED";

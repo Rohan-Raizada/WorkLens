@@ -132,6 +132,13 @@ public sealed class ProjectMemberService(
         await access.LockWritesAsync(cancellationToken);
         var caller = await access.CallerAsync(callerId, cancellationToken);
         var project = await access.FindAsync(caller, projectId, cancellationToken);
-        return caller.CanManageMembers(project.OwnerId) ? project : throw new DomainException(ErrorCodes.Forbidden);
+        if (!caller.CanManageMembers(project.OwnerId))
+        {
+            throw new DomainException(ErrorCodes.Forbidden);
+        }
+
+        return project.Status == ProjectStatus.Archived
+            ? throw new DomainException(ErrorCodes.PrjReadOnly)
+            : project;
     }
 }

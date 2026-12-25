@@ -16,6 +16,7 @@ internal sealed class ProjectConfiguration : IEntityTypeConfiguration<Project>
         builder.Property(project => project.Description).HasMaxLength(2000);
         builder.Property(project => project.Type).HasConversion<string>().HasMaxLength(20);
         builder.Property(project => project.Status).HasConversion<string>().HasMaxLength(20);
+        builder.Property(project => project.StatusBeforeArchive).HasConversion<string>().HasMaxLength(20);
         builder.Property(project => project.EstimatedHours).HasPrecision(8, 1);
         builder.Property(project => project.CreatedUtc).HasPrecision(3);
         builder.Property(project => project.UpdatedUtc).HasPrecision(3);

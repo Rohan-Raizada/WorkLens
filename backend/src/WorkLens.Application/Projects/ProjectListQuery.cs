@@ -6,4 +6,5 @@ namespace WorkLens.Application.Projects;
 public sealed record ProjectListQuery(
     string? Q = null,
     int Page = PagingLimits.DefaultPageNumber,
-    int PageSize = PagingLimits.DefaultPageSize);
+    int PageSize = PagingLimits.DefaultPageSize,
+    bool ShowArchived = false);

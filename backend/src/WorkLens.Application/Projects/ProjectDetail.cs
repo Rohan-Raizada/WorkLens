@@ -29,5 +29,9 @@ public sealed record ProjectDetail
 
     public required bool CanManageMembers { get; init; }
 
+    public required IReadOnlyList<string> AllowedStatuses { get; init; }
+
+    public required bool CanUnarchive { get; init; }
+
     public required string Version { get; init; }
 }

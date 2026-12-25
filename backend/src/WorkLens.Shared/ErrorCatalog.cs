@@ -87,6 +87,9 @@ public static class ErrorCatalog
 
     private static ErrorCatalogEntry[] ProjectEntries() =>
     [
+        new() { Code = ErrorCodes.PrjInvalidTransition, HttpStatus = StatusConflict, Title = "Status change not allowed", TypeSlug = "prj-invalid-transition", Detail = "The project cannot move to that status." },
+        new() { Code = ErrorCodes.PrjReasonRequired, HttpStatus = StatusBadRequest, Title = "Reason required", TypeSlug = "prj-reason-required", Detail = "Give a reason for reopening the project." },
+        new() { Code = ErrorCodes.PrjReadOnly, HttpStatus = StatusConflict, Title = "Project is read only", TypeSlug = "prj-read-only", Detail = "Its status does not allow this change." },
         new() { Code = ErrorCodes.PrjNameDuplicate, HttpStatus = StatusConflict, Title = "Name already used", TypeSlug = "prj-name-duplicate", Detail = "Another project has this name." },
         new() { Code = ErrorCodes.PrjCodeDuplicate, HttpStatus = StatusConflict, Title = "Code already used", TypeSlug = "prj-code-duplicate", Detail = "Another project has this code." },
         new() { Code = ErrorCodes.PrjDatesInvalid, HttpStatus = StatusBadRequest, Title = "Dates are invalid", TypeSlug = "prj-dates-invalid", Detail = "The end date cannot be before the start date." },
