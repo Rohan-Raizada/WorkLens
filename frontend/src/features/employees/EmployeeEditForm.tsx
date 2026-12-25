@@ -7,6 +7,7 @@ import {
   type EmployeeChanges,
   type EmployeeDetail,
 } from '@/features/employees/employeesApi';
+import { OfficeSelect } from '@/features/employees/OfficeSelect';
 import { SaveError } from '@/features/employees/SaveError';
 import { AppRoutes } from '@/shared/constants/appRoutes';
 import { EmployeeMessages } from '@/shared/constants/employeeMessages';
@@ -55,6 +56,7 @@ function useEdit(person: EmployeeDetail): Edit {
     displayName: person.displayName,
     email: person.email,
     joiningDate: person.joiningDate,
+    officeId: person.officeId,
   }));
   const queries = useQueryClient();
   const navigate = useNavigate();
@@ -98,6 +100,12 @@ export function EmployeeEditForm(props: {
     >
       {save.isError && <SaveError error={save.error} onReload={props.onReload} />}
       <Fields values={values} change={change} />
+      <OfficeSelect
+        value={values.officeId ?? ''}
+        onChange={(officeId) => {
+          change({ officeId: officeId === '' ? null : officeId });
+        }}
+      />
       <FormActions isPending={save.isPending} />
     </Stack>
   );

@@ -33,6 +33,7 @@ public sealed class EmployeeLifecycleService(
             DisplayName = employee.DisplayName,
             Email = employee.Email,
             JoiningDate = employee.JoinDate,
+            OfficeId = employee.OfficeId,
             IsActive = employee.IsActive,
             Roles = [.. roles.Select(role => role.Name).Order(StringComparer.Ordinal)],
             RoleIds = [.. roles.Select(role => role.RoleId)],
@@ -57,6 +58,12 @@ public sealed class EmployeeLifecycleService(
         {
             await access.EnsureEmailFreeAsync(valid.Email!, employeeId, cancellationToken);
             await access.EndSessionsAsync(employeeId, cancellationToken);
+        }
+
+        if (valid.OfficeId is { } officeId && officeId != employee.OfficeId)
+        {
+            await access.EnsureOfficeValidAsync(officeId, isRequired: false, cancellationToken);
+            employee.OfficeId = officeId;
         }
 
         employee.DisplayName = valid.DisplayName!;

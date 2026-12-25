@@ -44,6 +44,13 @@ public static class ErrorCodes
     public const string EmpManagerInvalid = "EMP_MANAGER_INVALID";
     public const string EmpManagerCycle = "EMP_MANAGER_CYCLE";
     public const string EmpHasActiveReports = "EMP_HAS_ACTIVE_REPORTS";
+    public const string EmpOfficeInvalid = "EMP_OFFICE_INVALID";
+    public const string TimezoneInvalid = "TIMEZONE_INVALID";
+    public const string OfficeCodeExists = "OFFICE_CODE_EXISTS";
+    public const string OfficeNameExists = "OFFICE_NAME_EXISTS";
+    public const string OfficeTimezoneLocked = "OFFICE_TIMEZONE_LOCKED";
+    public const string OfficeInUse = "OFFICE_IN_USE";
+    public const string LastActiveOffice = "LAST_ACTIVE_OFFICE";
     public const string RoleNotFound = "ROLE_NOT_FOUND";
     public const string RoleNameDuplicate = "ROLE_NAME_DUPLICATE";
     public const string RolePermissionsRequired = "ROLE_PERMISSIONS_REQUIRED";

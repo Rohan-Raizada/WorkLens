@@ -1,0 +1,22 @@
+/** Text of the office screens. */
+export const OfficeMessages = {
+  title: 'Offices',
+  newOffice: 'New office',
+  code: 'Code',
+  codeHelp: 'Short and permanent, for example PUNE.',
+  name: 'Name',
+  timeZone: 'Time zone',
+  timeZoneLocked: 'Fixed because people belong to this office.',
+  staff: 'Employees',
+  status: 'Status',
+  actions: 'Actions',
+  active: 'Active',
+  inactive: 'Inactive',
+  save: 'Save',
+  deactivate: 'Deactivate',
+  deactivateDetail: 'It can no longer be chosen for employees.',
+  empty: 'No offices yet. Add your first office; people without one are assigned to it.',
+  editFor: (name: string): string => `Edit ${name}`,
+  deactivateFor: (name: string): string => `Deactivate ${name}`,
+  deactivateTitle: (name: string): string => `Deactivate ${name}?`,
+} as const;

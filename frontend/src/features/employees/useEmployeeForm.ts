@@ -28,6 +28,7 @@ export function useEmployeeForm(): EmployeeFormState {
     email: '',
     joiningDate: today(),
     roleIds: [],
+    officeId: null,
   }));
   const queries = useQueryClient();
   const creation = useMutation({

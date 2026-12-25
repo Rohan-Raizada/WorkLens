@@ -40,6 +40,8 @@ export const EmployeeMessages = {
   managerCannotApprove: 'This manager cannot approve leave.',
   ownRoles: 'You cannot change your own roles.',
   roleChangeNote: 'A removed role stops working within about a minute.',
+  office: 'Office',
+  chooseOffice: 'Choose an office',
   login: (email: string): string => `Sign-in email: ${email}`,
   resetFor: (name: string): string => `Reset password for ${name}`,
   resetTitle: (name: string): string => `Reset password for ${name}?`,

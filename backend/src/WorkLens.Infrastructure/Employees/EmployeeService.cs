@@ -47,6 +47,7 @@ public sealed class EmployeeService(
         var valid = EmployeeRules.Validate(input, today);
         await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
         await access.LockWritesAsync(cancellationToken);
+        await access.EnsureOfficeValidAsync(valid.OfficeId, isRequired: true, cancellationToken);
         await access.EnsureEmailFreeAsync(valid.Email!, ownId: null, cancellationToken);
         await access.EnsureRolesAssignableAsync(callerId, valid.RoleIds!, cancellationToken);
 
@@ -109,6 +110,7 @@ public sealed class EmployeeService(
             Email = input.Email!,
             DisplayName = $"{input.FirstName} {input.LastName}",
             PasswordHash = passwordHasher.HashPassword(password),
+            OfficeId = input.OfficeId,
             JoinDate = input.JoiningDate!.Value,
         };
         dbContext.Employees.Add(employee);

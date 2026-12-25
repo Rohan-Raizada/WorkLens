@@ -741,6 +741,7 @@ The engine must still recognise a few categories (for example idle time caused b
 | CFG-S113 | Given an office with active employees, when deactivating it, then OFFICE_HAS_EMPLOYEES | Unit |
 | CFG-S114 | Given an HR user of office A, when adding a holiday, then it applies to office A only | Integration |
 | CFG-S115 | Given an employee transferred from office A to B, then their expected hours use A's calendar before the effective date and B's after | Unit |
+| CFG-S170 | Given employees without an office, when the first office is created, then they are assigned to it, and a second office with the same code is refused with OFFICE_CODE_EXISTS | Integration |
 | CFG-S116 | Given the HR create-office-user flow in a browser: create employee in office A, assign HR role scoped to A, sign in as that user and see only office A | E2E |
 
 ---

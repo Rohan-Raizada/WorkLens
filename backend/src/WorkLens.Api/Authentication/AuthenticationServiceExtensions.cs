@@ -6,9 +6,11 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using WorkLens.Application.Authentication;
 using WorkLens.Application.Employees;
+using WorkLens.Application.Offices;
 using WorkLens.Application.Roles;
 using WorkLens.Infrastructure.Authentication;
 using WorkLens.Infrastructure.Employees;
+using WorkLens.Infrastructure.Offices;
 using WorkLens.Infrastructure.Roles;
 
 namespace WorkLens.Api.Authentication;
@@ -39,6 +41,7 @@ public static class AuthenticationServiceExtensions
         services.AddSingleton<IAuthorizationMiddlewareResultHandler, SessionProblemResultHandler>();
         services.AddScoped<IRoleService, RoleService>();
         services.AddScoped<AccountAccess>();
+        services.AddScoped<IOfficeService, OfficeService>();
         services.AddScoped<IEmployeeService, EmployeeService>();
         services.AddScoped<IEmployeeLifecycleService, EmployeeLifecycleService>();
         services.AddScoped<IEmployeeAssignmentService, EmployeeAssignmentService>();
