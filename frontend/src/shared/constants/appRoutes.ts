@@ -7,6 +7,7 @@ export const AppRoutes = {
   MyDay: '/logs',
   Tasks: '/tasks',
   Projects: '/projects',
+  ProjectDetail: '/projects/:projectId',
   Blockers: '/blockers',
   Timesheets: '/timesheets',
   Leave: '/leave',
@@ -35,5 +36,8 @@ export const roleCopyRoute = (id: string): string =>
 
 export const employeeRoute = (id: string): string =>
   `${AppRoutes.Employees}/${encodeURIComponent(id)}`;
+
+export const projectRoute = (id: string): string =>
+  `${AppRoutes.Projects}/${encodeURIComponent(id)}`;
 
 export type AppRoute = (typeof AppRoutes)[keyof typeof AppRoutes];
