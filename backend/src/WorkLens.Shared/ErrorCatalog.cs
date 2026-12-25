@@ -71,6 +71,10 @@ public static class ErrorCatalog
             new() { Code = ErrorCodes.EmpJoiningDateInvalid, HttpStatus = StatusBadRequest, Title = "Joining date out of range", TypeSlug = "emp-joining-date", Detail = "The joining date is out of range." },
             new() { Code = ErrorCodes.EmpCannotResetSelf, HttpStatus = StatusConflict, Title = "Use change password", TypeSlug = "emp-cannot-reset-self", Detail = "Change your own password on the password screen." },
             new() { Code = ErrorCodes.RoleScopeExceedsCaller, HttpStatus = StatusForbidden, Title = "Access exceeds yours", TypeSlug = "role-scope-exceeds", Detail = "You cannot act on access you do not hold yourself." },
+            new() { Code = ErrorCodes.EmpCannotDeactivateSelf, HttpStatus = StatusConflict, Title = "Not your own account", TypeSlug = "emp-cannot-deactivate-self", Detail = "You cannot deactivate your own account." },
+            new() { Code = ErrorCodes.EmpLastAdmin, HttpStatus = StatusConflict, Title = "Last account manager", TypeSlug = "emp-last-admin", Detail = "Somebody active must still be able to manage accounts." },
+            new() { Code = ErrorCodes.EmpNotInactive, HttpStatus = StatusConflict, Title = "Account is active", TypeSlug = "emp-not-inactive", Detail = "Only an inactive account can be reactivated." },
+            new() { Code = ErrorCodes.EmpNotActive, HttpStatus = StatusConflict, Title = "Account is inactive", TypeSlug = "emp-not-active", Detail = "Reactivate the account first." },
         ];
 
         return items.ToDictionary(entry => entry.Code, StringComparer.Ordinal);

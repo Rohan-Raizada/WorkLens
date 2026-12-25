@@ -38,7 +38,9 @@ public static class AuthenticationServiceExtensions
         services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
         services.AddSingleton<IAuthorizationMiddlewareResultHandler, SessionProblemResultHandler>();
         services.AddScoped<IRoleService, RoleService>();
+        services.AddScoped<AccountAccess>();
         services.AddScoped<IEmployeeService, EmployeeService>();
+        services.AddScoped<IEmployeeLifecycleService, EmployeeLifecycleService>();
 
         ConfigureJwtBearer(services, jwtOptions, signingKeyBytes);
         services.AddAuthorization();

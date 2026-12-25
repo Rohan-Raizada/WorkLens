@@ -153,7 +153,7 @@ public class EmployeeServiceTests(TestDatabase database)
         var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
         using var cache = new MemoryCache(new MemoryCacheOptions());
         var lookup = new PermissionLookup(context, cache, Options.Create(new AuthOptions()));
-        return await action(new EmployeeService(context, lookup, hasher, TimeProvider.System), context, hasher);
+        return await action(new EmployeeService(context, new AccountAccess(context, lookup, TimeProvider.System), hasher, TimeProvider.System), context, hasher);
     }
 
     private Task<TemporaryCredential> CreateAsync(Guid caller, string email, string roleCode) =>

@@ -35,6 +35,10 @@ public static class ErrorCodes
     public const string EmpJoiningDateInvalid = "EMP_JOINING_DATE_INVALID";
     public const string EmpCannotResetSelf = "EMP_CANNOT_RESET_SELF";
     public const string RoleScopeExceedsCaller = "ROLE_SCOPE_EXCEEDS_CALLER";
+    public const string EmpCannotDeactivateSelf = "EMP_CANNOT_DEACTIVATE_SELF";
+    public const string EmpLastAdmin = "EMP_LAST_ADMIN";
+    public const string EmpNotInactive = "EMP_NOT_INACTIVE";
+    public const string EmpNotActive = "EMP_NOT_ACTIVE";
     public const string RoleNotFound = "ROLE_NOT_FOUND";
     public const string RoleNameDuplicate = "ROLE_NAME_DUPLICATE";
     public const string RolePermissionsRequired = "ROLE_PERMISSIONS_REQUIRED";

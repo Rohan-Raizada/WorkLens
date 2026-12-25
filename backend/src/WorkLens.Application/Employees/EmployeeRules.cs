@@ -9,6 +9,8 @@ public static class EmployeeRules
     public const string FirstNameField = "firstName";
     public const string LastNameField = "lastName";
     public const string EmailField = "email";
+    public const string DisplayNameField = "displayName";
+    public const int MaxDisplayNameLength = 101;
     public const string JoiningDateField = "joiningDate";
     public const string RoleIdsField = "roleIds";
     public const int MaxNameLength = 50;
@@ -30,6 +32,16 @@ public static class EmployeeRules
         return roles.Count == 0
             ? throw Invalid(RoleIdsField, RequiredCode)
             : new NewEmployeeInput(first, last, email, joining, roles);
+    }
+
+    /// <summary>The same checks for an edit, where the name is one field.</summary>
+    public static EmployeeChanges Validate(EmployeeChanges changes, DateOnly today)
+    {
+        var name = (changes.DisplayName ?? string.Empty).Trim();
+        var isValid = name.Length is > 0 and <= MaxDisplayNameLength && !name.Any(char.IsControl);
+        return isValid
+            ? new EmployeeChanges(name, Email(changes.Email), Joining(changes.JoiningDate, today))
+            : throw Invalid(DisplayNameField, FormatCode);
     }
 
     private static string Name(string? value, string field)

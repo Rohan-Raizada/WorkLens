@@ -306,6 +306,7 @@ flowchart TD
 | EMP-S42 | Given effectiveDate in the future, when requested, then status remains ACTIVE until the scheduler runs on that date | Integration |
 | EMP-S43 | Given an INACTIVE employee, when reactivating, then status ACTIVE with a new temporary password shown once and mustChangePassword, and the old password no longer works; reactivating an ACTIVE employee gives EMP_NOT_INACTIVE | Integration |
 | EMP-S44 | Given a manager out of scope, when GET detail, then 404; a user without employees.manage PUTs, then 403 | Integration |
+| EMP-S162 | Given an account with more access than the caller, when editing, deactivating or reactivating it, then 403 ROLE_SCOPE_EXCEEDS_CALLER | Integration |
 | EMP-S45 | Given a non-admin viewing detail, when rendered, then lockedUntilUtc and Edit/Deactivate are absent | Component |
 | EMP-S46 | Given the deactivate dialog, when reports exist, then the reassign selector is required and submit disabled until chosen | Component |
 | EMP-S47 | Given deactivation, when it completes, then the audit entry EMPLOYEE_DEACTIVATED contains reason, actor, and reassigned report ids | Integration |
