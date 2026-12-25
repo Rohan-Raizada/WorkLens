@@ -40,7 +40,7 @@ public static class EmployeeRules
         var name = (changes.DisplayName ?? string.Empty).Trim();
         var isValid = name.Length is > 0 and <= MaxDisplayNameLength && !name.Any(char.IsControl);
         return isValid
-            ? new EmployeeChanges(name, Email(changes.Email), Joining(changes.JoiningDate, today))
+            ? changes with { DisplayName = name, Email = Email(changes.Email), JoiningDate = Joining(changes.JoiningDate, today) }
             : throw Invalid(DisplayNameField, FormatCode);
     }
 

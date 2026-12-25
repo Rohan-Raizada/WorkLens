@@ -79,7 +79,8 @@ public class MySqlPersistenceTests(TestDatabase database)
     {
         await using var scope = database.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<WorkLensDbContext>();
-        var office = new Office { Code = code, Name = code, TimeZoneId = "Asia/Kolkata" };
+        // Closed, because new accounts in this shared database must otherwise name an office.
+        var office = new Office { Code = code, Name = code, TimeZoneId = "Asia/Kolkata", IsActive = false };
         context.Offices.Add(office);
         await context.SaveChangesAsync();
         return office.Id;

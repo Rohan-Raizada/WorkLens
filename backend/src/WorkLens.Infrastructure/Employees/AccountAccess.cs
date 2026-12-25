@@ -117,6 +117,18 @@ public sealed class AccountAccess(
         }
     }
 
+    /// <summary>A chosen office must be open. A new account needs one as soon as any office exists.</summary>
+    public async Task EnsureOfficeValidAsync(Guid? officeId, bool isRequired, CancellationToken cancellationToken)
+    {
+        var isValid = officeId is { } chosen
+            ? await dbContext.Offices.AnyAsync(office => office.Id == chosen && office.IsActive, cancellationToken)
+            : !isRequired || !await dbContext.Offices.AnyAsync(office => office.IsActive, cancellationToken);
+        if (!isValid)
+        {
+            throw new DomainException(ErrorCodes.EmpOfficeInvalid);
+        }
+    }
+
     public Task<int> EndSessionsAsync(Guid employeeId, CancellationToken cancellationToken)
     {
         DateTime? revokedUtc = timeProvider.GetUtcNow().UtcDateTime;

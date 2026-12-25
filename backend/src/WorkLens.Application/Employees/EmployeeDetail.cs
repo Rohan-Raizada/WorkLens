@@ -19,6 +19,8 @@ public sealed record EmployeeDetail
 
     public required IReadOnlyList<Guid> RoleIds { get; init; }
 
+    public Guid? OfficeId { get; init; }
+
     public Guid? ManagerId { get; init; }
 
     public required string Version { get; init; }
