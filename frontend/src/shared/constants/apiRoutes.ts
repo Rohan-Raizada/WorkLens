@@ -11,4 +11,5 @@ export const ApiRoutes = {
   Employees: '/employees',
   Permissions: '/permissions',
   Offices: '/offices',
+  Categories: '/categories',
 } as const;

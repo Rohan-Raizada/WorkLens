@@ -82,10 +82,10 @@ public static class ErrorCatalog
             new() { Code = ErrorCodes.EmpHasActiveReports, HttpStatus = StatusConflict, Title = "Has direct reports", TypeSlug = "emp-has-active-reports", Detail = "Give their reports another manager first." },
         ];
 
-        return items.Concat(OfficeEntries()).ToDictionary(entry => entry.Code, StringComparer.Ordinal);
+        return items.Concat(ConfigurationEntries()).ToDictionary(entry => entry.Code, StringComparer.Ordinal);
     }
 
-    private static ErrorCatalogEntry[] OfficeEntries() =>
+    private static ErrorCatalogEntry[] ConfigurationEntries() =>
     [
         new() { Code = ErrorCodes.EmpOfficeInvalid, HttpStatus = StatusBadRequest, Title = "Office is invalid", TypeSlug = "emp-office-invalid", Detail = "Choose an active office." },
         new() { Code = ErrorCodes.TimezoneInvalid, HttpStatus = StatusBadRequest, Title = "Unknown time zone", TypeSlug = "timezone-invalid", Detail = "Choose a time zone from the list." },
@@ -94,5 +94,8 @@ public static class ErrorCatalog
         new() { Code = ErrorCodes.OfficeTimezoneLocked, HttpStatus = StatusConflict, Title = "Time zone is fixed", TypeSlug = "office-timezone-locked", Detail = "People already belong to this office." },
         new() { Code = ErrorCodes.OfficeInUse, HttpStatus = StatusConflict, Title = "Office in use", TypeSlug = "office-in-use", Detail = "Move its employees to another office first." },
         new() { Code = ErrorCodes.LastActiveOffice, HttpStatus = StatusConflict, Title = "Last office", TypeSlug = "last-active-office", Detail = "At least one office must stay active." },
+        new() { Code = ErrorCodes.CategoryCodeExists, HttpStatus = StatusConflict, Title = "Code already used", TypeSlug = "category-code-exists", Detail = "Another category has this code." },
+        new() { Code = ErrorCodes.CategoryNameExists, HttpStatus = StatusConflict, Title = "Name already used", TypeSlug = "category-name-exists", Detail = "Another category has this name." },
+        new() { Code = ErrorCodes.LastActiveCategory, HttpStatus = StatusConflict, Title = "Last category", TypeSlug = "last-active-category", Detail = "At least one category must stay active." },
     ];
 }

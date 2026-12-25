@@ -14,6 +14,8 @@ public sealed class WorkLensDbContext(DbContextOptions<WorkLensDbContext> option
 
     public DbSet<Office> Offices => Set<Office>();
 
+    public DbSet<WorkCategory> WorkCategories => Set<WorkCategory>();
+
     public DbSet<Employee> Employees => Set<Employee>();
 
     public DbSet<EmployeeRole> EmployeeRoles => Set<EmployeeRole>();
