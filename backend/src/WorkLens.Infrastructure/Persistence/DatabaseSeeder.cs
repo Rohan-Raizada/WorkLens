@@ -10,7 +10,7 @@ namespace WorkLens.Infrastructure.Persistence;
 /// Minimal, idempotent database seed per decisions A7 and A10:
 /// synchronizes the permission catalog, ensures the protected System Administrator role holds
 /// every permission, and optionally creates the bootstrap administrator when configured via secrets.
-/// No business reference data or sample roles are ever seeded.
+/// Editable starter roles are created once; no business reference data is seeded.
 /// </summary>
 public sealed class DatabaseSeeder(
     WorkLensDbContext dbContext,
@@ -22,7 +22,32 @@ public sealed class DatabaseSeeder(
     {
         var permissionsByCode = await SyncPermissionsAsync(cancellationToken);
         var administratorRole = await EnsureSystemAdministratorRoleAsync(permissionsByCode.Values, cancellationToken);
+        await EnsureStarterRolesAsync(permissionsByCode, cancellationToken);
         await EnsureBootstrapAdministratorAsync(administratorRole, cancellationToken);
+    }
+
+    /// <summary>
+    /// Each starter role is created once. Its code is looked for among deleted roles too, so an
+    /// administrator's renames, permission changes and deletions all survive a restart.
+    /// </summary>
+    private async Task EnsureStarterRolesAsync(
+        Dictionary<string, PermissionEntry> permissions,
+        CancellationToken cancellationToken)
+    {
+        var existing = await dbContext.Roles.IgnoreQueryFilters().ToListAsync(cancellationToken);
+        var missing = StarterRoles.All.Where(starter => !existing.Any(role =>
+            string.Equals(role.Code, starter.Code, StringComparison.Ordinal)
+            || (!role.IsDeleted && string.Equals(role.Name, starter.Name, StringComparison.OrdinalIgnoreCase))));
+
+        foreach (var starter in missing)
+        {
+            var role = new Role { Code = starter.Code, Name = starter.Name, Description = starter.Description };
+            dbContext.Roles.Add(role);
+            dbContext.RolePermissions.AddRange(starter.PermissionCodes.Select(
+                code => new RolePermissionGrant { RoleId = role.Id, PermissionId = permissions[code].Id }));
+        }
+
+        await dbContext.SaveChangesAsync(cancellationToken);
     }
 
     private async Task<Dictionary<string, PermissionEntry>> SyncPermissionsAsync(CancellationToken cancellationToken)
@@ -71,6 +96,7 @@ public sealed class DatabaseSeeder(
             role = new Role
             {
                 Name = SystemRoleNames.SystemAdministrator,
+                Code = SystemRoleNames.SystemAdministratorCode,
                 Description = "Protected role automatically granted every permission.",
                 IsSystemProtected = true,
             };

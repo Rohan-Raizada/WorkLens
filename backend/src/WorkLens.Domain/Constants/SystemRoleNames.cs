@@ -4,4 +4,5 @@ namespace WorkLens.Domain.Constants;
 public static class SystemRoleNames
 {
     public const string SystemAdministrator = "System Administrator";
+    public const string SystemAdministratorCode = "system-administrator";
 }

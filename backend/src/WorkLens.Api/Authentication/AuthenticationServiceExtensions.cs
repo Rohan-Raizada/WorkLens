@@ -5,7 +5,9 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using WorkLens.Application.Authentication;
+using WorkLens.Application.Roles;
 using WorkLens.Infrastructure.Authentication;
+using WorkLens.Infrastructure.Roles;
 
 namespace WorkLens.Api.Authentication;
 
@@ -32,6 +34,8 @@ public static class AuthenticationServiceExtensions
         services.AddScoped<IPasswordChangeService, PasswordChangeService>();
         services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
         services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
+        services.AddSingleton<IAuthorizationMiddlewareResultHandler, SessionProblemResultHandler>();
+        services.AddScoped<IRoleService, RoleService>();
 
         ConfigureJwtBearer(services, jwtOptions, signingKeyBytes);
         services.AddAuthorization();

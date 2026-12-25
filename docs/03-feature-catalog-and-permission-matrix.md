@@ -3,7 +3,7 @@
 Single source of truth for **what** gets built. Every feature has an ID. The ID is used in the per-feature specs (`docs/features/`), in test names and traits, in commit messages, and on the board.
 
 - **Priority:** P1 = MVP (must ship), P2 = release 2, P3 = later.
-- **Roles:** `DEV` Developer, `MGR` Manager, `ADM` Admin/HR, `REV` Reviewer (read-only) are **working names used in this catalog to describe who does what**. In the running system roles are created and edited by administrators (EMP-08); they are not seeded. `ALL` = any signed-in user.
+- **Roles:** `DEV` Developer, `MGR` Manager, `ADM` Admin/HR, `REV` Reviewer (read-only) are **working names used in this catalog to describe who does what**. In the running system roles are created and edited by administrators (EMP-08); a new database starts with these four as editable roles. `ALL` = any signed-in user.
 - **Layer:** BE = backend work, FE = frontend work, X = cross-cutting.
 
 ## 1. Modules and features
@@ -168,7 +168,7 @@ Single source of truth for **what** gets built. Every feature has an ID. The ID 
 | PLT-11 | Health checks (liveness and readiness) | P1 |
 | PLT-12 | API versioning and OpenAPI | P1 |
 | PLT-13 | CI/CD pipeline with quality gates | P1 |
-| PLT-14 | Migrations and a minimal seed (permission catalog, System Administrator role, bootstrap admin); business reference data is created in the UI | P1 |
+| PLT-14 | Migrations and a minimal seed (permission catalog, System Administrator role, editable starter roles, bootstrap admin); business reference data is created in the UI | P1 |
 | PLT-15 | i18n-ready text (message keys, no hard-coded UI strings) | P2 |
 | PLT-16 | Accessibility (WCAG 2.2 AA) | P1 |
 | PLT-17 | Security hardening (CORS, security headers, secrets, dependency scanning) | P1 |
@@ -176,7 +176,7 @@ Single source of truth for **what** gets built. Every feature has an ID. The ID 
 
 ## 2. Permission catalog (RBAC)
 
-Authorisation is by **permission**. The list of permissions is fixed in code (endpoints check them). **Roles are bundles of permissions that administrators create and edit in the Roles screen (EMP-08) and that are stored in the database; they are not seeded.** The only role present at install is the protected System Administrator (all permissions), so the first administrator can sign in and build the rest. The DEV, MGR, ADM and REV columns below are the recommended starting bundles, offered as templates in the role editor. A user may hold several roles, and the effective permissions are the union. Data scoping (own, team, project, all) is applied on top of the permission in a query filter.
+Authorisation is by **permission**. The list of permissions is fixed in code (endpoints check them). **Roles are bundles of permissions that administrators create and edit in the Roles screen (EMP-08) and that are stored in the database.** A new database holds the protected System Administrator (all permissions) and four editable starter roles, filled from the DEV, MGR, ADM and REV columns below. A user may hold several roles, and the effective permissions are the union. Data scoping (own, team, project, all) is applied on top of the permission in a query filter.
 
 | Permission code | DEV | MGR | ADM | REV | Scope |
 |---|---|---|---|---|---|

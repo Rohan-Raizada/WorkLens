@@ -10,17 +10,23 @@ namespace WorkLens.Infrastructure.Tests;
 [Trait("Category", "Integration")]
 public class MySqlPersistenceTests(TestDatabase database)
 {
-    /// <summary>Seeding a second time adds nothing: one administrator, and the role holds every permission once.</summary>
+    /// <summary>Seeding a second time adds nothing, and the protected role holds every permission once.</summary>
     [Fact]
     public async Task Seed_WhenRunAgain_DoesNotDuplicateAnything()
     {
-        await database.SeedAsync();
-
         await using var scope = database.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<WorkLensDbContext>();
+        var roleCount = await context.Roles.CountAsync();
+        var grantCount = await context.RolePermissions.CountAsync();
+
+        await database.SeedAsync();
+
+        (await context.Roles.CountAsync()).ShouldBe(roleCount);
+        (await context.RolePermissions.CountAsync()).ShouldBe(grantCount);
         (await context.Employees.CountAsync(employee => employee.Email == TestDatabase.AdminEmail)).ShouldBe(1);
         (await context.Permissions.CountAsync()).ShouldBe(PermissionCatalog.All.Count);
-        (await context.RolePermissions.CountAsync()).ShouldBe(PermissionCatalog.All.Count);
+        (await context.RolePermissions.CountAsync(grant => grant.Role.IsSystemProtected))
+            .ShouldBe(PermissionCatalog.All.Count);
     }
 
     /// <summary>Two live offices cannot share a code.</summary>

@@ -5,6 +5,11 @@ import type { UseFormRegisterReturn } from 'react-hook-form';
 import { useCapsLock } from '@/shared/components/useCapsLock';
 import { Messages } from '@/shared/constants/messages';
 
+// Edge adds its own reveal and clear buttons, which would sit beside ours.
+const hideBrowserButtons = {
+  '& input::-ms-reveal, & input::-ms-clear': { display: 'none' },
+} as const;
+
 interface PasswordFieldProps {
   label: string;
   autoComplete: 'current-password' | 'new-password';
@@ -46,6 +51,7 @@ export function PasswordField(props: PasswordFieldProps): React.JSX.Element {
       }}
       fullWidth
       margin="normal"
+      sx={hideBrowserButtons}
     />
   );
 }

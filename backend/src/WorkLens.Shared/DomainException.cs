@@ -46,10 +46,14 @@ public sealed class DomainException : Exception
         };
     }
 
-    public static DomainException PasswordPolicy(string field, IEnumerable<string> violations)
+    public static DomainException PasswordPolicy(string field, IEnumerable<string> violations) =>
+        ForField(ErrorCodes.AuthPasswordPolicyViolation, field, violations);
+
+    /// <summary>A failure pinned to one input field, with a stable code for each thing wrong with it.</summary>
+    public static DomainException ForField(string errorCode, string field, IEnumerable<string> codes)
     {
-        var errors = violations.Select(code => new FieldValidationError(code, code)).ToList();
-        return new DomainException(ErrorCodes.AuthPasswordPolicyViolation)
+        var errors = codes.Select(code => new FieldValidationError(code, code)).ToList();
+        return new DomainException(errorCode)
         {
             FieldErrors = new Dictionary<string, IReadOnlyList<FieldValidationError>>(StringComparer.Ordinal)
             {
