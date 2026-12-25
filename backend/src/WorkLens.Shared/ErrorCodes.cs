@@ -54,6 +54,11 @@ public static class ErrorCodes
     public const string CategoryCodeExists = "CATEGORY_CODE_EXISTS";
     public const string CategoryNameExists = "CATEGORY_NAME_EXISTS";
     public const string LastActiveCategory = "LAST_ACTIVE_CATEGORY";
+    public const string ActivityTypeCodeExists = "ACTIVITY_TYPE_CODE_EXISTS";
+    public const string ActivityTypeNameExists = "ACTIVITY_TYPE_NAME_EXISTS";
+    public const string ActivityFlagsInvalid = "ACTIVITY_FLAGS_INVALID";
+    public const string CategoryNotFound = "CATEGORY_NOT_FOUND";
+    public const string CategoryInactive = "CATEGORY_INACTIVE";
     public const string RoleNotFound = "ROLE_NOT_FOUND";
     public const string RoleNameDuplicate = "ROLE_NAME_DUPLICATE";
     public const string RolePermissionsRequired = "ROLE_PERMISSIONS_REQUIRED";

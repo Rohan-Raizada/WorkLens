@@ -97,5 +97,10 @@ public static class ErrorCatalog
         new() { Code = ErrorCodes.CategoryCodeExists, HttpStatus = StatusConflict, Title = "Code already used", TypeSlug = "category-code-exists", Detail = "Another category has this code." },
         new() { Code = ErrorCodes.CategoryNameExists, HttpStatus = StatusConflict, Title = "Name already used", TypeSlug = "category-name-exists", Detail = "Another category has this name." },
         new() { Code = ErrorCodes.LastActiveCategory, HttpStatus = StatusConflict, Title = "Last category", TypeSlug = "last-active-category", Detail = "At least one category must stay active." },
+        new() { Code = ErrorCodes.ActivityTypeCodeExists, HttpStatus = StatusConflict, Title = "Code already used", TypeSlug = "activity-type-code-exists", Detail = "Another activity type has this code." },
+        new() { Code = ErrorCodes.ActivityTypeNameExists, HttpStatus = StatusConflict, Title = "Name already used", TypeSlug = "activity-type-name-exists", Detail = "Another activity type has this name." },
+        new() { Code = ErrorCodes.ActivityFlagsInvalid, HttpStatus = StatusUnprocessableEntity, Title = "Flags contradict", TypeSlug = "activity-flags-invalid", Detail = "Mandatory activities must count as work." },
+        new() { Code = ErrorCodes.CategoryNotFound, HttpStatus = StatusUnprocessableEntity, Title = "Unknown category", TypeSlug = "category-not-found", Detail = "The work category does not exist." },
+        new() { Code = ErrorCodes.CategoryInactive, HttpStatus = StatusUnprocessableEntity, Title = "Category is inactive", TypeSlug = "category-inactive", Detail = "Choose an active work category." },
     ];
 }
