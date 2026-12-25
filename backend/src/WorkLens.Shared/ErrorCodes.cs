@@ -63,6 +63,13 @@ public static class ErrorCodes
     public const string SettingOutOfRange = "SETTING_OUT_OF_RANGE";
     public const string SettingCrossFieldInvalid = "SETTING_CROSS_FIELD_INVALID";
     public const string PasswordPolicyTooWeak = "PASSWORD_POLICY_TOO_WEAK";
+    public const string PrjNameDuplicate = "PRJ_NAME_DUPLICATE";
+    public const string PrjCodeDuplicate = "PRJ_CODE_DUPLICATE";
+    public const string PrjDatesInvalid = "PRJ_DATES_INVALID";
+    public const string PrjOwnerNotAllowed = "PRJ_OWNER_NOT_ALLOWED";
+    public const string PrjMemberInvalid = "PRJ_MEMBER_INVALID";
+    public const string PrjMemberLimit = "PRJ_MEMBER_LIMIT";
+    public const string PrjOwnerRemoval = "PRJ_OWNER_REMOVAL";
     public const string RoleNotFound = "ROLE_NOT_FOUND";
     public const string RoleNameDuplicate = "ROLE_NAME_DUPLICATE";
     public const string RolePermissionsRequired = "ROLE_PERMISSIONS_REQUIRED";

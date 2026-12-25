@@ -9,6 +9,7 @@ using WorkLens.Application.Authentication;
 using WorkLens.Application.Categories;
 using WorkLens.Application.Employees;
 using WorkLens.Application.Offices;
+using WorkLens.Application.Projects;
 using WorkLens.Application.Roles;
 using WorkLens.Application.Settings;
 using WorkLens.Infrastructure.ActivityTypes;
@@ -16,6 +17,7 @@ using WorkLens.Infrastructure.Authentication;
 using WorkLens.Infrastructure.Categories;
 using WorkLens.Infrastructure.Employees;
 using WorkLens.Infrastructure.Offices;
+using WorkLens.Infrastructure.Projects;
 using WorkLens.Infrastructure.Roles;
 using WorkLens.Infrastructure.Settings;
 
@@ -51,6 +53,9 @@ public static class AuthenticationServiceExtensions
         services.AddScoped<ICategoryService, CategoryService>();
         services.AddScoped<IActivityTypeService, ActivityTypeService>();
         services.AddScoped<ISettingsService, SettingsService>();
+        services.AddScoped<ProjectAccess>();
+        services.AddScoped<IProjectService, ProjectService>();
+        services.AddScoped<IProjectMemberService, ProjectMemberService>();
         services.AddScoped<IEmployeeService, EmployeeService>();
         services.AddScoped<IEmployeeLifecycleService, EmployeeLifecycleService>();
         services.AddScoped<IEmployeeAssignmentService, EmployeeAssignmentService>();

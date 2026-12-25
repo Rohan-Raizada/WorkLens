@@ -82,8 +82,19 @@ public static class ErrorCatalog
             new() { Code = ErrorCodes.EmpHasActiveReports, HttpStatus = StatusConflict, Title = "Has direct reports", TypeSlug = "emp-has-active-reports", Detail = "Give their reports another manager first." },
         ];
 
-        return items.Concat(ConfigurationEntries()).ToDictionary(entry => entry.Code, StringComparer.Ordinal);
+        return items.Concat(ConfigurationEntries()).Concat(ProjectEntries()).ToDictionary(entry => entry.Code, StringComparer.Ordinal);
     }
+
+    private static ErrorCatalogEntry[] ProjectEntries() =>
+    [
+        new() { Code = ErrorCodes.PrjNameDuplicate, HttpStatus = StatusConflict, Title = "Name already used", TypeSlug = "prj-name-duplicate", Detail = "Another project has this name." },
+        new() { Code = ErrorCodes.PrjCodeDuplicate, HttpStatus = StatusConflict, Title = "Code already used", TypeSlug = "prj-code-duplicate", Detail = "Another project has this code." },
+        new() { Code = ErrorCodes.PrjDatesInvalid, HttpStatus = StatusBadRequest, Title = "Dates are invalid", TypeSlug = "prj-dates-invalid", Detail = "The end date cannot be before the start date." },
+        new() { Code = ErrorCodes.PrjOwnerNotAllowed, HttpStatus = StatusBadRequest, Title = "Owner not allowed", TypeSlug = "prj-owner-not-allowed", Detail = "That person cannot own this project." },
+        new() { Code = ErrorCodes.PrjMemberInvalid, HttpStatus = StatusBadRequest, Title = "Member not allowed", TypeSlug = "prj-member-invalid", Detail = "Choose active employees, at most 50 at a time." },
+        new() { Code = ErrorCodes.PrjMemberLimit, HttpStatus = StatusBadRequest, Title = "Project is full", TypeSlug = "prj-member-limit", Detail = "A project has at most 200 members." },
+        new() { Code = ErrorCodes.PrjOwnerRemoval, HttpStatus = StatusConflict, Title = "Owner cannot be removed", TypeSlug = "prj-owner-removal", Detail = "Hand the project to another owner first." },
+    ];
 
     private static ErrorCatalogEntry[] ConfigurationEntries() =>
     [
