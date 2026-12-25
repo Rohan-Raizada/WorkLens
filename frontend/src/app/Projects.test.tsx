@@ -24,6 +24,8 @@ const detail = {
   endDate: null,
   canEdit: true,
   canManageMembers: true,
+  allowedStatuses: ['OnHold', 'Completed'],
+  canUnarchive: false,
   version: 'v1',
 };
 
@@ -41,6 +43,7 @@ const api = (routes: FakeRoutes = {}, user = manager): string[] =>
     },
     'GET /api/v1/projects/p1': { status: 200, body: detail },
     'GET /api/v1/projects/p1/members': { status: 200, body: members },
+    'GET /api/v1/projects/p1/status-history': { status: 200, body: [] },
     'GET /api/v1/projects/people': {
       status: 200,
       body: [{ id: '3', name: 'Ravi Kumar', canOwn: false }],
@@ -120,5 +123,53 @@ describe('projects', () => {
     for (const name of ['Edit', 'Add members', 'Remove Asha Rao']) {
       expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
     }
+  });
+
+  it('PRJ-S61: offers only the statuses an active project may move to', async () => {
+    const calls = api({ 'POST /api/v1/projects/p1/status': { status: 204 } });
+    const { user } = renderAppAt('/projects/p1');
+
+    await user.click(await screen.findByRole('button', { name: 'Change status' }));
+    const offered = screen.getAllByRole('menuitem').map((item) => item.textContent);
+    expect(offered).toEqual(['Put on hold', 'Complete']);
+    await user.click(screen.getByRole('menuitem', { name: 'Put on hold' }));
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Put on hold' }),
+    );
+
+    expect(calls).toContain('POST /api/v1/projects/p1/status');
+  });
+
+  it('asks for a reason before reopening a completed project', async () => {
+    api({
+      'GET /api/v1/projects/p1': {
+        status: 200,
+        body: { ...detail, status: 'Completed', allowedStatuses: ['Active', 'Archived'] },
+      },
+    });
+    const { user } = renderAppAt('/projects/p1');
+
+    await user.click(await screen.findByRole('button', { name: 'Change status' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Reopen' }));
+    const dialog = screen.getByRole('dialog');
+    const confirm = within(dialog).getByRole('button', { name: 'Reopen' });
+    expect(confirm).toBeDisabled();
+    await user.type(within(dialog).getByLabelText(/^reason/i), 'More work came in');
+
+    expect(confirm).toBeEnabled();
+  });
+
+  it('includes archived projects when asked', async () => {
+    const calls = api({
+      'GET /api/v1/projects?page=1&pageSize=25&q=&showArchived=true': {
+        status: 200,
+        body: { items: [], totalCount: 0 },
+      },
+    });
+    const { user } = renderAppAt('/projects');
+
+    await user.click(await screen.findByRole('checkbox', { name: 'Show archived' }));
+
+    expect(calls).toContain('GET /api/v1/projects?page=1&pageSize=25&q=&showArchived=true');
   });
 });
