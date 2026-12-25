@@ -13,4 +13,5 @@ export const ApiRoutes = {
   Offices: '/offices',
   Categories: '/categories',
   ActivityTypes: '/activity-types',
+  Settings: '/settings',
 } as const;
