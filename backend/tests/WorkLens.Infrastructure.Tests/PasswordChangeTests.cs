@@ -1,11 +1,14 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using WorkLens.Application.Authentication;
 using WorkLens.Application.Security;
 using WorkLens.Domain.Entities;
 using WorkLens.Infrastructure.Authentication;
+using WorkLens.Infrastructure.Employees;
 using WorkLens.Infrastructure.Persistence;
+using WorkLens.Infrastructure.Settings;
 using WorkLens.Shared;
 
 namespace WorkLens.Infrastructure.Tests;
@@ -76,12 +79,16 @@ public class PasswordChangeTests(TestDatabase database)
     {
         await using var scope = database.CreateScope();
         var provider = scope.ServiceProvider;
+        var context = provider.GetRequiredService<WorkLensDbContext>();
+        using var cache = new MemoryCache(new MemoryCacheOptions());
+        var lookup = new PermissionLookup(context, cache, Options.Create(new AuthOptions()));
         var service = new PasswordChangeService(
-            provider.GetRequiredService<WorkLensDbContext>(),
+            context,
             provider.GetRequiredService<IPasswordHasher>(),
             tokens,
             TimeProvider.System,
-            Options.Create(new AuthOptions()));
+            Options.Create(new AuthOptions()),
+            new SettingsService(context, new AccountAccess(context, lookup, TimeProvider.System)));
         return await service.ChangeAsync(employeeId, request);
     }
 

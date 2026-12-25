@@ -1,22 +1,26 @@
 namespace WorkLens.Application.Authentication;
 
-/// <summary>Default password rules (AUTH-04). They move to application settings with CFG-03.</summary>
+/// <summary>Password rules (AUTH-04). The changeable ones come from application settings (CFG-03).</summary>
 public static class PasswordPolicy
 {
-    public const int MinLength = 12;
     public const int MaxLength = 128;
     private const int MinUserInfoLength = 4;
 
-    public static IReadOnlyList<string> FindViolations(string password, string email, string displayName)
+    public static IReadOnlyList<string> FindViolations(
+        string password,
+        string email,
+        string displayName,
+        PasswordRules? settings = null)
     {
+        var required = settings ?? PasswordRules.Default;
         (bool IsBroken, string Code)[] rules =
         [
-            (password.Length < MinLength, PasswordViolations.MinLength),
+            (password.Length < required.MinLength, PasswordViolations.MinLength),
             (password.Length > MaxLength, PasswordViolations.MaxLength),
-            (!password.Any(char.IsUpper), PasswordViolations.RequiresUpper),
-            (!password.Any(char.IsLower), PasswordViolations.RequiresLower),
-            (!password.Any(char.IsDigit), PasswordViolations.RequiresDigit),
-            (password.All(char.IsLetterOrDigit), PasswordViolations.RequiresSymbol),
+            (required.RequireUpper && !password.Any(char.IsUpper), PasswordViolations.RequiresUpper),
+            (required.RequireLower && !password.Any(char.IsLower), PasswordViolations.RequiresLower),
+            (required.RequireDigit && !password.Any(char.IsDigit), PasswordViolations.RequiresDigit),
+            (required.RequireSymbol && password.All(char.IsLetterOrDigit), PasswordViolations.RequiresSymbol),
             (ContainsUserInfo(password, email, displayName), PasswordViolations.ContainsUserInfo),
         ];
 
