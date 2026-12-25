@@ -11,6 +11,7 @@ public static class ErrorCatalog
     private const int StatusUnsupportedMediaType = 415;
     private const int StatusUnprocessableEntity = 422;
     private const int StatusPreconditionRequired = 428;
+    private const int StatusTooManyRequests = 429;
     private const int StatusInternalServerError = 500;
 
     private static readonly Dictionary<string, ErrorCatalogEntry> Entries = CreateEntries();
@@ -54,6 +55,7 @@ public static class ErrorCatalog
             new() { Code = ErrorCodes.AuthCurrentPasswordInvalid, HttpStatus = StatusBadRequest, Title = "Current password is wrong", TypeSlug = "current-password-invalid", Detail = "The current password is not correct." },
             new() { Code = ErrorCodes.AuthPasswordPolicyViolation, HttpStatus = StatusBadRequest, Title = "Password not accepted", TypeSlug = "password-policy", Detail = "The new password does not meet the password rules." },
             new() { Code = ErrorCodes.AuthPasswordUnchanged, HttpStatus = StatusBadRequest, Title = "Password unchanged", TypeSlug = "password-unchanged", Detail = "The new password must differ from the current one." },
+            new() { Code = ErrorCodes.AuthRateLimited, HttpStatus = StatusTooManyRequests, Title = "Too many attempts", TypeSlug = "rate-limited", Detail = "Too many attempts. Please wait before trying again." },
         ];
 
         return items.ToDictionary(entry => entry.Code, StringComparer.Ordinal);

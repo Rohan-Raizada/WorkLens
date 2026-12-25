@@ -60,8 +60,12 @@ const errorMessages: Record<string, string> = {
   [ErrorCodes.CurrentPasswordInvalid]: 'The current password is not correct.',
   [ErrorCodes.PasswordUnchanged]: 'The new password must differ from the current one.',
   [ErrorCodes.PasswordPolicyViolation]: 'The new password does not meet the password rules.',
+  [ErrorCodes.RateLimited]: 'Too many attempts. Please wait before trying again.',
   [ErrorCodes.Network]: 'The server cannot be reached. Check your connection and try again.',
 };
+
+export const tooManyAttempts = (seconds: number): string =>
+  `Too many attempts. Try again in ${seconds.toString()} seconds.`;
 
 export const errorMessageFor = (code: string): string =>
   errorMessages[code] ?? 'Something went wrong. Please try again.';
