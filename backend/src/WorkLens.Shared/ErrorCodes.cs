@@ -51,6 +51,9 @@ public static class ErrorCodes
     public const string OfficeTimezoneLocked = "OFFICE_TIMEZONE_LOCKED";
     public const string OfficeInUse = "OFFICE_IN_USE";
     public const string LastActiveOffice = "LAST_ACTIVE_OFFICE";
+    public const string CategoryCodeExists = "CATEGORY_CODE_EXISTS";
+    public const string CategoryNameExists = "CATEGORY_NAME_EXISTS";
+    public const string LastActiveCategory = "LAST_ACTIVE_CATEGORY";
     public const string RoleNotFound = "ROLE_NOT_FOUND";
     public const string RoleNameDuplicate = "ROLE_NAME_DUPLICATE";
     public const string RolePermissionsRequired = "ROLE_PERMISSIONS_REQUIRED";
