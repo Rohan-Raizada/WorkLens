@@ -1,6 +1,6 @@
 import { Route, Routes } from 'react-router';
 import { AppShell } from '@/app/AppShell';
-import { EmployeeListRoute, NewEmployeeRoute } from '@/app/EmployeeRoutes';
+import { EmployeeDetailRoute, EmployeeListRoute, NewEmployeeRoute } from '@/app/EmployeeRoutes';
 import { navigationItems } from '@/app/navigation.config';
 import { HomePage } from '@/app/pages/HomePage';
 import { NotFoundPage, SessionExpiredPage } from '@/app/pages/StatusPages';
@@ -30,6 +30,7 @@ export function AppRouter(): React.JSX.Element {
           <Route path={AppRoutes.RoleDetail} element={<RoleEditorRoute />} />
           <Route path={AppRoutes.Employees} element={<EmployeeListRoute />} />
           <Route path={AppRoutes.EmployeeNew} element={<NewEmployeeRoute />} />
+          <Route path={AppRoutes.EmployeeDetail} element={<EmployeeDetailRoute />} />
           {unbuiltPages.map((item) => (
             <Route key={item.route} path={item.route} element={<GuardedPage item={item} />} />
           ))}

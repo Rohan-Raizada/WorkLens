@@ -45,3 +45,26 @@ export const createEmployee = (input: NewEmployee): Promise<Credential> =>
 
 export const resetPassword = (id: string): Promise<Credential> =>
   apiRequest(`${ApiRoutes.Employees}/${encodeURIComponent(id)}/reset-password`, { method: 'POST' });
+
+export interface EmployeeDetail extends EmployeeSummary {
+  joiningDate: string;
+  version: string;
+}
+
+export type EmployeeChanges = Pick<EmployeeDetail, 'displayName' | 'email' | 'joiningDate'>;
+
+const employeePath = (id: string): string => `${ApiRoutes.Employees}/${encodeURIComponent(id)}`;
+
+export const getEmployee = (id: string): Promise<EmployeeDetail> => apiRequest(employeePath(id));
+
+export const updateEmployee = (
+  person: EmployeeDetail,
+  changes: EmployeeChanges,
+): Promise<EmployeeDetail> =>
+  apiRequest(employeePath(person.id), { method: 'PUT', body: changes, ifMatch: person.version });
+
+export const deactivateEmployee = (person: EmployeeDetail): Promise<undefined> =>
+  apiRequest(`${employeePath(person.id)}/deactivate`, { method: 'POST', ifMatch: person.version });
+
+export const reactivateEmployee = (id: string): Promise<Credential> =>
+  apiRequest(`${employeePath(id)}/reactivate`, { method: 'POST' });
