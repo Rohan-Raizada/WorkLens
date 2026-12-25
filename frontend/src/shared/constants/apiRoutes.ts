@@ -8,5 +8,6 @@ export const ApiRoutes = {
   PasswordChange: '/auth/change-password',
   PasswordPolicy: '/auth/password-policy',
   Roles: '/roles',
+  Employees: '/employees',
   Permissions: '/permissions',
 } as const;

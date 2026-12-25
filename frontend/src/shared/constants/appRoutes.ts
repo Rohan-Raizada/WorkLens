@@ -13,6 +13,7 @@ export const AppRoutes = {
   Events: '/events',
   Reports: '/reports',
   Employees: '/employees',
+  EmployeeNew: '/employees/new',
   Teams: '/teams',
   Roles: '/admin/roles',
   RoleNew: '/admin/roles/new',

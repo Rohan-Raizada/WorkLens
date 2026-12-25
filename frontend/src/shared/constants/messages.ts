@@ -69,6 +69,11 @@ const errorMessages: Record<string, string> = {
   [ErrorCodes.RoleInUse]: 'Somebody still has this role. Remove it from them first.',
   [ErrorCodes.RoleLastRoleManager]: 'Somebody active must still be able to manage roles.',
   [ErrorCodes.RoleLimitReached]: 'The maximum number of roles has been reached.',
+  [ErrorCodes.EmailDuplicate]: 'An employee with this email already exists.',
+  [ErrorCodes.EmployeeRoleInvalid]: 'A selected role no longer exists. Reload and try again.',
+  [ErrorCodes.JoiningDateInvalid]: 'The joining date is out of range.',
+  [ErrorCodes.ValidationFailed]: 'Check the details and try again.',
+  [ErrorCodes.ScopeExceedsCaller]: 'This needs permissions you do not hold yourself.',
   [ErrorCodes.Network]: 'The server cannot be reached. Check your connection and try again.',
 };
 
