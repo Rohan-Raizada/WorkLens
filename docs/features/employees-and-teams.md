@@ -159,7 +159,7 @@ flowchart TD
 **5. Business rules and validations**
 1. `firstName`, `lastName` required, trimmed, 1-50 chars, no control characters. `email` required, valid format, <= 254, stored lower-cased, unique among all employees including inactive and soft-deleted (`EMP_EMAIL_DUPLICATE`). It is the login id.
 2. `joiningDate` required; not earlier than 1990-01-01 and not later than today + 365 days (`EMP_JOINING_DATE_INVALID`).
-3. `roleIds` >= 1 and each must exist (`EMP_ROLE_INVALID`); the caller cannot assign a role or scope wider than their own (`ROLE_SCOPE_EXCEEDS_CALLER`).
+3. `roleIds` >= 1 and each must exist (`EMP_ROLE_INVALID`); the caller cannot assign a role or scope wider than their own (`ROLE_SCOPE_EXCEEDS_CALLER`), except that everyday work permissions (managing, assigning, moving and commenting on tasks, resolving blockers, approving leave and timesheets, unlocking timesheets) may be handed out by anyone who manages accounts, so Admin/HR can onboard Developers and Managers. Password reset follows the same rule.
 4. `managerId` (optional) must be an ACTIVE employee, not self (`EMP_MANAGER_INVALID`); it opens the first `EmployeeManagerAssignment` window. `teamId` (optional) must be an active team (`EMP_TEAM_INVALID`). `officeId` is required (CFG-07 guarantees an office exists before employees can be created).
 5. `phone` optional, matches `^\+[1-9]\d{6,14}$`.
 6. `employeeCode` is system generated from a DB sequence; it is not accepted on input.
@@ -205,6 +205,10 @@ flowchart TD
 | EMP-S154 | Given the credentials dialog, when clicking outside, then it stays open; Copy puts the password on the clipboard and Done closes it | Component |
 | EMP-S155 | Given an HR user scoped to office A, when creating an employee in office B, then 403 EMP_OFFICE_FORBIDDEN | Integration |
 | EMP-S156 | Given the full flow in a browser: admin creates an account, the employee logs in with the temporary password, sets their own password, logs out and logs in again with it | E2E |
+| EMP-S158 | Given a caller whose permissions do not cover a role, when assigning it to a new employee, then 403 ROLE_SCOPE_EXCEEDS_CALLER | Integration |
+| EMP-S159 | Given an employee holding more permissions than the caller, when the caller resets their password, then 403 ROLE_SCOPE_EXCEEDS_CALLER | Integration |
+| EMP-S160 | Given an Admin/HR caller, when creating a Developer or Manager account or resetting its password, then it is allowed | Integration |
+| EMP-S161 | Given an Admin/HR caller, when assigning System Administrator, then 403 ROLE_SCOPE_EXCEEDS_CALLER | Integration |
 | EMP-S30 | Given a 409 duplicate email, when returned, then the email field shows the message and focus moves to it | Component |
 | EMP-S31 | Given the full flow, when the admin creates and the employee accepts, then the employee becomes ACTIVE and can sign in | E2E |
 

@@ -30,6 +30,11 @@ public static class ErrorCodes
     public const string AuthPasswordPolicyViolation = "AUTH_PASSWORD_POLICY_VIOLATION";
     public const string AuthPasswordUnchanged = "AUTH_PASSWORD_UNCHANGED";
     public const string AuthRateLimited = "AUTH_RATE_LIMITED";
+    public const string EmpEmailDuplicate = "EMP_EMAIL_DUPLICATE";
+    public const string EmpRoleInvalid = "EMP_ROLE_INVALID";
+    public const string EmpJoiningDateInvalid = "EMP_JOINING_DATE_INVALID";
+    public const string EmpCannotResetSelf = "EMP_CANNOT_RESET_SELF";
+    public const string RoleScopeExceedsCaller = "ROLE_SCOPE_EXCEEDS_CALLER";
     public const string RoleNotFound = "ROLE_NOT_FOUND";
     public const string RoleNameDuplicate = "ROLE_NAME_DUPLICATE";
     public const string RolePermissionsRequired = "ROLE_PERMISSIONS_REQUIRED";

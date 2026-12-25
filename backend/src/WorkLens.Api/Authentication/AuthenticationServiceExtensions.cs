@@ -5,8 +5,10 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using WorkLens.Application.Authentication;
+using WorkLens.Application.Employees;
 using WorkLens.Application.Roles;
 using WorkLens.Infrastructure.Authentication;
+using WorkLens.Infrastructure.Employees;
 using WorkLens.Infrastructure.Roles;
 
 namespace WorkLens.Api.Authentication;
@@ -36,6 +38,7 @@ public static class AuthenticationServiceExtensions
         services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
         services.AddSingleton<IAuthorizationMiddlewareResultHandler, SessionProblemResultHandler>();
         services.AddScoped<IRoleService, RoleService>();
+        services.AddScoped<IEmployeeService, EmployeeService>();
 
         ConfigureJwtBearer(services, jwtOptions, signingKeyBytes);
         services.AddAuthorization();
