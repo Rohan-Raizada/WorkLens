@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using WorkLens.Application.Authentication;
 using WorkLens.Domain.Constants;
+using WorkLens.Domain.Entities;
 using WorkLens.Infrastructure.Persistence;
 using WorkLens.Shared;
 
@@ -57,6 +58,63 @@ public sealed class AccountAccess(
             .Select(grant => grant.Permission.Code)
             .ToListAsync(cancellationToken);
         await EnsureNotAboveCallerAsync(callerId, held, cancellationToken);
+    }
+
+    public async Task EnsureRolesAssignableAsync(
+        Guid callerId,
+        IReadOnlyList<Guid> roleIds,
+        CancellationToken cancellationToken)
+    {
+        var roles = await dbContext.Roles.AsNoTracking()
+            .Where(role => roleIds.Contains(role.Id))
+            .Select(role => role.RolePermissions.Select(grant => grant.Permission.Code).ToList())
+            .ToListAsync(cancellationToken);
+        if (roles.Count != roleIds.Count)
+        {
+            throw new DomainException(ErrorCodes.EmpRoleInvalid);
+        }
+
+        await EnsureNotAboveCallerAsync(callerId, roles.SelectMany(codes => codes), cancellationToken);
+    }
+
+    /// <summary>Takes the write lock and returns the account, if the caller may change it.</summary>
+    public async Task<Employee> LoadForChangeAsync(
+        Guid callerId,
+        Guid employeeId,
+        string? version,
+        CancellationToken cancellationToken)
+    {
+        await LockWritesAsync(cancellationToken);
+        var employee = await dbContext.Employees
+            .SingleOrDefaultAsync(entry => entry.Id == employeeId, cancellationToken)
+            ?? throw new DomainException(ErrorCodes.ResourceNotFound);
+        await EnsureAccountNotAboveCallerAsync(callerId, employeeId, cancellationToken);
+        var current = Convert.ToBase64String(employee.RowVersion);
+        if (version is not null && !string.Equals(current, version, StringComparison.Ordinal))
+        {
+            throw DomainException.ConcurrencyConflict(current);
+        }
+
+        return employee;
+    }
+
+    /// <summary>Somebody active must still be able to manage accounts and roles.</summary>
+    public async Task EnsureStillManageableAsync(CancellationToken cancellationToken)
+    {
+        await EnsureSomeoneHoldsAsync(PermissionCatalog.EmployeesManage, ErrorCodes.EmpLastAdmin, cancellationToken);
+        await EnsureSomeoneHoldsAsync(PermissionCatalog.RolesManage, ErrorCodes.RoleLastRoleManager, cancellationToken);
+    }
+
+    private async Task EnsureSomeoneHoldsAsync(string permission, string errorCode, CancellationToken cancellationToken)
+    {
+        var isHeld = await dbContext.Employees.AnyAsync(
+            employee => employee.IsActive && employee.EmployeeRoles.Any(
+                link => link.Role.RolePermissions.Any(grant => grant.Permission.Code == permission)),
+            cancellationToken);
+        if (!isHeld)
+        {
+            throw new DomainException(errorCode);
+        }
     }
 
     public Task<int> EndSessionsAsync(Guid employeeId, CancellationToken cancellationToken)

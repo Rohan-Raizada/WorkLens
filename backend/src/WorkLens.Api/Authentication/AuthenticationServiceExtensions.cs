@@ -41,6 +41,7 @@ public static class AuthenticationServiceExtensions
         services.AddScoped<AccountAccess>();
         services.AddScoped<IEmployeeService, EmployeeService>();
         services.AddScoped<IEmployeeLifecycleService, EmployeeLifecycleService>();
+        services.AddScoped<IEmployeeAssignmentService, EmployeeAssignmentService>();
 
         ConfigureJwtBearer(services, jwtOptions, signingKeyBytes);
         services.AddAuthorization();

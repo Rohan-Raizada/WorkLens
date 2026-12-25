@@ -49,7 +49,13 @@ function EmployeeForm({ roles }: { roles: RoleOption[] }): React.JSX.Element {
     <Box component="form" noValidate onSubmit={submit} sx={{ display: 'grid', gap: 2 }}>
       <Failure form={form} />
       <PersonFields form={form} />
-      <RolePicker form={form} roles={roles} />
+      <RolePicker
+        selected={form.values.roleIds}
+        roles={roles}
+        onChange={(roleIds) => {
+          form.change({ roleIds });
+        }}
+      />
       <Alert severity="info">{EmployeeMessages.mustChange}</Alert>
       <Actions form={form} />
       {form.creation.data !== undefined && (

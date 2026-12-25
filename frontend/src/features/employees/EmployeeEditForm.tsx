@@ -1,4 +1,4 @@
-import { Alert, Box, Button, Stack, TextField } from '@mui/material';
+import { Box, Button, Stack, TextField } from '@mui/material';
 import { useMutation, useQueryClient, type UseMutationResult } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -7,11 +7,10 @@ import {
   type EmployeeChanges,
   type EmployeeDetail,
 } from '@/features/employees/employeesApi';
-import { errorCodeOf } from '@/shared/api/ApiError';
+import { SaveError } from '@/features/employees/SaveError';
 import { AppRoutes } from '@/shared/constants/appRoutes';
 import { EmployeeMessages } from '@/shared/constants/employeeMessages';
-import { ErrorCodes } from '@/shared/constants/errorCodes';
-import { errorMessageFor, Messages } from '@/shared/constants/messages';
+import { Messages } from '@/shared/constants/messages';
 
 interface FieldsProps {
   values: EmployeeChanges;
@@ -42,20 +41,6 @@ function Fields({ values, change }: FieldsProps): React.JSX.Element {
         />
       ))}
     </Box>
-  );
-}
-
-function SaveError({ error, onReload }: { error: Error; onReload: () => void }): React.JSX.Element {
-  const code = errorCodeOf(error);
-  const reload = code === ErrorCodes.ConcurrencyConflict && (
-    <Button color="inherit" onClick={onReload}>
-      {EmployeeMessages.reload}
-    </Button>
-  );
-  return (
-    <Alert severity="error" action={reload}>
-      {errorMessageFor(code)}
-    </Alert>
   );
 }
 

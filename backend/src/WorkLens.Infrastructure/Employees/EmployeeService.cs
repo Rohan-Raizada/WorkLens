@@ -48,7 +48,7 @@ public sealed class EmployeeService(
         await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
         await access.LockWritesAsync(cancellationToken);
         await access.EnsureEmailFreeAsync(valid.Email!, ownId: null, cancellationToken);
-        await EnsureRolesAssignableAsync(callerId, valid.RoleIds!, cancellationToken);
+        await access.EnsureRolesAssignableAsync(callerId, valid.RoleIds!, cancellationToken);
 
         var password = TemporaryPassword.Generate();
         var employee = await AddEmployeeAsync(valid, password, cancellationToken);
@@ -127,23 +127,6 @@ public sealed class EmployeeService(
 
         await access.EndSessionsAsync(employee.Id, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
-    }
-
-    private async Task EnsureRolesAssignableAsync(
-        Guid callerId,
-        IReadOnlyList<Guid> roleIds,
-        CancellationToken cancellationToken)
-    {
-        var roles = await dbContext.Roles.AsNoTracking()
-            .Where(role => roleIds.Contains(role.Id))
-            .Select(role => role.RolePermissions.Select(grant => grant.Permission.Code).ToList())
-            .ToListAsync(cancellationToken);
-        if (roles.Count != roleIds.Count)
-        {
-            throw new DomainException(ErrorCodes.EmpRoleInvalid);
-        }
-
-        await access.EnsureNotAboveCallerAsync(callerId, roles.SelectMany(codes => codes), cancellationToken);
     }
 
     private async Task<string> NextCodeAsync(CancellationToken cancellationToken)

@@ -2,6 +2,7 @@ import { Chip, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { AccountStatusAction } from '@/features/employees/AccountStatusAction';
+import { AssignmentSections } from '@/features/employees/AssignmentSections';
 import { EmployeeEditForm } from '@/features/employees/EmployeeEditForm';
 import { getEmployee, type EmployeeDetail } from '@/features/employees/employeesApi';
 import { FullPageSpinner, LoadFailed } from '@/shared/components/PageStates';
@@ -26,6 +27,31 @@ function Heading(props: { person: EmployeeDetail; isSelf: boolean }): React.JSX.
   );
 }
 
+function Sections(props: {
+  person: EmployeeDetail;
+  isSelf: boolean;
+  reloads: number;
+  onReload: () => void;
+}): React.JSX.Element {
+  const { person, onReload } = props;
+  const reloads = props.reloads.toString();
+  return (
+    <>
+      <EmployeeEditForm
+        key={`${person.id}-${reloads}-${String(person.isActive)}`}
+        person={person}
+        onReload={onReload}
+      />
+      <AssignmentSections
+        key={`assignments-${reloads}`}
+        person={person}
+        isSelf={props.isSelf}
+        onReload={onReload}
+      />
+    </>
+  );
+}
+
 export function EmployeeDetailPage(props: {
   employeeId: string;
   currentUserId: string;
@@ -47,9 +73,10 @@ export function EmployeeDetailPage(props: {
   return (
     <Stack spacing={3}>
       <Heading person={person.data} isSelf={person.data.id === props.currentUserId} />
-      <EmployeeEditForm
-        key={`${person.data.id}-${reloads.toString()}-${String(person.data.isActive)}`}
+      <Sections
         person={person.data}
+        isSelf={person.data.id === props.currentUserId}
+        reloads={reloads}
         onReload={reload}
       />
     </Stack>

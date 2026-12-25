@@ -48,6 +48,8 @@ export const resetPassword = (id: string): Promise<Credential> =>
 
 export interface EmployeeDetail extends EmployeeSummary {
   joiningDate: string;
+  roleIds: string[];
+  managerId: string | null;
   version: string;
 }
 
@@ -68,3 +70,29 @@ export const deactivateEmployee = (person: EmployeeDetail): Promise<undefined> =
 
 export const reactivateEmployee = (id: string): Promise<Credential> =>
   apiRequest(`${employeePath(id)}/reactivate`, { method: 'POST' });
+
+export interface ManagerOption {
+  id: string;
+  displayName: string;
+  canApproveLeave: boolean;
+}
+
+export const listManagerOptions = (id: string): Promise<ManagerOption[]> =>
+  apiRequest(`${employeePath(id)}/manager-options`);
+
+export const setRoles = (person: EmployeeDetail, roleIds: string[]): Promise<EmployeeDetail> =>
+  apiRequest(`${employeePath(person.id)}/roles`, {
+    method: 'PUT',
+    body: { roleIds },
+    ifMatch: person.version,
+  });
+
+export const setManager = (
+  person: EmployeeDetail,
+  managerId: string | null,
+): Promise<EmployeeDetail> =>
+  apiRequest(`${employeePath(person.id)}/manager`, {
+    method: 'PUT',
+    body: { managerId },
+    ifMatch: person.version,
+  });
