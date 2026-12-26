@@ -9,6 +9,7 @@ import { MyDayPage } from '@/features/work/MyDayPage';
 import { NotificationsPage } from '@/features/work/Notifications';
 import { PhotoCard } from '@/features/work/PhotoCard';
 import { ReportsPage } from '@/features/work/ReportsPage';
+import { ReviewPackPage } from '@/features/work/ReviewPackPage';
 import { SetupPage } from '@/features/work/SetupPage';
 import { TaskPage } from '@/features/work/TaskPage';
 import { TasksPage } from '@/features/work/TasksPage';
@@ -36,7 +37,9 @@ const leave = (
 
 const timesheets = (
   <Gate any={[P.TimesheetsSubmit]}>
-    {(can) => <TimesheetsPage canApprove={can(P.TimesheetsApprove)} />}
+    {(can) => (
+      <TimesheetsPage canApprove={can(P.TimesheetsApprove)} canUnlock={can(P.TimesheetsUnlock)} />
+    )}
   </Gate>
 );
 
@@ -47,7 +50,21 @@ const events = (
 );
 
 const reports = (
-  <Gate any={[P.ReportsViewSelf]}>{(can) => <ReportsPage canExport={can(P.ReportsExport)} />}</Gate>
+  <Gate any={[P.ReportsViewSelf]}>
+    {(can) => (
+      <ReportsPage
+        canExport={can(P.ReportsExport)}
+        canReview={can(P.ReportsViewTeam)}
+        canSeeAll={can(P.ReportsViewAll)}
+      />
+    )}
+  </Gate>
+);
+
+const review = (
+  <Gate any={[P.ReportsViewTeam]}>
+    {(can) => <ReviewPackPage canExport={can(P.ReportsExport)} />}
+  </Gate>
 );
 
 const profile = (
@@ -67,6 +84,7 @@ const otherRoutes = (): React.JSX.Element => (
     <Route path={AppRoutes.Timesheets} element={timesheets} />
     <Route path={AppRoutes.Events} element={events} />
     <Route path={AppRoutes.Reports} element={reports} />
+    <Route path={AppRoutes.ReviewPack} element={review} />
     <Route path={AppRoutes.Profile} element={profile} />
     <Route path={AppRoutes.Notifications} element={<NotificationsPage />} />
     <Route path={AppRoutes.AuditLog} element={gated([P.AuditView], <AuditPage />)} />

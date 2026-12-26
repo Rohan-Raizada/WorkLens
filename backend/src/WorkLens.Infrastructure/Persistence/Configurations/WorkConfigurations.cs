@@ -181,3 +181,17 @@ internal sealed class PasswordResetTokenConfiguration : IEntityTypeConfiguration
         builder.HasIndex(entry => entry.EmployeeId);
     }
 }
+
+internal sealed class TimesheetCorrectionConfiguration : IEntityTypeConfiguration<TimesheetCorrection>
+{
+    public void Configure(EntityTypeBuilder<TimesheetCorrection> builder)
+    {
+        builder.Common("TimesheetCorrections");
+        builder.Property(entry => entry.Reason).HasMaxLength(500);
+        builder.Property(entry => entry.Changes).HasMaxLength(1000);
+        builder.Property(entry => entry.Comment).HasMaxLength(500);
+        builder.Property(entry => entry.Status).HasMaxLength(10);
+        builder.HasIndex(entry => entry.TimesheetId);
+        builder.HasIndex(entry => entry.RequestedById);
+    }
+}

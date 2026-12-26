@@ -15,6 +15,7 @@ export const AppRoutes = {
   Leave: '/leave',
   Events: '/events',
   Reports: '/reports',
+  ReviewPack: '/reports/review',
   Employees: '/employees',
   EmployeeNew: '/employees/new',
   EmployeeDetail: '/employees/:employeeId',

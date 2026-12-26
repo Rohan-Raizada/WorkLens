@@ -32,6 +32,7 @@ public sealed class ReportService(WorkLensDbContext db, IEmployeeScope scope, IP
             "leave" => await LeaveAsync(people, from, to, cancellationToken),
             "utilisation" => await UtilisationAsync(people, from, to, cancellationToken),
             "weekly" => await WeeklyAsync(people, from, to, cancellationToken),
+            "participation" => await ParticipationAsync(callerId, from, to, cancellationToken),
             _ => throw WorkRules.NotFound(),
         };
     }
@@ -47,6 +48,31 @@ public sealed class ReportService(WorkLensDbContext db, IEmployeeScope scope, IP
             [.. rows.Select(group => (IReadOnlyList<string>)[
                 Date(group.Key.Week), people[group.Key.EmployeeId], group.Select(log => log.WorkDate).Distinct().Count().ToString(Invariant),
                 group.Where(log => log.TaskId != null).Select(log => log.TaskId).Distinct().Count().ToString(Invariant), Hours(group.Sum(log => log.Minutes))])]);
+    }
+
+    // Every registration of an event in the range, attended or not (RPT-06); for people who see everyone.
+    private async Task<ReportTable> ParticipationAsync(Guid callerId, DateOnly from, DateOnly to, CancellationToken cancellationToken)
+    {
+        var snapshot = await permissions.GetAccessSnapshotAsync(callerId, cancellationToken);
+        if (snapshot?.Permissions.Contains(P.ReportsViewAll) != true)
+        {
+            throw new DomainException(ErrorCodes.Forbidden);
+        }
+
+        var start = from.ToDateTime(TimeOnly.MinValue);
+        var end = to.AddDays(1).ToDateTime(TimeOnly.MinValue);
+        var events = await db.Set<CompanyEvent>().AsNoTracking().Where(entry => entry.Status != "CANCELLED" && entry.StartsAt >= start && entry.StartsAt < end)
+            .ToDictionaryAsync(entry => entry.Id, cancellationToken);
+        var ids = events.Keys.ToList();
+        var seats = await db.Set<EventRegistration>().AsNoTracking().Where(seat => ids.Contains(seat.EventId)).ToListAsync(cancellationToken);
+        var logs = await db.Set<WorkLog>().AsNoTracking().Where(log => log.EventId != null && ids.Contains(log.EventId.Value)).ToListAsync(cancellationToken);
+        var names = await WorkRules.NamesAsync(db, cancellationToken);
+        return new ReportTable(
+            ["Event", "Date", "Employee", "Attended", "Hours"],
+            [.. seats.OrderBy(seat => events[seat.EventId].StartsAt).ThenBy(seat => names.GetValueOrDefault(seat.EmployeeId), StringComparer.OrdinalIgnoreCase)
+                .Select(seat => (IReadOnlyList<string>)[
+                    events[seat.EventId].Title, Date(DateOnly.FromDateTime(events[seat.EventId].StartsAt)), names.GetValueOrDefault(seat.EmployeeId, string.Empty),
+                    seat.Attended ? "Yes" : "No", Hours(logs.Where(log => log.EventId == seat.EventId && log.EmployeeId == seat.EmployeeId).Sum(log => log.Minutes))])]);
     }
 
     private static string Hours(int minutes) => (minutes / 60m).ToString("0.##", Invariant);
