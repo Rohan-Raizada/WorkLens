@@ -38,7 +38,6 @@ export const navigationItems: readonly NavigationItem[] = [
   { label: 'Leave', route: AppRoutes.Leave, any: [P.LeavesApply, P.LeavesApprove] },
   { label: 'Events', route: AppRoutes.Events, any: [P.EventsView] },
   { label: 'Reports', route: AppRoutes.Reports, any: reportPermissions },
-  { label: 'Notifications', route: AppRoutes.Notifications },
   {
     label: 'Import CSV',
     route: AppRoutes.EmployeeImport,

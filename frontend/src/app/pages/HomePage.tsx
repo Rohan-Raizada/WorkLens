@@ -5,7 +5,7 @@ import { visibleItems, type NavigationItem } from '@/app/navigation.config';
 import { navigationIcons } from '@/app/navigation.icons';
 import { greetingFor } from '@/app/pages/greeting';
 import { useAuth } from '@/features/auth/AuthContext';
-import { DashboardCards } from '@/features/work/OverviewPages';
+import { DashboardCards } from '@/features/work/DashboardCards';
 import { AppRoutes } from '@/shared/constants/appRoutes';
 import { Messages } from '@/shared/constants/messages';
 import { brandGradient, softShadow } from '@/shared/theme/theme';

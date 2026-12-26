@@ -81,8 +81,14 @@ public sealed class LeaveService(WorkLensDbContext db, IEmployeeScope scope, Wor
 
         var request = new LeaveRequest
         {
-            EmployeeId = callerId, LeaveTypeId = typeId, FromDate = from, ToDate = to, HalfDay = half, Days = count,
-            Reason = input.Reason?.Trim(), Status = type.RequiresApproval ? "PENDING" : "APPROVED",
+            EmployeeId = callerId,
+            LeaveTypeId = typeId,
+            FromDate = from,
+            ToDate = to,
+            HalfDay = half,
+            Days = count,
+            Reason = input.Reason?.Trim(),
+            Status = type.RequiresApproval ? "PENDING" : "APPROVED",
         };
         db.Set<LeaveRequest>().Add(request);
         await NotifyManagerAsync(callerId, "A leave request needs your decision", cancellationToken);

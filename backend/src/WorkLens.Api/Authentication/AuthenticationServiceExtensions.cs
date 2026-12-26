@@ -1,10 +1,10 @@
-using WorkLens.Api.Work;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
+using WorkLens.Api.Work;
 using WorkLens.Application.ActivityTypes;
 using WorkLens.Application.Authentication;
 using WorkLens.Application.BlockerTypes;

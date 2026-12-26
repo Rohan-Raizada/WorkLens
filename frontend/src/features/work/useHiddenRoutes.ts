@@ -1,4 +1,4 @@
-import { useApi } from './kit';
+import { useApi } from './data';
 
 /** Menu entries of features an administrator has switched off. */
 export function useHiddenRoutes(): string[] {

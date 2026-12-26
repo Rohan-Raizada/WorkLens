@@ -1,63 +1,28 @@
 import { Chip, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
-import { ActButton, AskButton, DataTable, hours, Input, Loaded, Page, today, useApi } from './kit';
+import { hours, today, useApi } from './data';
+import { Input } from './Input';
+import { ActButton, Loaded, Page } from './kit';
+import { TimesheetQueue, type Sheet } from './TimesheetQueue';
 
-interface Sheet {
-  id: string | null;
-  employeeName: string;
-  weekStart: string;
-  status: string;
-  totalMinutes: number;
-  expectedMinutes: number;
-  comment: string | null;
-}
+const dateField = { name: 'date', label: 'Any day in the week', type: 'date' as const };
 
-function Queue(): React.JSX.Element {
-  const queue = useApi<Sheet[]>('/timesheets/team');
+function Week({ sheet, date }: { sheet: Sheet; date: string }): React.JSX.Element {
+  const canSubmit = sheet.status === 'DRAFT' || sheet.status === 'REJECTED';
   return (
-    <Loaded query={queue}>
-      {(rows) => (
-        <DataTable
-          label="Team timesheets"
-          rows={rows}
-          columns={[
-            ['Employee', (row) => row.employeeName],
-            ['Week of', (row) => row.weekStart],
-            ['Logged', (row) => hours(row.totalMinutes)],
-            ['Status', (row) => <Chip size="small" label={row.status} />],
-          ]}
-          actions={(row) => {
-            const path = `/timesheets/${row.id ?? ''}`;
-            if (row.status === 'APPROVED') {
-              return (
-                <AskButton
-                  label="Unlock"
-                  fields={[{ name: 'text', label: 'Reason', required: true }]}
-                  call={(values) => ({ path: `${path}/unlock`, method: 'POST', body: values })}
-                />
-              );
-            }
-            return (
-              <>
-                <ActButton
-                  label="Approve"
-                  call={{ path: `${path}/decision`, method: 'POST', body: { approve: true } }}
-                />
-                <AskButton
-                  label="Reject"
-                  fields={[{ name: 'comment', label: 'Reason', required: true }]}
-                  call={(values) => ({
-                    path: `${path}/decision`,
-                    method: 'POST',
-                    body: { approve: false, comment: values['comment'] },
-                  })}
-                />
-              </>
-            );
-          }}
+    <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+      <Typography>
+        {`Week of ${sheet.weekStart}: ${hours(sheet.totalMinutes)} of ${hours(sheet.expectedMinutes)}`}
+      </Typography>
+      <Chip label={sheet.status} />
+      {sheet.comment !== null && <Typography color="text.secondary">{sheet.comment}</Typography>}
+      {canSubmit && (
+        <ActButton
+          label="Submit for approval"
+          call={{ path: `/timesheets/submit?date=${date}`, method: 'POST' }}
         />
       )}
-    </Loaded>
+    </Stack>
   );
 }
 
@@ -67,38 +32,13 @@ export function TimesheetsPage({ canApprove }: { canApprove: boolean }): React.J
   return (
     <Page title="Timesheets">
       <Stack direction="row">
-        <Input
-          field={{ name: 'date', label: 'Any day in the week', type: 'date' }}
-          value={date}
-          onChange={setDate}
-        />
+        <Input field={dateField} value={date} onChange={setDate} />
       </Stack>
-      <Loaded query={week}>
-        {(sheet) => (
-          <Stack
-            direction="row"
-            spacing={2}
-            useFlexGap
-            sx={{ alignItems: 'center', flexWrap: 'wrap' }}
-          >
-            <Typography>{`Week of ${sheet.weekStart}: ${hours(sheet.totalMinutes)} of ${hours(sheet.expectedMinutes)}`}</Typography>
-            <Chip label={sheet.status} />
-            {sheet.comment !== null && (
-              <Typography color="text.secondary">{sheet.comment}</Typography>
-            )}
-            {(sheet.status === 'DRAFT' || sheet.status === 'REJECTED') && (
-              <ActButton
-                label="Submit for approval"
-                call={{ path: `/timesheets/submit?date=${date}`, method: 'POST' }}
-              />
-            )}
-          </Stack>
-        )}
-      </Loaded>
+      <Loaded query={week}>{(sheet) => <Week sheet={sheet} date={date} />}</Loaded>
       {canApprove && (
         <>
           <Typography variant="h6">Team</Typography>
-          <Queue />
+          <TimesheetQueue />
         </>
       )}
     </Page>

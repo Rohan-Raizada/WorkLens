@@ -1,94 +1,80 @@
-import { isAllowed } from '@/features/auth/access';
-import { useAuth } from '@/features/auth/AuthContext';
-import { ForbiddenPage } from '@/app/pages/StatusPages';
-import { ProfilePage } from '@/features/profile/ProfilePage';
+import { Route } from 'react-router';
+import { Gate, gated } from '@/app/Gate';
+import { AuditPage } from '@/features/work/AuditPage';
 import { BlockersPage } from '@/features/work/BlockersPage';
 import { EventsPage } from '@/features/work/EventsPage';
+import { ImportPage } from '@/features/work/ImportPage';
 import { LeavePage } from '@/features/work/LeavePage';
 import { MyDayPage } from '@/features/work/MyDayPage';
-import { AuditPage, NotificationsPage, SetupPage } from '@/features/work/OverviewPages';
+import { NotificationsPage } from '@/features/work/Notifications';
+import { PhotoCard } from '@/features/work/PhotoCard';
 import { ReportsPage } from '@/features/work/ReportsPage';
-import { TaskPage, TasksPage } from '@/features/work/TasksPage';
+import { SetupPage } from '@/features/work/SetupPage';
+import { TaskPage } from '@/features/work/TaskPage';
+import { TasksPage } from '@/features/work/TasksPage';
 import { TimesheetsPage } from '@/features/work/TimesheetsPage';
-import { ImportPage, PhotoCard } from '@/features/work/Uploads';
+import { ProfilePage } from '@/features/profile/ProfilePage';
 import { AppRoutes } from '@/shared/constants/appRoutes';
 import { Permissions as P } from '@/shared/constants/permissions';
-import { Route } from 'react-router';
 
-interface GateProps {
-  any: readonly string[];
-  children: (can: (permission: string) => boolean, userId: string) => React.ReactNode;
-}
-
-function Gate({ any, children }: GateProps): React.JSX.Element {
-  const { state } = useAuth();
-  if (state.status !== 'authenticated') return <ForbiddenPage />;
-  const { permissions, id } = state.user;
-  if (any.length > 0 && !isAllowed(permissions, { any })) return <ForbiddenPage />;
-  return <>{children((permission) => isAllowed(permissions, { any: [permission] }), id)}</>;
-}
-
-const gated = (any: readonly string[], page: React.ReactNode): React.JSX.Element => (
-  <Gate any={any}>{() => page}</Gate>
-);
-
-/** The daily work, time, event and overview screens. */
-export const workRoutes = (): React.JSX.Element => (
+const dailyRoutes = (): React.JSX.Element => (
   <>
     <Route path={AppRoutes.MyDay} element={gated([P.WorklogsCreate], <MyDayPage />)} />
     <Route path={AppRoutes.Tasks} element={gated([P.TasksView], <TasksPage />)} />
     <Route path={`${AppRoutes.Tasks}/:taskId`} element={gated([P.TasksView], <TaskPage />)} />
     <Route path={AppRoutes.Blockers} element={gated([P.BlockersView], <BlockersPage />)} />
-    <Route
-      path={AppRoutes.Leave}
-      element={
-        <Gate any={[P.LeavesApply]}>
-          {(can) => <LeavePage canApprove={can(P.LeavesApprove)} />}
-        </Gate>
-      }
-    />
-    <Route
-      path={AppRoutes.Timesheets}
-      element={
-        <Gate any={[P.TimesheetsSubmit]}>
-          {(can) => <TimesheetsPage canApprove={can(P.TimesheetsApprove)} />}
-        </Gate>
-      }
-    />
-    <Route
-      path={AppRoutes.Events}
-      element={
-        <Gate any={[P.EventsView]}>
-          {(can) => (
-            <EventsPage canManage={can(P.EventsManage)} canMark={can(P.EventsAttendanceMark)} />
-          )}
-        </Gate>
-      }
-    />
-    <Route
-      path={AppRoutes.Reports}
-      element={
-        <Gate any={[P.ReportsViewSelf]}>
-          {(can) => <ReportsPage canExport={can(P.ReportsExport)} />}
-        </Gate>
-      }
-    />
+  </>
+);
+
+const leave = (
+  <Gate any={[P.LeavesApply]}>{(can) => <LeavePage canApprove={can(P.LeavesApprove)} />}</Gate>
+);
+
+const timesheets = (
+  <Gate any={[P.TimesheetsSubmit]}>
+    {(can) => <TimesheetsPage canApprove={can(P.TimesheetsApprove)} />}
+  </Gate>
+);
+
+const events = (
+  <Gate any={[P.EventsView]}>
+    {(can) => <EventsPage canManage={can(P.EventsManage)} canMark={can(P.EventsAttendanceMark)} />}
+  </Gate>
+);
+
+const reports = (
+  <Gate any={[P.ReportsViewSelf]}>{(can) => <ReportsPage canExport={can(P.ReportsExport)} />}</Gate>
+);
+
+const profile = (
+  <Gate any={[]}>
+    {(_, userId) => (
+      <>
+        <ProfilePage />
+        <PhotoCard employeeId={userId} />
+      </>
+    )}
+  </Gate>
+);
+
+const otherRoutes = (): React.JSX.Element => (
+  <>
+    <Route path={AppRoutes.Leave} element={leave} />
+    <Route path={AppRoutes.Timesheets} element={timesheets} />
+    <Route path={AppRoutes.Events} element={events} />
+    <Route path={AppRoutes.Reports} element={reports} />
+    <Route path={AppRoutes.Profile} element={profile} />
     <Route path={AppRoutes.Notifications} element={<NotificationsPage />} />
     <Route path={AppRoutes.AuditLog} element={gated([P.AuditView], <AuditPage />)} />
     <Route path={AppRoutes.SetupChecklist} element={gated([P.SettingsManage], <SetupPage />)} />
     <Route path={AppRoutes.EmployeeImport} element={gated([P.EmployeesManage], <ImportPage />)} />
-    <Route
-      path={AppRoutes.Profile}
-      element={
-        <Gate any={[]}>
-          {(_, userId) => (
-            <>
-              <ProfilePage />
-              <PhotoCard employeeId={userId} />
-            </>
-          )}
-        </Gate>
-      }
-    />
+  </>
+);
+
+/** The daily work, time, event and overview screens. */
+export const workRoutes = (): React.JSX.Element => (
+  <>
+    {dailyRoutes()}
+    {otherRoutes()}
   </>
 );
