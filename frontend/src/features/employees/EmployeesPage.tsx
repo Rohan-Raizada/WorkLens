@@ -1,14 +1,25 @@
 import { PersonAdd } from '@mui/icons-material';
-import { Button, Stack, TablePagination, Typography } from '@mui/material';
-import { useQuery } from '@tanstack/react-query';
+import { Alert, Button, Stack, TablePagination, Typography } from '@mui/material';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { listEmployees, PAGE_SIZE, type EmployeeSummary } from '@/features/employees/employeesApi';
+import { EmployeeFilters } from '@/features/employees/EmployeeFilters';
 import { EmployeesTable } from '@/features/employees/EmployeesTable';
 import { ResetPasswordDialog } from '@/features/employees/ResetPasswordDialog';
+import {
+  useEmployeeFilters,
+  type EmployeeFilterState,
+} from '@/features/employees/useEmployeeFilters';
 import { FullPageSpinner, LoadFailed } from '@/shared/components/PageStates';
 import { AppRoutes } from '@/shared/constants/appRoutes';
 import { EmployeeMessages } from '@/shared/constants/employeeMessages';
+import { ProfileMessages } from '@/shared/constants/profileMessages';
+
+interface ResultsProps {
+  currentUserId: string;
+  state: EmployeeFilterState;
+}
 
 function Heading(): React.JSX.Element {
   return (
@@ -51,26 +62,48 @@ function Pages(props: {
   );
 }
 
-export function EmployeesPage({ currentUserId }: { currentUserId: string }): React.JSX.Element {
-  const [page, setPage] = useState(1);
-  const people = useQuery({ queryKey: ['employees', page], queryFn: () => listEmployees(page) });
+function NoMatch({ onClear }: { onClear: () => void }): React.JSX.Element {
+  return (
+    <Alert severity="info" action={<Button onClick={onClear}>{ProfileMessages.clear}</Button>}>
+      {ProfileMessages.noMatch}
+    </Alert>
+  );
+}
+
+function Results({ currentUserId, state }: ResultsProps): React.JSX.Element {
+  const { filters, page, goTo, clear } = state;
+  const people = useQuery({
+    queryKey: ['employees', page, filters],
+    queryFn: () => listEmployees(page, { ...filters }),
+    placeholderData: keepPreviousData,
+  });
   const [resetting, setResetting] = useState<EmployeeSummary | null>(null);
   if (people.isError) return <LoadFailed onRetry={() => void people.refetch()} />;
   if (people.data === undefined) return <FullPageSpinner />;
+  if (people.data.items.length === 0) return <NoMatch onClear={clear} />;
   const close = (): void => {
     setResetting(null);
   };
-
   return (
-    <Stack spacing={3}>
-      <Heading />
+    <>
       <EmployeesTable
         people={people.data.items}
         currentUserId={currentUserId}
         onReset={setResetting}
       />
-      <Pages total={people.data.totalCount} page={page} onChange={setPage} />
+      <Pages total={people.data.totalCount} page={page} onChange={goTo} />
       {resetting !== null && <ResetPasswordDialog person={resetting} onClose={close} />}
+    </>
+  );
+}
+
+export function EmployeesPage({ currentUserId }: { currentUserId: string }): React.JSX.Element {
+  const state = useEmployeeFilters();
+  return (
+    <Stack spacing={3}>
+      <Heading />
+      <EmployeeFilters state={state} />
+      <Results currentUserId={currentUserId} state={state} />
     </Stack>
   );
 }

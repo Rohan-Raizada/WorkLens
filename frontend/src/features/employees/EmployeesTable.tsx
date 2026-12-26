@@ -18,6 +18,7 @@ import { Link } from 'react-router';
 import type { EmployeeSummary } from '@/features/employees/employeesApi';
 import { employeeRoute } from '@/shared/constants/appRoutes';
 import { EmployeeMessages } from '@/shared/constants/employeeMessages';
+import { ProfileMessages } from '@/shared/constants/profileMessages';
 
 interface TableProps {
   people: EmployeeSummary[];
@@ -69,6 +70,7 @@ function PersonRow(props: TableProps & { person: EmployeeSummary }): React.JSX.E
         </Typography>
       </TableCell>
       <TableCell>{person.employeeCode}</TableCell>
+      <TableCell>{person.teamName}</TableCell>
       <TableCell>
         <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
           {person.roles.map((name) => (
@@ -93,6 +95,7 @@ export function EmployeesTable(props: TableProps): React.JSX.Element {
           <TableRow>
             <TableCell>{EmployeeMessages.name}</TableCell>
             <TableCell>{EmployeeMessages.code}</TableCell>
+            <TableCell>{ProfileMessages.team}</TableCell>
             <TableCell>{EmployeeMessages.roles}</TableCell>
             <TableCell align="right">{EmployeeMessages.actions}</TableCell>
           </TableRow>

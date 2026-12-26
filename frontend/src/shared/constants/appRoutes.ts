@@ -17,6 +17,7 @@ export const AppRoutes = {
   EmployeeNew: '/employees/new',
   EmployeeDetail: '/employees/:employeeId',
   Teams: '/teams',
+  Profile: '/profile',
   Roles: '/admin/roles',
   RoleNew: '/admin/roles/new',
   RoleDetail: '/admin/roles/:roleId',

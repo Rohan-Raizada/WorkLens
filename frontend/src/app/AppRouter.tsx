@@ -1,3 +1,4 @@
+import { ProfilePage } from '@/features/profile/ProfilePage';
 import {
   BlockerTypeListRoute,
   HolidayListRoute,
@@ -51,6 +52,7 @@ const configurationRoutes = (): React.JSX.Element => (
     <Route path={AppRoutes.Teams} element={<TeamListRoute />} />
     <Route path={`${AppRoutes.Teams}/:teamId`} element={<TeamDetailRoute />} />
     <Route path={AppRoutes.Settings} element={<SettingsRoute />} />
+    <Route path={AppRoutes.Profile} element={<ProfilePage />} />
   </>
 );
 
