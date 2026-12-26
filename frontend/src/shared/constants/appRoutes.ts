@@ -17,16 +17,21 @@ export const AppRoutes = {
   EmployeeNew: '/employees/new',
   EmployeeDetail: '/employees/:employeeId',
   Teams: '/teams',
+  Profile: '/profile',
   Roles: '/admin/roles',
   RoleNew: '/admin/roles/new',
   RoleDetail: '/admin/roles/:roleId',
   SetupChecklist: '/admin/setup',
   Categories: '/admin/categories',
   ActivityTypes: '/admin/activity-types',
+  LeaveTypes: '/admin/leave-types',
+  BlockerTypes: '/admin/blocker-types',
   Settings: '/admin/settings',
   Offices: '/admin/offices',
   Holidays: '/admin/holidays',
   AuditLog: '/admin/audit',
+  Notifications: '/notifications',
+  EmployeeImport: '/employees/import',
 } as const;
 
 export const roleRoute = (id: string): string => `${AppRoutes.Roles}/${encodeURIComponent(id)}`;

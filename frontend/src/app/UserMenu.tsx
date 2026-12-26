@@ -13,6 +13,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '@/features/auth/AuthContext';
 import type { CurrentUser } from '@/features/auth/authTypes';
+import { ProfileMessages } from '@/shared/constants/profileMessages';
 import { AppRoutes } from '@/shared/constants/appRoutes';
 import { Messages } from '@/shared/constants/messages';
 
@@ -47,6 +48,9 @@ function AccountMenu({ user, anchor, onClose }: MenuProps): React.JSX.Element {
     <Menu anchorEl={anchor} open={anchor !== null} onClose={onClose}>
       <Identity user={user} />
       <Divider />
+      <MenuItem component={Link} to={AppRoutes.Profile} onClick={onClose}>
+        {ProfileMessages.title}
+      </MenuItem>
       <MenuItem component={Link} to={AppRoutes.PasswordChange} onClick={onClose}>
         <ListItemIcon>
           <LockResetOutlined fontSize="small" />

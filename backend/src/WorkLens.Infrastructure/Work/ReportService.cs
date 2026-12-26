@@ -1,0 +1,123 @@
+using System.Globalization;
+using Microsoft.EntityFrameworkCore;
+using WorkLens.Application.Authentication;
+using WorkLens.Application.Employees;
+using WorkLens.Application.Work;
+using WorkLens.Domain.Entities;
+using WorkLens.Infrastructure.Persistence;
+using WorkLens.Shared;
+using P = WorkLens.Domain.Constants.PermissionCatalog;
+
+namespace WorkLens.Infrastructure.Work;
+
+/// <summary>Tabular reports, limited to the people the caller may report on (RPT).</summary>
+public sealed class ReportService(WorkLensDbContext db, IEmployeeScope scope, IPermissionLookup permissions, WorkingDays days) : IReportService
+{
+    private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
+
+    public async Task<ReportTable> RunAsync(Guid callerId, string kind, DateOnly from, DateOnly to, CancellationToken cancellationToken = default)
+    {
+        if (to < from || to.DayNumber - from.DayNumber > 366)
+        {
+            throw new DomainException(ErrorCodes.RangeTooLarge);
+        }
+
+        var people = await PeopleAsync(callerId, cancellationToken);
+        return kind switch
+        {
+            "time" => await TimeAsync(people, from, to, cancellationToken),
+            "projects" => await ProjectsAsync(people, from, to, cancellationToken),
+            "tasks" => await TasksAsync(people, cancellationToken),
+            "blockers" => await BlockersAsync(people, cancellationToken),
+            "leave" => await LeaveAsync(people, from, to, cancellationToken),
+            "utilisation" => await UtilisationAsync(people, from, to, cancellationToken),
+            _ => throw WorkRules.NotFound(),
+        };
+    }
+
+    private static string Hours(int minutes) => (minutes / 60m).ToString("0.##", Invariant);
+
+    private static string Date(DateOnly date) => date.ToString("yyyy-MM-dd", Invariant);
+
+    private async Task<Dictionary<Guid, string>> PeopleAsync(Guid callerId, CancellationToken cancellationToken)
+    {
+        var snapshot = await permissions.GetAccessSnapshotAsync(callerId, cancellationToken) ?? throw new DomainException(ErrorCodes.Unauthorized);
+        var names = await WorkRules.NamesAsync(db, cancellationToken);
+        if (snapshot.Permissions.Contains(P.ReportsViewAll))
+        {
+            return names;
+        }
+
+        var visible = snapshot.Permissions.Contains(P.ReportsViewTeam)
+            ? await scope.VisibleIdsAsync(callerId, cancellationToken)
+            : [callerId];
+        return names.Where(entry => visible is null || visible.Contains(entry.Key)).ToDictionary();
+    }
+
+    private async Task<List<WorkLog>> LogsAsync(Dictionary<Guid, string> people, DateOnly from, DateOnly to, CancellationToken cancellationToken)
+    {
+        var ids = people.Keys.ToList();
+        return await db.Set<WorkLog>().AsNoTracking().Where(log => ids.Contains(log.EmployeeId) && log.WorkDate >= from && log.WorkDate <= to).ToListAsync(cancellationToken);
+    }
+
+    private async Task<ReportTable> TimeAsync(Dictionary<Guid, string> people, DateOnly from, DateOnly to, CancellationToken cancellationToken)
+    {
+        var logs = await LogsAsync(people, from, to, cancellationToken);
+        var projects = await db.Projects.AsNoTracking().ToDictionaryAsync(project => project.Id, project => project.Name, cancellationToken);
+        var activities = await db.ActivityTypes.AsNoTracking().ToDictionaryAsync(type => type.Id, type => type.Name, cancellationToken);
+        return new ReportTable(
+            ["Date", "Employee", "Project", "Activity", "Hours", "Note"],
+            [.. logs.OrderBy(log => log.WorkDate).Select(log => (IReadOnlyList<string>)[Date(log.WorkDate), people[log.EmployeeId], projects.GetValueOrDefault(log.ProjectId, string.Empty), activities.GetValueOrDefault(log.ActivityTypeId, string.Empty), Hours(log.Minutes), log.Note ?? string.Empty])]);
+    }
+
+    private async Task<ReportTable> ProjectsAsync(Dictionary<Guid, string> people, DateOnly from, DateOnly to, CancellationToken cancellationToken)
+    {
+        var logs = await LogsAsync(people, from, to, cancellationToken);
+        var projects = await db.Projects.AsNoTracking().ToDictionaryAsync(project => project.Id, project => project.Name, cancellationToken);
+        return new ReportTable(
+            ["Project", "People", "Hours"],
+            [.. logs.GroupBy(log => log.ProjectId).Select(group => (IReadOnlyList<string>)[projects.GetValueOrDefault(group.Key, string.Empty), group.Select(log => log.EmployeeId).Distinct().Count().ToString(Invariant), Hours(group.Sum(log => log.Minutes))])]);
+    }
+
+    private async Task<ReportTable> TasksAsync(Dictionary<Guid, string> people, CancellationToken cancellationToken)
+    {
+        var ids = people.Keys.Select(id => (Guid?)id).ToList();
+        var tasks = await db.Set<WorkTask>().AsNoTracking().Where(task => ids.Contains(task.AssigneeId)).OrderBy(task => task.Key).ToListAsync(cancellationToken);
+        return new ReportTable(
+            ["Key", "Title", "Assignee", "Status", "Priority", "Estimate", "Due"],
+            [.. tasks.Select(task => (IReadOnlyList<string>)[task.Key, task.Title, people[task.AssigneeId!.Value], task.Status, task.Priority, task.EstimateHours?.ToString("0.##", Invariant) ?? string.Empty, task.DueDate is { } due ? Date(due) : string.Empty])]);
+    }
+
+    private async Task<ReportTable> BlockersAsync(Dictionary<Guid, string> people, CancellationToken cancellationToken)
+    {
+        var ids = people.Keys.ToList();
+        var blockers = await db.Set<Blocker>().AsNoTracking().Where(blocker => ids.Contains(blocker.RaisedById)).OrderByDescending(blocker => blocker.CreatedUtc).ToListAsync(cancellationToken);
+        return new ReportTable(
+            ["Raised", "Raised by", "Description", "Status", "Resolution"],
+            [.. blockers.Select(blocker => (IReadOnlyList<string>)[blocker.CreatedUtc.ToString("yyyy-MM-dd", Invariant), people[blocker.RaisedById], blocker.Description, blocker.Status, blocker.Resolution ?? string.Empty])]);
+    }
+
+    private async Task<ReportTable> LeaveAsync(Dictionary<Guid, string> people, DateOnly from, DateOnly to, CancellationToken cancellationToken)
+    {
+        var ids = people.Keys.ToList();
+        var leave = await db.Set<LeaveRequest>().AsNoTracking().Where(entry => ids.Contains(entry.EmployeeId) && entry.FromDate <= to && entry.ToDate >= from).OrderBy(entry => entry.FromDate).ToListAsync(cancellationToken);
+        var types = await db.LeaveTypes.AsNoTracking().ToDictionaryAsync(type => type.Id, type => type.Name, cancellationToken);
+        return new ReportTable(
+            ["Employee", "Type", "From", "To", "Days", "Status"],
+            [.. leave.Select(entry => (IReadOnlyList<string>)[people[entry.EmployeeId], types.GetValueOrDefault(entry.LeaveTypeId, string.Empty), Date(entry.FromDate), Date(entry.ToDate), entry.Days.ToString("0.#", Invariant), entry.Status])]);
+    }
+
+    private async Task<ReportTable> UtilisationAsync(Dictionary<Guid, string> people, DateOnly from, DateOnly to, CancellationToken cancellationToken)
+    {
+        var logs = await LogsAsync(people, from, to, cancellationToken);
+        var rows = new List<IReadOnlyList<string>>();
+        foreach (var (id, name) in people.OrderBy(entry => entry.Value, StringComparer.OrdinalIgnoreCase).Take(500))
+        {
+            var expected = (await days.ExpectedAsync(id, from, to, cancellationToken)).Values.Sum();
+            var logged = logs.Where(log => log.EmployeeId == id).Sum(log => log.Minutes);
+            rows.Add([name, Hours(expected), Hours(logged), expected == 0 ? string.Empty : (logged * 100 / expected).ToString(Invariant) + "%"]);
+        }
+
+        return new ReportTable(["Employee", "Expected hours", "Logged hours", "Utilisation"], rows);
+    }
+}

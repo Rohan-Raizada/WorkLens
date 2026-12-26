@@ -22,6 +22,7 @@ public sealed class EmployeeService(
 
     public async Task<PagedResult<EmployeeSummary>> ListAsync(
         PageRequest page,
+        EmployeeQuery? query = null,
         CancellationToken cancellationToken = default)
     {
         var validation = page.Validate();
@@ -30,11 +31,12 @@ public sealed class EmployeeService(
             throw new DomainException(validation.Error.Code);
         }
 
-        var items = await Summaries()
+        var found = Matching(EmployeeSearchRules.Validate(query ?? new EmployeeQuery()));
+        var items = await Summaries(Sorted(found, query?.Sort))
             .Skip((page.Page - 1) * page.PageSize)
             .Take(page.PageSize)
             .ToListAsync(cancellationToken);
-        var total = await dbContext.Employees.CountAsync(cancellationToken);
+        var total = await found.CountAsync(cancellationToken);
         return new PagedResult<EmployeeSummary> { Items = items, Page = page.Page, PageSize = page.PageSize, TotalCount = total };
     }
 
@@ -49,6 +51,7 @@ public sealed class EmployeeService(
         await access.LockWritesAsync(cancellationToken);
         await access.EnsureOfficeValidAsync(valid.OfficeId, isRequired: true, cancellationToken);
         await access.EnsureEmailFreeAsync(valid.Email!, ownId: null, cancellationToken);
+        await EnsureTeamValidAsync(valid.TeamId, cancellationToken);
         await access.EnsureRolesAssignableAsync(callerId, valid.RoleIds!, cancellationToken);
 
         var password = TemporaryPassword.Generate();
@@ -85,10 +88,72 @@ public sealed class EmployeeService(
         return new TemporaryCredential(employee.Id, employee.EmployeeCode, employee.Email, password);
     }
 
-    private IQueryable<EmployeeSummary> Summaries() =>
-        dbContext.Employees.AsNoTracking()
-            .OrderBy(employee => employee.DisplayName)
-            .ThenBy(employee => employee.EmployeeCode)
+    private IQueryable<Employee> Matching(EmployeeQuery query)
+    {
+        var found = dbContext.Employees.AsNoTracking();
+        if (!string.Equals(query.Status, EmployeeSearchRules.All, StringComparison.Ordinal))
+        {
+            var isActive = string.Equals(query.Status, EmployeeSearchRules.Active, StringComparison.Ordinal);
+            found = found.Where(employee => employee.IsActive == isActive);
+        }
+
+        if (query.Search is { } text)
+        {
+            // The column collation ignores case.
+            found = found.Where(employee => employee.DisplayName.Contains(text)
+                || employee.Email.Contains(text)
+                || employee.EmployeeCode.Contains(text)
+                || employee.PreferredName!.Contains(text));
+        }
+
+        if (query.TeamId is { } teamId)
+        {
+            found = found.Where(employee => employee.TeamId == teamId);
+        }
+
+        if (query.VisibleIds is { } visible)
+        {
+            found = found.Where(employee => visible.Contains(employee.Id));
+        }
+
+        if (query.ManagerId is { } managerId)
+        {
+            found = found.Where(employee => dbContext.EmployeeManagerAssignments.Any(
+                line => line.EmployeeId == employee.Id && line.ManagerId == managerId && line.EffectiveTo == null));
+        }
+
+        return query.RoleId is { } roleId
+            ? found.Where(employee => employee.EmployeeRoles.Any(held => held.RoleId == roleId))
+            : found;
+    }
+
+    private IOrderedQueryable<Employee> Sorted(IQueryable<Employee> employees, string? sort)
+    {
+        var parts = (sort ?? EmployeeSearchRules.DefaultSort).Split(':');
+        var descending = string.Equals(parts[^1], "desc", StringComparison.Ordinal);
+        var ordered = parts[0] switch
+        {
+            "employeeCode" => Order(employees, employee => employee.EmployeeCode, descending),
+            "email" => Order(employees, employee => employee.Email, descending),
+            "status" => Order(employees, employee => employee.IsActive, descending),
+            "joiningDate" => Order(employees, employee => employee.JoinDate, descending),
+            "team" => Order(
+                employees,
+                employee => dbContext.Teams.Where(team => team.Id == employee.TeamId).Select(team => team.Name).FirstOrDefault(),
+                descending),
+            _ => Order(employees, employee => employee.DisplayName, descending),
+        };
+        return ordered.ThenBy(employee => employee.Id);
+    }
+
+    private static IOrderedQueryable<Employee> Order<TKey>(
+        IQueryable<Employee> employees,
+        System.Linq.Expressions.Expression<Func<Employee, TKey>> key,
+        bool descending) =>
+        descending ? employees.OrderByDescending(key) : employees.OrderBy(key);
+
+    private IQueryable<EmployeeSummary> Summaries(IQueryable<Employee> employees) =>
+        employees
             .Select(employee => new EmployeeSummary
             {
                 Id = employee.Id,
@@ -96,8 +161,24 @@ public sealed class EmployeeService(
                 DisplayName = employee.DisplayName,
                 Email = employee.Email,
                 IsActive = employee.IsActive,
+                PasswordChangePending = employee.MustChangePassword,
+                ManagerName = dbContext.EmployeeManagerAssignments
+                    .Where(line => line.EmployeeId == employee.Id && line.EffectiveTo == null)
+                    .Join(dbContext.Employees, line => line.ManagerId, person => person.Id, (_, person) => person.DisplayName)
+                    .FirstOrDefault(),
+                TeamName = dbContext.Teams.Where(team => team.Id == employee.TeamId).Select(team => team.Name).FirstOrDefault(),
                 Roles = employee.EmployeeRoles.Select(held => held.Role.Name).OrderBy(name => name).ToList(),
             });
+
+    private async Task EnsureTeamValidAsync(Guid? teamId, CancellationToken cancellationToken)
+    {
+        var isValid = teamId is not { } chosen
+            || await dbContext.Teams.AnyAsync(team => team.Id == chosen && team.IsActive, cancellationToken);
+        if (!isValid)
+        {
+            throw new DomainException(ErrorCodes.EmpTeamInvalid);
+        }
+    }
 
     private async Task<Employee> AddEmployeeAsync(
         NewEmployeeInput input,
@@ -111,6 +192,7 @@ public sealed class EmployeeService(
             DisplayName = $"{input.FirstName} {input.LastName}",
             PasswordHash = passwordHasher.HashPassword(password),
             OfficeId = input.OfficeId,
+            TeamId = input.TeamId,
             JoinDate = input.JoiningDate!.Value,
         };
         dbContext.Employees.Add(employee);

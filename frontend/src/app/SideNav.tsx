@@ -9,6 +9,7 @@ import {
 } from '@mui/material';
 import { NavLink, useLocation } from 'react-router';
 import { visibleItems, type NavigationItem } from '@/app/navigation.config';
+import { useHiddenRoutes } from '@/features/work/useHiddenRoutes';
 import { navigationIcons } from '@/app/navigation.icons';
 
 const groups = [undefined, 'People', 'Admin'] as const;
@@ -68,7 +69,8 @@ function GroupLabel({ name, isCompact }: { name: string; isCompact: boolean }): 
 }
 
 export function SideNav({ permissions, ...entryProps }: NavProps): React.JSX.Element {
-  const items = visibleItems(permissions);
+  const hidden = useHiddenRoutes();
+  const items = visibleItems(permissions).filter((item) => !hidden.includes(item.route));
   const { isCompact = false } = entryProps;
   return (
     <>

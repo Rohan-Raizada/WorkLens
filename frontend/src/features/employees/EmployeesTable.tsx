@@ -1,4 +1,4 @@
-import { LockReset } from '@mui/icons-material';
+import { Key, LockReset } from '@mui/icons-material';
 import {
   Chip,
   IconButton,
@@ -11,6 +11,7 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  TableSortLabel,
   Tooltip,
   Typography,
 } from '@mui/material';
@@ -18,11 +19,15 @@ import { Link } from 'react-router';
 import type { EmployeeSummary } from '@/features/employees/employeesApi';
 import { employeeRoute } from '@/shared/constants/appRoutes';
 import { EmployeeMessages } from '@/shared/constants/employeeMessages';
+import { ProfileMessages } from '@/shared/constants/profileMessages';
 
 interface TableProps {
   people: EmployeeSummary[];
   currentUserId: string;
   onReset: (person: EmployeeSummary) => void;
+  canManage: boolean;
+  sort: string;
+  onSort: (sort: string) => void;
 }
 
 function ResetButton({
@@ -49,11 +54,16 @@ function ResetButton({
 
 function PersonName({ person }: { person: EmployeeSummary }): React.JSX.Element {
   return (
-    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', whiteSpace: 'nowrap' }}>
       <MuiLink component={Link} to={employeeRoute(person.id)} variant="subtitle2">
         {person.displayName}
       </MuiLink>
       {!person.isActive && <Chip size="small" label={EmployeeMessages.inactive} />}
+      {person.isActive && person.passwordChangePending === true && (
+        <Tooltip title={ProfileMessages.passwordPending}>
+          <Key color="warning" fontSize="small" titleAccess={ProfileMessages.passwordPending} />
+        </Tooltip>
+      )}
     </Stack>
   );
 }
@@ -69,6 +79,8 @@ function PersonRow(props: TableProps & { person: EmployeeSummary }): React.JSX.E
         </Typography>
       </TableCell>
       <TableCell>{person.employeeCode}</TableCell>
+      <TableCell>{person.teamName}</TableCell>
+      <TableCell>{person.managerName}</TableCell>
       <TableCell>
         <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
           {person.roles.map((name) => (
@@ -77,10 +89,41 @@ function PersonRow(props: TableProps & { person: EmployeeSummary }): React.JSX.E
         </Stack>
       </TableCell>
       <TableCell align="right">
-        {person.isActive && person.id !== props.currentUserId && (
+        {props.canManage && person.isActive && person.id !== props.currentUserId && (
           <ResetButton person={person} onReset={props.onReset} />
         )}
       </TableCell>
+    </TableRow>
+  );
+}
+
+function SortableHead(props: TableProps & { field: string; label: string }): React.JSX.Element {
+  const [field, direction] = (props.sort || 'name:asc').split(':');
+  const isCurrent = field === props.field;
+  return (
+    <TableCell sortDirection={isCurrent && direction === 'desc' ? 'desc' : false}>
+      <TableSortLabel
+        active={isCurrent}
+        direction={isCurrent && direction === 'desc' ? 'desc' : 'asc'}
+        onClick={() => {
+          props.onSort(`${props.field}:${isCurrent && direction !== 'desc' ? 'desc' : 'asc'}`);
+        }}
+      >
+        {props.label}
+      </TableSortLabel>
+    </TableCell>
+  );
+}
+
+function Headings(props: TableProps): React.JSX.Element {
+  return (
+    <TableRow>
+      <SortableHead {...props} field="name" label={EmployeeMessages.name} />
+      <SortableHead {...props} field="employeeCode" label={EmployeeMessages.code} />
+      <SortableHead {...props} field="team" label={ProfileMessages.team} />
+      <TableCell>{ProfileMessages.manager}</TableCell>
+      <TableCell>{EmployeeMessages.roles}</TableCell>
+      <TableCell align="right">{EmployeeMessages.actions}</TableCell>
     </TableRow>
   );
 }
@@ -90,12 +133,7 @@ export function EmployeesTable(props: TableProps): React.JSX.Element {
     <TableContainer component={Paper} variant="outlined">
       <Table aria-label={EmployeeMessages.title}>
         <TableHead>
-          <TableRow>
-            <TableCell>{EmployeeMessages.name}</TableCell>
-            <TableCell>{EmployeeMessages.code}</TableCell>
-            <TableCell>{EmployeeMessages.roles}</TableCell>
-            <TableCell align="right">{EmployeeMessages.actions}</TableCell>
-          </TableRow>
+          <Headings {...props} />
         </TableHead>
         <TableBody>
           {props.people.map((person) => (

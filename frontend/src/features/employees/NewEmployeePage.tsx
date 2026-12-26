@@ -5,6 +5,7 @@ import { CredentialDialog } from '@/features/employees/CredentialDialog';
 import { PersonFields, RolePicker } from '@/features/employees/EmployeeFields';
 import { listRoleOptions, type RoleOption } from '@/features/employees/employeesApi';
 import { OfficeSelect } from '@/features/employees/OfficeSelect';
+import { TeamSelect } from '@/features/employees/TeamSelect';
 import { useEmployeeForm, type EmployeeFormState } from '@/features/employees/useEmployeeForm';
 import { errorCodeOf } from '@/shared/api/ApiError';
 import { FullPageSpinner, LoadFailed } from '@/shared/components/PageStates';
@@ -47,6 +48,12 @@ function Details({ form }: { form: EmployeeFormState }): React.JSX.Element {
         value={form.values.officeId ?? ''}
         onChange={(officeId) => {
           form.change({ officeId: officeId === '' ? null : officeId });
+        }}
+      />
+      <TeamSelect
+        value={form.values.teamId ?? ''}
+        onChange={(teamId) => {
+          form.change({ teamId: teamId === '' ? null : teamId });
         }}
       />
     </>

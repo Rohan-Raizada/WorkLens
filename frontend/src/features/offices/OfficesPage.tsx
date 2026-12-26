@@ -6,6 +6,7 @@ import { DeactivateOfficeDialog } from '@/features/offices/DeactivateOfficeDialo
 import { OfficeDialog } from '@/features/offices/OfficeDialog';
 import { listOffices, type Office } from '@/features/offices/officesApi';
 import { OfficesTable } from '@/features/offices/OfficesTable';
+import { WeekOffDialog } from '@/features/offices/WeekOffDialog';
 import { FullPageSpinner, LoadFailed } from '@/shared/components/PageStates';
 import { OfficeMessages } from '@/shared/constants/officeMessages';
 
@@ -26,10 +27,14 @@ function Heading({ onNew }: { onNew: () => void }): React.JSX.Element {
   );
 }
 
-type Open = { kind: 'edit'; office: Office | null } | { kind: 'deactivate'; office: Office } | null;
+type Open =
+  | { kind: 'edit'; office: Office | null }
+  | { kind: 'deactivate' | 'weekOffs'; office: Office }
+  | null;
 
 function Dialogs({ open, onClose }: { open: Open; onClose: () => void }): React.JSX.Element | null {
   if (open === null) return null;
+  if (open.kind === 'weekOffs') return <WeekOffDialog office={open.office} onClose={onClose} />;
   return open.kind === 'edit' ? (
     <OfficeDialog office={open.office} onClose={onClose} />
   ) : (
@@ -37,31 +42,46 @@ function Dialogs({ open, onClose }: { open: Open; onClose: () => void }): React.
   );
 }
 
-function Offices({ offices }: { offices: Office[] }): React.JSX.Element {
+interface Openers {
+  open: Open;
+  edit: (office: Office | null) => void;
+  show: (kind: 'deactivate' | 'weekOffs') => (office: Office) => void;
+  close: () => void;
+}
+
+function useOpenDialog(): Openers {
   const [open, setOpen] = useState<Open>(null);
+  return {
+    open,
+    edit: (office) => {
+      setOpen({ kind: 'edit', office });
+    },
+    show: (kind) => (office) => {
+      setOpen({ kind, office });
+    },
+    close: () => {
+      setOpen(null);
+    },
+  };
+}
+
+function Offices({ offices }: { offices: Office[] }): React.JSX.Element {
+  const { open, edit, show, close } = useOpenDialog();
   return (
     <Stack spacing={3}>
       <Heading
         onNew={() => {
-          setOpen({ kind: 'edit', office: null });
+          edit(null);
         }}
       />
       {offices.length === 0 && <Alert severity="info">{OfficeMessages.empty}</Alert>}
       <OfficesTable
         offices={offices}
-        onEdit={(office) => {
-          setOpen({ kind: 'edit', office });
-        }}
-        onDeactivate={(office) => {
-          setOpen({ kind: 'deactivate', office });
-        }}
+        onEdit={edit}
+        onDeactivate={show('deactivate')}
+        onWeekOffs={show('weekOffs')}
       />
-      <Dialogs
-        open={open}
-        onClose={() => {
-          setOpen(null);
-        }}
-      />
+      <Dialogs open={open} onClose={close} />
     </Stack>
   );
 }

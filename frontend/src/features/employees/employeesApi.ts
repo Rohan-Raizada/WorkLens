@@ -10,6 +10,9 @@ export interface EmployeeSummary {
   email: string;
   roles: string[];
   isActive: boolean;
+  teamName?: string | null;
+  managerName?: string | null;
+  passwordChangePending?: boolean;
 }
 
 export interface EmployeePage {
@@ -29,6 +32,7 @@ export interface NewEmployee {
   joiningDate: string;
   roleIds: string[];
   officeId: string | null;
+  teamId?: string | null;
 }
 
 export interface Credential {
@@ -36,8 +40,19 @@ export interface Credential {
   temporaryPassword: string;
 }
 
-export const listEmployees = (page: number): Promise<EmployeePage> =>
-  apiRequest(`${ApiRoutes.Employees}?page=${page.toString()}&pageSize=${PAGE_SIZE.toString()}`);
+export const listEmployees = (
+  page: number,
+  filters: Record<string, string> = {},
+): Promise<EmployeePage> => {
+  const query = new URLSearchParams({ page: page.toString(), pageSize: PAGE_SIZE.toString() });
+  Object.entries(filters).forEach(([key, value]) => {
+    if (value !== '') query.set(key, value);
+  });
+  return apiRequest(`${ApiRoutes.Employees}?${query.toString()}`);
+};
+
+export const listTeamOptions = (): Promise<RoleOption[]> =>
+  apiRequest(`${ApiRoutes.Teams}?includeInactive=false`);
 
 export const listRoleOptions = (): Promise<RoleOption[]> => apiRequest(ApiRoutes.Roles);
 

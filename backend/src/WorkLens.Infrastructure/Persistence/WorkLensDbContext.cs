@@ -26,6 +26,18 @@ public sealed class WorkLensDbContext(DbContextOptions<WorkLensDbContext> option
 
     public DbSet<ProjectStatusHistory> ProjectStatusHistory => Set<ProjectStatusHistory>();
 
+    public DbSet<LeaveType> LeaveTypes => Set<LeaveType>();
+
+    public DbSet<LeaveTypeEntitlement> LeaveTypeEntitlements => Set<LeaveTypeEntitlement>();
+
+    public DbSet<BlockerType> BlockerTypes => Set<BlockerType>();
+
+    public DbSet<Holiday> Holidays => Set<Holiday>();
+
+    public DbSet<OfficeWeekOff> OfficeWeekOffs => Set<OfficeWeekOff>();
+
+    public DbSet<Team> Teams => Set<Team>();
+
     public DbSet<Employee> Employees => Set<Employee>();
 
     public DbSet<EmployeeRole> EmployeeRoles => Set<EmployeeRole>();

@@ -1,3 +1,11 @@
+import { workRoutes } from '@/app/WorkRoutes';
+import {
+  BlockerTypeListRoute,
+  HolidayListRoute,
+  LeaveTypeListRoute,
+  TeamDetailRoute,
+  TeamListRoute,
+} from '@/app/ReferenceTypeRoutes';
 import { ProjectDetailRoute, ProjectListRoute } from '@/app/ProjectRoutes';
 import { SettingsRoute } from '@/app/SettingsRoutes';
 import { ActivityTypeListRoute } from '@/app/ActivityTypeRoutes';
@@ -23,8 +31,23 @@ const builtRoutes: readonly string[] = [
   AppRoutes.Offices,
   AppRoutes.Categories,
   AppRoutes.ActivityTypes,
+  AppRoutes.LeaveTypes,
+  AppRoutes.BlockerTypes,
+  AppRoutes.Holidays,
+  AppRoutes.Teams,
   AppRoutes.Settings,
   AppRoutes.Projects,
+  AppRoutes.MyDay,
+  AppRoutes.Tasks,
+  AppRoutes.Blockers,
+  AppRoutes.Leave,
+  AppRoutes.Timesheets,
+  AppRoutes.Events,
+  AppRoutes.Reports,
+  AppRoutes.Notifications,
+  AppRoutes.AuditLog,
+  AppRoutes.EmployeeImport,
+  AppRoutes.SetupChecklist,
 ];
 const unbuiltPages = navigationItems.filter((item) => !builtRoutes.includes(item.route));
 
@@ -34,6 +57,11 @@ const configurationRoutes = (): React.JSX.Element => (
     <Route path={AppRoutes.Offices} element={<OfficeListRoute />} />
     <Route path={AppRoutes.Categories} element={<CategoryListRoute />} />
     <Route path={AppRoutes.ActivityTypes} element={<ActivityTypeListRoute />} />
+    <Route path={AppRoutes.LeaveTypes} element={<LeaveTypeListRoute />} />
+    <Route path={AppRoutes.BlockerTypes} element={<BlockerTypeListRoute />} />
+    <Route path={AppRoutes.Holidays} element={<HolidayListRoute />} />
+    <Route path={AppRoutes.Teams} element={<TeamListRoute />} />
+    <Route path={`${AppRoutes.Teams}/:teamId`} element={<TeamDetailRoute />} />
     <Route path={AppRoutes.Settings} element={<SettingsRoute />} />
   </>
 );
@@ -56,6 +84,7 @@ export function AppRouter(): React.JSX.Element {
           <Route path={AppRoutes.EmployeeNew} element={<NewEmployeeRoute />} />
           <Route path={AppRoutes.EmployeeDetail} element={<EmployeeDetailRoute />} />
           {configurationRoutes()}
+          {workRoutes()}
           <Route path={AppRoutes.Projects} element={<ProjectListRoute />} />
           <Route path={AppRoutes.ProjectDetail} element={<ProjectDetailRoute />} />
           {unbuiltPages.map((item) => (

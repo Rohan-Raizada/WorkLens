@@ -7,4 +7,5 @@ public sealed record NewEmployeeInput(
     string? Email,
     DateOnly? JoiningDate,
     IReadOnlyList<Guid>? RoleIds,
-    Guid? OfficeId = null);
+    Guid? OfficeId = null,
+    Guid? TeamId = null);

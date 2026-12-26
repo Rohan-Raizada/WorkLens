@@ -31,7 +31,7 @@ public static class EmployeeRules
         var roles = (input.RoleIds ?? []).Distinct().ToList();
         return roles.Count == 0
             ? throw Invalid(RoleIdsField, RequiredCode)
-            : new NewEmployeeInput(first, last, email, joining, roles);
+            : input with { FirstName = first, LastName = last, Email = email, JoiningDate = joining, RoleIds = roles };
     }
 
     /// <summary>The same checks for an edit, where the name is one field.</summary>

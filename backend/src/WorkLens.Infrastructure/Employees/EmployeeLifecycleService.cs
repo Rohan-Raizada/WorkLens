@@ -95,6 +95,10 @@ public sealed class EmployeeLifecycleService(
             throw new DomainException(ErrorCodes.EmpHasActiveReports);
         }
 
+        var ledTeams = await dbContext.Teams.Where(team => team.LeadId == employeeId)
+            .ToListAsync(cancellationToken);
+        ledTeams.ForEach(team => team.LeadId = null);
+        employee.TeamId = null;
         employee.IsActive = false;
         employee.LastWorkingDate = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
         employee.PermissionVersion++;

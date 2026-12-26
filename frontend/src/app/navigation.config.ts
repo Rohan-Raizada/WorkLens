@@ -38,7 +38,18 @@ export const navigationItems: readonly NavigationItem[] = [
   { label: 'Leave', route: AppRoutes.Leave, any: [P.LeavesApply, P.LeavesApprove] },
   { label: 'Events', route: AppRoutes.Events, any: [P.EventsView] },
   { label: 'Reports', route: AppRoutes.Reports, any: reportPermissions },
-  { label: 'Employees', route: AppRoutes.Employees, any: [P.EmployeesManage], group: 'People' },
+  {
+    label: 'Import CSV',
+    route: AppRoutes.EmployeeImport,
+    any: [P.EmployeesManage],
+    group: 'People',
+  },
+  {
+    label: 'Employees',
+    route: AppRoutes.Employees,
+    any: [P.EmployeesView, P.EmployeesManage],
+    group: 'People',
+  },
   { label: 'Teams', route: AppRoutes.Teams, any: [P.TeamsManage], group: 'People' },
   { label: 'Roles', route: AppRoutes.Roles, any: [P.RolesManage], group: 'Admin' },
   {
@@ -52,6 +63,18 @@ export const navigationItems: readonly NavigationItem[] = [
     label: 'Activity types',
     route: AppRoutes.ActivityTypes,
     any: [P.ActivityTypesManage],
+    group: 'Admin',
+  },
+  {
+    label: 'Leave types',
+    route: AppRoutes.LeaveTypes,
+    any: [P.LeaveTypesManage],
+    group: 'Admin',
+  },
+  {
+    label: 'Blocker types',
+    route: AppRoutes.BlockerTypes,
+    any: [P.BlockerTypesManage],
     group: 'Admin',
   },
   {

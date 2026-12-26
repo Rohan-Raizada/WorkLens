@@ -34,7 +34,9 @@ export const resetApiClient = (): void => {
 function headersFor({ body, ifMatch }: RequestOptions): Record<string, string> {
   const headers: Record<string, string> = { 'X-WL-Client': 'web' };
   if (accessToken !== null) headers['Authorization'] = `Bearer ${accessToken}`;
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (body !== undefined && !(body instanceof FormData)) {
+    headers['Content-Type'] = 'application/json';
+  }
   if (ifMatch !== undefined) headers['If-Match'] = `"${ifMatch}"`;
   return headers;
 }
@@ -42,7 +44,7 @@ function headersFor({ body, ifMatch }: RequestOptions): Record<string, string> {
 function send(path: string, options: RequestOptions): Promise<Response> {
   const { method = 'GET', body } = options;
   const init: RequestInit = { method, headers: headersFor(options), credentials: 'same-origin' };
-  if (body !== undefined) init.body = JSON.stringify(body);
+  if (body !== undefined) init.body = body instanceof FormData ? body : JSON.stringify(body);
   return fetch(`${API_BASE}${path}`, init);
 }
 
@@ -99,4 +101,11 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   const response = await sendWithRefresh(path, options);
   if (!response.ok) throw await toError(response);
   return (response.status === NO_CONTENT ? undefined : await response.json()) as T;
+}
+
+/** A file download, such as a CSV export or a photo. */
+export async function apiBlob(path: string): Promise<Blob> {
+  const response = await sendWithRefresh(path, {});
+  if (!response.ok) throw await toError(response);
+  return response.blob();
 }

@@ -2,6 +2,7 @@ import { Menu as MenuIcon, MenuOpen } from '@mui/icons-material';
 import { AppBar, Box, Button, IconButton, Toolbar, Typography } from '@mui/material';
 import type { ShellMenu } from '@/app/shellMenu';
 import { UserMenu } from '@/app/UserMenu';
+import { NotificationBell } from '@/features/work/Notifications';
 import { useAuth } from '@/features/auth/AuthContext';
 import type { CurrentUser } from '@/features/auth/authTypes';
 import { BrandMark } from '@/shared/components/BrandMark';
@@ -43,6 +44,15 @@ function ForcedActions(): React.JSX.Element {
   );
 }
 
+function AccountActions({ user }: { user: CurrentUser }): React.JSX.Element {
+  return (
+    <>
+      <NotificationBell />
+      <UserMenu user={user} />
+    </>
+  );
+}
+
 export function AppHeader({ user, menu }: AppHeaderProps): React.JSX.Element {
   const isForced = user.mustChangePassword;
   return (
@@ -64,7 +74,7 @@ export function AppHeader({ user, menu }: AppHeaderProps): React.JSX.Element {
         )}
         <Box sx={{ flexGrow: 1 }} />
         <ColorModeToggle />
-        {isForced ? <ForcedActions /> : <UserMenu user={user} />}
+        {isForced ? <ForcedActions /> : <AccountActions user={user} />}
       </Toolbar>
     </AppBar>
   );

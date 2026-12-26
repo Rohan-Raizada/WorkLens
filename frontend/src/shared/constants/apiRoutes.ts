@@ -13,6 +13,10 @@ export const ApiRoutes = {
   Offices: '/offices',
   Categories: '/categories',
   ActivityTypes: '/activity-types',
+  LeaveTypes: '/leave-types',
+  BlockerTypes: '/blocker-types',
+  Holidays: '/holidays',
+  Teams: '/teams',
   Settings: '/settings',
   Projects: '/projects',
 } as const;

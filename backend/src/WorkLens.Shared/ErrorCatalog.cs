@@ -82,7 +82,7 @@ public static class ErrorCatalog
             new() { Code = ErrorCodes.EmpHasActiveReports, HttpStatus = StatusConflict, Title = "Has direct reports", TypeSlug = "emp-has-active-reports", Detail = "Give their reports another manager first." },
         ];
 
-        return items.Concat(ConfigurationEntries()).Concat(ProjectEntries()).ToDictionary(entry => entry.Code, StringComparer.Ordinal);
+        return items.Concat(ConfigurationEntries()).Concat(ProjectEntries()).Concat(CalendarEntries()).Concat(TeamEntries()).ToDictionary(entry => entry.Code, StringComparer.Ordinal);
     }
 
     private static ErrorCatalogEntry[] ProjectEntries() =>
@@ -99,8 +99,41 @@ public static class ErrorCatalog
         new() { Code = ErrorCodes.PrjOwnerRemoval, HttpStatus = StatusConflict, Title = "Owner cannot be removed", TypeSlug = "prj-owner-removal", Detail = "Hand the project to another owner first." },
     ];
 
+    private static ErrorCatalogEntry[] TeamEntries() =>
+    [
+        new() { Code = ErrorCodes.TeamNameDuplicate, HttpStatus = StatusConflict, Title = "Name already used", TypeSlug = "team-name-duplicate", Detail = "Another team has that name." },
+        new() { Code = ErrorCodes.TeamLeadInvalid, HttpStatus = StatusBadRequest, Title = "Lead is invalid", TypeSlug = "team-lead-invalid", Detail = "The lead must be an active employee of an active team." },
+        new() { Code = ErrorCodes.TeamHasMembers, HttpStatus = StatusConflict, Title = "Team has members", TypeSlug = "team-has-members", Detail = "Remove the members before deactivating the team." },
+        new() { Code = ErrorCodes.TeamMemberInvalid, HttpStatus = StatusBadRequest, Title = "Member is invalid", TypeSlug = "team-member-invalid", Detail = "Only active employees can join a team." },
+        new() { Code = ErrorCodes.EmpTeamInvalid, HttpStatus = StatusBadRequest, Title = "Team is invalid", TypeSlug = "emp-team-invalid", Detail = "Choose an active team." },
+    ];
+
+    private static ErrorCatalogEntry[] CalendarEntries() =>
+    [
+        new() { Code = ErrorCodes.InvalidState, HttpStatus = StatusConflict, Title = "Not allowed now", TypeSlug = "invalid-state", Detail = "That change is not allowed in the current state." },
+        new() { Code = ErrorCodes.TaskInvalidTransition, HttpStatus = StatusConflict, Title = "Status change not allowed", TypeSlug = "task-invalid-transition", Detail = "The task cannot move to that status." },
+        new() { Code = ErrorCodes.LeaveOverlap, HttpStatus = StatusConflict, Title = "Dates overlap", TypeSlug = "leave-overlap", Detail = "You already have leave on some of these dates." },
+        new() { Code = ErrorCodes.LeaveBalanceTooLow, HttpStatus = StatusConflict, Title = "Not enough balance", TypeSlug = "leave-balance-too-low", Detail = "There is not enough leave balance." },
+        new() { Code = ErrorCodes.TimesheetLocked, HttpStatus = StatusConflict, Title = "Week is locked", TypeSlug = "timesheet-locked", Detail = "The timesheet for that week is approved." },
+        new() { Code = ErrorCodes.EventFull, HttpStatus = StatusConflict, Title = "Event is full", TypeSlug = "event-full", Detail = "There are no places left." },
+        new() { Code = ErrorCodes.RangeTooLarge, HttpStatus = StatusBadRequest, Title = "Range is too large", TypeSlug = "range-too-large", Detail = "Ask for at most 366 days." },
+        new() { Code = ErrorCodes.WeekOffInvalid, HttpStatus = StatusUnprocessableEntity, Title = "Week-offs are invalid", TypeSlug = "weekoff-invalid", Detail = "Choose one to three different days." },
+        new() { Code = ErrorCodes.SettingEffectiveDateInPast, HttpStatus = StatusUnprocessableEntity, Title = "Date is in the past", TypeSlug = "setting-effective-date-in-past", Detail = "The change cannot start before this week." },
+        new() { Code = ErrorCodes.HolidayDuplicateDate, HttpStatus = StatusConflict, Title = "Date already used", TypeSlug = "holiday-duplicate-date", Detail = "This office already has a holiday on that date." },
+        new() { Code = ErrorCodes.HolidayDateOutOfYear, HttpStatus = StatusUnprocessableEntity, Title = "Date is outside the year", TypeSlug = "holiday-date-out-of-year", Detail = "Pick a date in the selected year." },
+        new() { Code = ErrorCodes.HolidayNameInvalid, HttpStatus = StatusUnprocessableEntity, Title = "Name is invalid", TypeSlug = "holiday-name-invalid", Detail = "Use 2 to 100 characters." },
+        new() { Code = ErrorCodes.HolidayYearInvalid, HttpStatus = StatusBadRequest, Title = "Year is invalid", TypeSlug = "holiday-year-invalid", Detail = "Choose a year from 2000 to 2100." },
+        new() { Code = ErrorCodes.HolidayTooOld, HttpStatus = StatusUnprocessableEntity, Title = "Holiday is too old", TypeSlug = "holiday-too-old", Detail = "Holidays more than a year old cannot be changed." },
+        new() { Code = ErrorCodes.OfficeInactive, HttpStatus = StatusUnprocessableEntity, Title = "Office is inactive", TypeSlug = "office-inactive", Detail = "Choose an active office." },
+    ];
+
     private static ErrorCatalogEntry[] ConfigurationEntries() =>
     [
+        new() { Code = ErrorCodes.LeaveTypeCodeExists, HttpStatus = StatusConflict, Title = "Leave type already exists", TypeSlug = "leave-type-code-exists", Detail = "Another leave type has this code or name." },
+        new() { Code = ErrorCodes.LeaveTypeFlagsConflict, HttpStatus = StatusUnprocessableEntity, Title = "Settings do not fit", TypeSlug = "leave-type-flags-conflict", Detail = "These settings do not fit the behaviour of the leave type." },
+        new() { Code = ErrorCodes.LeaveTypeCompOffExists, HttpStatus = StatusConflict, Title = "Comp-off already exists", TypeSlug = "leave-type-comp-off-exists", Detail = "There is already an active comp-off type." },
+        new() { Code = ErrorCodes.BlockerTypeCodeExists, HttpStatus = StatusConflict, Title = "Blocker type already exists", TypeSlug = "blocker-type-code-exists", Detail = "Another blocker type has this code or name." },
+        new() { Code = ErrorCodes.ReorderSetMismatch, HttpStatus = StatusUnprocessableEntity, Title = "List is out of date", TypeSlug = "reorder-set-mismatch", Detail = "The order must name every item once. Reload and try again." },
         new() { Code = ErrorCodes.EmpOfficeInvalid, HttpStatus = StatusBadRequest, Title = "Office is invalid", TypeSlug = "emp-office-invalid", Detail = "Choose an active office." },
         new() { Code = ErrorCodes.TimezoneInvalid, HttpStatus = StatusBadRequest, Title = "Unknown time zone", TypeSlug = "timezone-invalid", Detail = "Choose a time zone from the list." },
         new() { Code = ErrorCodes.OfficeCodeExists, HttpStatus = StatusConflict, Title = "Code already used", TypeSlug = "office-code-exists", Detail = "Another office has this code." },

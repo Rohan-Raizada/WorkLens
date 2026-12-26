@@ -14,4 +14,10 @@ public sealed record EmployeeSummary
     public required IReadOnlyList<string> Roles { get; init; }
 
     public required bool IsActive { get; init; }
+
+    public string? TeamName { get; init; }
+
+    public string? ManagerName { get; init; }
+
+    public bool PasswordChangePending { get; init; }
 }

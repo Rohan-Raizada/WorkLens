@@ -18,8 +18,12 @@ export const navigationIcons: Partial<Record<AppRoute, typeof Icons.HomeOutlined
   [AppRoutes.SetupChecklist]: Icons.ChecklistOutlined,
   [AppRoutes.Categories]: Icons.CategoryOutlined,
   [AppRoutes.ActivityTypes]: Icons.LocalActivityOutlined,
+  [AppRoutes.LeaveTypes]: Icons.BeachAccessOutlined,
+  [AppRoutes.BlockerTypes]: Icons.ReportProblemOutlined,
   [AppRoutes.Settings]: Icons.TuneOutlined,
   [AppRoutes.Offices]: Icons.ApartmentOutlined,
   [AppRoutes.Holidays]: Icons.CelebrationOutlined,
   [AppRoutes.AuditLog]: Icons.HistoryOutlined,
+  [AppRoutes.Notifications]: Icons.NotificationsOutlined,
+  [AppRoutes.EmployeeImport]: Icons.UploadFileOutlined,
 };
