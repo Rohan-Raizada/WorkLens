@@ -1,6 +1,8 @@
 import { ArrowForward } from '@mui/icons-material';
 import { Alert, Button, Collapse, TextField, Typography } from '@mui/material';
 import type { UseFormReturn } from 'react-hook-form';
+import { Link } from 'react-router';
+import { AppRoutes } from '@/shared/constants/appRoutes';
 import { useAuth } from '@/features/auth/AuthContext';
 import type { LoginForm } from '@/features/auth/schemas';
 import { useLoginForm } from '@/features/auth/useLoginForm';
@@ -72,6 +74,9 @@ export function LoginPage(): React.JSX.Element {
         </Collapse>
         <SubmitButton isBusy={form.formState.isSubmitting} isBlocked={isThrottled} />
       </form>
+      <Button component={Link} to={AppRoutes.PasswordForgot} sx={{ mt: 2 }}>
+        Forgot password?
+      </Button>
       <Typography variant="body2" color="text.secondary" sx={{ mt: 3 }}>
         {Messages.accountHelp}
       </Typography>

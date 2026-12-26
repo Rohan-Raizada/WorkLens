@@ -25,6 +25,7 @@ public sealed class AuditSaveChangesInterceptor(
     {
         nameof(Employee.PasswordHash),
         nameof(RefreshToken.TokenHash),
+        nameof(EmailMessage.Body), // may carry a password reset link
     };
 
     public override InterceptionResult<int> SavingChanges(

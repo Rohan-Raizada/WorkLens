@@ -97,6 +97,10 @@ public static class ErrorCodes
     public const string LeaveBalanceTooLow = "LEAVE_BALANCE_TOO_LOW";
     public const string TimesheetLocked = "TIMESHEET_LOCKED";
     public const string EventFull = "EVENT_FULL";
+    public const string AuthResetLinkInvalid = "AUTH_RESET_LINK_INVALID";
+    public const string EventMandatory = "EVENT_MANDATORY";
+    public const string WorklogDailyLimit = "WORKLOG_DAILY_LIMIT_EXCEEDED";
+    public const string WorklogEditWindow = "WORKLOG_EDIT_WINDOW_CLOSED";
     public const string RangeTooLarge = "RANGE_TOO_LARGE";
     public const string RoleNotFound = "ROLE_NOT_FOUND";
     public const string RoleNameDuplicate = "ROLE_NAME_DUPLICATE";

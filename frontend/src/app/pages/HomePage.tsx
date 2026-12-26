@@ -6,6 +6,7 @@ import { navigationIcons } from '@/app/navigation.icons';
 import { greetingFor } from '@/app/pages/greeting';
 import { useAuth } from '@/features/auth/AuthContext';
 import { DashboardCards } from '@/features/work/DashboardCards';
+import { DashboardDetails } from '@/features/work/DashboardDetails';
 import { AppRoutes } from '@/shared/constants/appRoutes';
 import { Messages } from '@/shared/constants/messages';
 import { brandGradient, softShadow } from '@/shared/theme/theme';
@@ -109,6 +110,7 @@ export function HomePage(): React.JSX.Element | null {
     <Stack spacing={4}>
       <Hero name={state.user.displayName} />
       <DashboardCards />
+      <DashboardDetails />
       <Shortcuts items={shortcuts} />
     </Stack>
   );

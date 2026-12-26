@@ -45,6 +45,10 @@ public sealed class CompanyEvent : AuditableEntityBase
     public required DateTime EndsAt { get; set; }
     public string? Location { get; set; }
     public int? Capacity { get; set; }
+    public string EventType { get; set; } = "MEETING";
+    public bool Mandatory { get; set; }
+    public Guid? TeamId { get; set; }
+    public Guid? ActivityTypeId { get; set; }
     public required string Status { get; set; }
 }
 

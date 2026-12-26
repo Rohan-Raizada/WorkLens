@@ -15,6 +15,9 @@ interface Blocker {
   status: string;
   resolution: string | null;
   raisedUtc: string;
+  severity: string;
+  ageDays: number;
+  escalated: boolean;
 }
 
 function fieldsFor(tasks: Option[], types: Option[], people: Option[]): Field[] {
@@ -22,6 +25,12 @@ function fieldsFor(tasks: Option[], types: Option[], people: Option[]): Field[] 
     { name: 'taskId', label: 'Task', type: 'select', options: tasks, required: true },
     { name: 'blockerTypeId', label: 'Type', type: 'select', options: types, required: true },
     { name: 'description', label: 'What is blocking you?', type: 'multiline', required: true },
+    {
+      name: 'severity',
+      label: 'Severity',
+      type: 'select',
+      options: ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'].map((value) => ({ value, label: value })),
+    },
     { name: 'ownerId', label: 'Who should resolve it?', type: 'select', options: people },
   ];
 }
@@ -42,6 +51,8 @@ function RaiseDialog({ onClose }: { onClose: () => void }): React.JSX.Element {
 
 const columns: Column<Blocker>[] = [
   ['Task', (row) => row.taskKey],
+  ['Severity', (row) => row.severity],
+  ['Age', (row) => `${String(row.ageDays)} d${row.escalated ? ' · escalated' : ''}`],
   ['Type', (row) => row.typeName],
   ['Description', (row) => row.description],
   ['Raised by', (row) => row.raisedBy],

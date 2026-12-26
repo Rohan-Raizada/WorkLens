@@ -4,7 +4,7 @@ import type { Option } from './data';
 export interface Field {
   name: string;
   label: string;
-  type?: 'text' | 'number' | 'date' | 'datetime-local' | 'multiline' | 'select';
+  type?: 'password' | 'text' | 'number' | 'date' | 'datetime-local' | 'multiline' | 'select';
   options?: Option[];
   required?: boolean;
 }

@@ -11,10 +11,15 @@ public sealed record TaskFilter(Guid? ProjectId, string? Status, bool Mine, stri
 
 public sealed record CommentView(string Author, string Text, DateTime AtUtc);
 
+public sealed record TaskLogView(DateOnly WorkDate, string Person, int Minutes, string? Note);
+
+public sealed record TaskChangeView(DateTime AtUtc, string Actor, string Change);
+
 public sealed record TaskView(
     Guid Id, string Key, Guid ProjectId, string ProjectName, string Title, string? Description, string Priority, string Status,
     decimal? EstimateHours, decimal ActualHours, DateOnly? DueDate, Guid? AssigneeId, string? AssigneeName,
-    IReadOnlyList<string> AllowedStatuses, IReadOnlyList<CommentView> Comments);
+    IReadOnlyList<string> AllowedStatuses, IReadOnlyList<CommentView> Comments,
+    IReadOnlyList<TaskLogView>? Logs = null, IReadOnlyList<TaskChangeView>? History = null);
 
 public sealed record LookupItem(Guid Id, string Name);
 

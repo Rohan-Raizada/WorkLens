@@ -2,6 +2,8 @@
 export const AppRoutes = {
   Login: '/login',
   SessionExpired: '/session-expired',
+  PasswordForgot: '/forgot-password',
+  PasswordReset: '/reset-password',
   PasswordChange: '/change-password',
   Dashboard: '/',
   MyDay: '/logs',

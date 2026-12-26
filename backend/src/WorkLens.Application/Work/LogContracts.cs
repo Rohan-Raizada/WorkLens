@@ -3,17 +3,17 @@ namespace WorkLens.Application.Work;
 
 public sealed record WorkLogInput(Guid? ProjectId, Guid? TaskId, Guid? ActivityTypeId, DateOnly? WorkDate, int? Minutes, string? Note);
 
-public sealed record WorkLogView(Guid Id, DateOnly WorkDate, Guid ProjectId, string ProjectName, Guid? TaskId, string? TaskKey, Guid ActivityTypeId, string ActivityName, int Minutes, string? Note);
+public sealed record WorkLogView(Guid Id, DateOnly WorkDate, Guid? ProjectId, string ProjectName, Guid? TaskId, string? TaskKey, Guid ActivityTypeId, string ActivityName, int Minutes, string? Note, Guid? EventId);
 
 public sealed record DayTotal(DateOnly Date, int ExpectedMinutes, int LoggedMinutes);
 
-public sealed record WorkLogRange(IReadOnlyList<WorkLogView> Logs, IReadOnlyList<DayTotal> Days);
+public sealed record WorkLogRange(IReadOnlyList<WorkLogView> Logs, IReadOnlyList<DayTotal> Days, int LimitMinutes, int WarningMinutes, DateOnly EditableFrom);
 
-public sealed record BlockerInput(Guid? TaskId, Guid? BlockerTypeId, string? Description, Guid? OwnerId);
+public sealed record BlockerInput(Guid? TaskId, Guid? BlockerTypeId, string? Description, Guid? OwnerId, string? Severity = null);
 
 public sealed record BlockerView(
     Guid Id, Guid TaskId, string TaskKey, string TypeName, string Description, string RaisedBy, Guid? OwnerId, string? OwnerName,
-    string Status, string? Resolution, DateTime RaisedUtc, DateTime? ResolvedUtc);
+    string Status, string? Resolution, DateTime RaisedUtc, DateTime? ResolvedUtc, string Severity, int AgeDays, bool Escalated);
 
 public interface IWorkLogService
 {

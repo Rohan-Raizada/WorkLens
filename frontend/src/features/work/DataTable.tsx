@@ -5,9 +5,11 @@ import {
   TableCell,
   TableContainer,
   TableHead,
+  TablePagination,
   TableRow,
   Typography,
 } from '@mui/material';
+import { useState } from 'react';
 
 export type Column<T> = [string, (row: T) => React.ReactNode];
 
@@ -29,7 +31,31 @@ function Row<T>(props: Props<T> & { row: T }): React.JSX.Element {
   );
 }
 
+const PAGE_SIZE = 25;
+
+function Pages(props: {
+  count: number;
+  page: number;
+  onChange: (page: number) => void;
+}): React.JSX.Element | null {
+  if (props.count <= PAGE_SIZE) return null;
+  return (
+    <TablePagination
+      component="div"
+      count={props.count}
+      page={props.page}
+      rowsPerPage={PAGE_SIZE}
+      rowsPerPageOptions={[PAGE_SIZE]}
+      onPageChange={(_, next) => {
+        props.onChange(next);
+      }}
+    />
+  );
+}
+
 export function DataTable<T>(props: Props<T>): React.JSX.Element {
+  const [wanted, setPage] = useState(0);
+  const page = Math.min(wanted, Math.max(0, Math.ceil(props.rows.length / PAGE_SIZE) - 1));
   if (props.rows.length === 0) {
     return <Typography color="text.secondary">Nothing here yet.</Typography>;
   }
@@ -45,11 +71,12 @@ export function DataTable<T>(props: Props<T>): React.JSX.Element {
           </TableRow>
         </TableHead>
         <TableBody>
-          {props.rows.map((row, index) => (
+          {props.rows.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map((row, index) => (
             <Row key={index} {...props} row={row} />
           ))}
         </TableBody>
       </Table>
+      <Pages count={props.rows.length} page={page} onChange={setPage} />
     </TableContainer>
   );
 }

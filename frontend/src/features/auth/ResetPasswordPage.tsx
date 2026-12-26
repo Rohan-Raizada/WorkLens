@@ -1,0 +1,47 @@
+import { Alert, Button, Stack } from '@mui/material';
+import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router';
+import { useAct } from '@/features/work/data';
+import { errorCodeOf } from '@/shared/api/ApiError';
+import { AuthLayout } from '@/shared/components/AuthLayout';
+import { AppRoutes } from '@/shared/constants/appRoutes';
+import { errorMessageFor } from '@/shared/constants/messages';
+import { Input } from '@/features/work/Input';
+
+function NewPassword({ token }: { token: string }): React.JSX.Element {
+  const [password, setPassword] = useState('');
+  const act = useAct();
+  const save = (event: React.SyntheticEvent): void => {
+    event.preventDefault();
+    const body = { token, newPassword: password };
+    act.mutate({ path: '/auth/reset-password', method: 'POST', body });
+  };
+  if (act.isSuccess) return <Alert severity="success">Your password has been changed.</Alert>;
+  return (
+    <Stack component="form" spacing={2} onSubmit={save}>
+      {act.error !== null && (
+        <Alert severity="error">{errorMessageFor(errorCodeOf(act.error))}</Alert>
+      )}
+      <Input
+        field={{ name: 'newPassword', label: 'New password', type: 'password' }}
+        value={password}
+        onChange={setPassword}
+      />
+      <Button type="submit" variant="contained" disabled={password === ''} loading={act.isPending}>
+        Change password
+      </Button>
+    </Stack>
+  );
+}
+
+export function ResetPasswordPage(): React.JSX.Element {
+  const [query] = useSearchParams();
+  return (
+    <AuthLayout title="Choose a new password" subtitle="The link can be used once.">
+      <NewPassword token={query.get('token') ?? ''} />
+      <Button component={Link} to={AppRoutes.Login} sx={{ mt: 2 }}>
+        Go to sign in
+      </Button>
+    </AuthLayout>
+  );
+}

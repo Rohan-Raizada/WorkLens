@@ -9,6 +9,7 @@ import { getProject, type Project } from '@/features/projects/projectsApi';
 import { ProjectSummaryCard } from '@/features/projects/ProjectSummaryCard';
 import { StatusControls } from '@/features/projects/StatusControls';
 import { StatusHistory } from '@/features/projects/StatusHistory';
+import { ProjectProgress } from '@/features/work/ProjectProgress';
 import { FullPageSpinner, LoadFailed } from '@/shared/components/PageStates';
 import { AppRoutes } from '@/shared/constants/appRoutes';
 import { ProjectMessages } from '@/shared/constants/projectMessages';
@@ -73,6 +74,7 @@ export function ProjectDetailPage({ projectId }: { projectId: string }): React.J
         <Alert severity="info">{ProjectMessages.archivedNotice}</Alert>
       )}
       <ProjectSummaryCard project={project.data} />
+      <ProjectProgress projectId={projectId} />
       <MembersSection project={project.data} />
       <StatusHistory projectId={projectId} />
     </Stack>

@@ -5,6 +5,7 @@ import { useApi } from './data';
 import { ActButton, AskButton, Loaded, Page } from './kit';
 import { TaskDialog } from './TaskDialog';
 import { statusLabel, type Task } from './tasks';
+import { TaskTrail } from './TaskTrail';
 
 function Move({ task, to }: { task: Task; to: string }): React.JSX.Element {
   const label = `Move to ${statusLabel(to)}`;
@@ -78,6 +79,7 @@ function Details({ task }: { task: Task }): React.JSX.Element {
     <Page title={`${task.key} ${task.title}`} actions={edit}>
       <Summary task={task} />
       <Comments task={task} />
+      <TaskTrail task={task} />
       {isEditing && (
         <TaskDialog
           task={task}

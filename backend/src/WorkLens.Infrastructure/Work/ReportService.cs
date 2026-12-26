@@ -31,11 +31,29 @@ public sealed class ReportService(WorkLensDbContext db, IEmployeeScope scope, IP
             "blockers" => await BlockersAsync(people, cancellationToken),
             "leave" => await LeaveAsync(people, from, to, cancellationToken),
             "utilisation" => await UtilisationAsync(people, from, to, cancellationToken),
+            "weekly" => await WeeklyAsync(people, from, to, cancellationToken),
             _ => throw WorkRules.NotFound(),
         };
     }
 
+    // One row per person and week that has logged time (RPT-01).
+    private async Task<ReportTable> WeeklyAsync(Dictionary<Guid, string> people, DateOnly from, DateOnly to, CancellationToken cancellationToken)
+    {
+        var logs = await LogsAsync(people, from, to, cancellationToken);
+        var rows = logs.GroupBy(log => (log.EmployeeId, Week: log.WorkDate.AddDays(-(((int)log.WorkDate.DayOfWeek + 6) % 7))))
+            .OrderBy(group => group.Key.Week).ThenBy(group => people[group.Key.EmployeeId], StringComparer.OrdinalIgnoreCase);
+        return new ReportTable(
+            ["Week starting", "Employee", "Days logged", "Tasks worked on", "Hours"],
+            [.. rows.Select(group => (IReadOnlyList<string>)[
+                Date(group.Key.Week), people[group.Key.EmployeeId], group.Select(log => log.WorkDate).Distinct().Count().ToString(Invariant),
+                group.Where(log => log.TaskId != null).Select(log => log.TaskId).Distinct().Count().ToString(Invariant), Hours(group.Sum(log => log.Minutes))])]);
+    }
+
     private static string Hours(int minutes) => (minutes / 60m).ToString("0.##", Invariant);
+
+    // Time without a project comes from company events.
+    private static string ProjectName(Dictionary<Guid, string> names, Guid? projectId) =>
+        projectId is { } id ? names.GetValueOrDefault(id, string.Empty) : "Company events";
 
     private static string Date(DateOnly date) => date.ToString("yyyy-MM-dd", Invariant);
 
@@ -67,7 +85,7 @@ public sealed class ReportService(WorkLensDbContext db, IEmployeeScope scope, IP
         var activities = await db.ActivityTypes.AsNoTracking().ToDictionaryAsync(type => type.Id, type => type.Name, cancellationToken);
         return new ReportTable(
             ["Date", "Employee", "Project", "Activity", "Hours", "Note"],
-            [.. logs.OrderBy(log => log.WorkDate).Select(log => (IReadOnlyList<string>)[Date(log.WorkDate), people[log.EmployeeId], projects.GetValueOrDefault(log.ProjectId, string.Empty), activities.GetValueOrDefault(log.ActivityTypeId, string.Empty), Hours(log.Minutes), log.Note ?? string.Empty])]);
+            [.. logs.OrderBy(log => log.WorkDate).Select(log => (IReadOnlyList<string>)[Date(log.WorkDate), people[log.EmployeeId], ProjectName(projects, log.ProjectId), activities.GetValueOrDefault(log.ActivityTypeId, string.Empty), Hours(log.Minutes), log.Note ?? string.Empty])]);
     }
 
     private async Task<ReportTable> ProjectsAsync(Dictionary<Guid, string> people, DateOnly from, DateOnly to, CancellationToken cancellationToken)
@@ -76,7 +94,7 @@ public sealed class ReportService(WorkLensDbContext db, IEmployeeScope scope, IP
         var projects = await db.Projects.AsNoTracking().ToDictionaryAsync(project => project.Id, project => project.Name, cancellationToken);
         return new ReportTable(
             ["Project", "People", "Hours"],
-            [.. logs.GroupBy(log => log.ProjectId).Select(group => (IReadOnlyList<string>)[projects.GetValueOrDefault(group.Key, string.Empty), group.Select(log => log.EmployeeId).Distinct().Count().ToString(Invariant), Hours(group.Sum(log => log.Minutes))])]);
+            [.. logs.GroupBy(log => log.ProjectId).Select(group => (IReadOnlyList<string>)[ProjectName(projects, group.Key), group.Select(log => log.EmployeeId).Distinct().Count().ToString(Invariant), Hours(group.Sum(log => log.Minutes))])]);
     }
 
     private async Task<ReportTable> TasksAsync(Dictionary<Guid, string> people, CancellationToken cancellationToken)

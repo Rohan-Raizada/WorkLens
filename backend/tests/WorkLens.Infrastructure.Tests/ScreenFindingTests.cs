@@ -8,6 +8,7 @@ using WorkLens.Domain.Entities;
 using WorkLens.Infrastructure.Authentication;
 using WorkLens.Infrastructure.Employees;
 using WorkLens.Infrastructure.Persistence;
+using WorkLens.Infrastructure.Settings;
 using WorkLens.Infrastructure.Work;
 using WorkLens.Shared;
 
@@ -64,7 +65,7 @@ public class ScreenFindingTests(TestDatabase database) : IAsyncLifetime
         context.Set<CompanyEvent>().Add(cancelled);
         await context.SaveChangesAsync();
         using var cache = new MemoryCache(new MemoryCacheOptions());
-        var events = new EventService(context, Access(context, cache));
+        var events = new EventService(context, Access(context, cache), new WorkLogRules(context, new SettingsService(context, Access(context, cache)), TimeProvider.System));
 
         var refused = await Should.ThrowAsync<DomainException>(() => events.MarkAttendanceAsync(cancelled.Id, Guid.NewGuid(), true));
 

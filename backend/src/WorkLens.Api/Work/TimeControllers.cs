@@ -108,14 +108,14 @@ public sealed class EventsController(IEventService events, ICurrentUserContext u
     [HttpPost, HasPermission(P.EventsManage)]
     public async Task<IActionResult> CreateAsync([FromBody] EventInput input, CancellationToken cancellationToken)
     {
-        await events.SaveAsync(null, input, cancellationToken);
+        await events.SaveAsync(CallerId, null, input, cancellationToken);
         return NoContent();
     }
 
     [HttpPut("{eventId:guid}"), HasPermission(P.EventsManage)]
     public async Task<IActionResult> UpdateAsync(Guid eventId, [FromBody] EventInput input, CancellationToken cancellationToken)
     {
-        await events.SaveAsync(eventId, input, cancellationToken);
+        await events.SaveAsync(CallerId, eventId, input, cancellationToken);
         return NoContent();
     }
 

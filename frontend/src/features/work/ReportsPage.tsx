@@ -19,6 +19,7 @@ interface Range {
 
 const kinds = [
   { value: 'time', label: 'Time logs' },
+  { value: 'weekly', label: 'Weekly summary' },
   { value: 'projects', label: 'Hours by project' },
   { value: 'utilisation', label: 'Utilisation' },
   { value: 'tasks', label: 'Tasks' },

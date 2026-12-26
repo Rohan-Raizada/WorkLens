@@ -4,4 +4,5 @@ namespace WorkLens.Api;
 public static class ApiRoutes
 {
     public const string HealthLive = "/health/live";
+    public const string HealthReady = "/health/ready";
 }
