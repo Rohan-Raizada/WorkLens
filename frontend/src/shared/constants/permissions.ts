@@ -8,6 +8,7 @@ export const Permissions = {
   ProjectsManage: 'projects.manage',
   ProjectsMembersManage: 'projects.members.manage',
   TasksView: 'tasks.view',
+  TasksManage: 'tasks.manage',
   WorklogsCreate: 'worklogs.create',
   CategoriesManage: 'categories.manage',
   ActivityTypesManage: 'activitytypes.manage',

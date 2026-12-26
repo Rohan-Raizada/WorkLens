@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using WorkLens.Api;
 using WorkLens.Api.Authentication;
 using WorkLens.Api.Configuration;
@@ -18,17 +19,24 @@ builder.Services.AddWorkLensAuthentication(builder.Configuration, builder.Enviro
 builder.Services.AddWorkLensErrorHandling(builder.Configuration);
 builder.Services.AddControllers();
 builder.Services.AddWorkLensRateLimiting();
-builder.Services.AddHealthChecks();
+builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database", tags: ["ready"]);
 
 var app = builder.Build();
 
+app.UseSecurityHeaders();
 app.UseWorkLensErrorHandling();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+}
+
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
 app.MapControllers();
-app.MapHealthChecks(ApiRoutes.HealthLive);
+app.MapHealthChecks(ApiRoutes.HealthLive, new HealthCheckOptions { Predicate = _ => false });
+app.MapHealthChecks(ApiRoutes.HealthReady, new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
 
 await app.PrepareDevelopmentDatabaseAsync();
 await app.RunAsync();

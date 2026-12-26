@@ -22,6 +22,8 @@ import { RoleEditorRoute, RoleListRoute } from '@/app/RoleRoutes';
 import { ChangePasswordPage } from '@/features/auth/ChangePasswordPage';
 import { AnonymousOnly, ProtectedRoute } from '@/features/auth/guards';
 import { LoginPage } from '@/features/auth/LoginPage';
+import { ForgotPasswordPage } from '@/features/auth/ForgotPasswordPage';
+import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage';
 import { AppRoutes } from '@/shared/constants/appRoutes';
 
 const builtRoutes: readonly string[] = [
@@ -66,13 +68,22 @@ const configurationRoutes = (): React.JSX.Element => (
   </>
 );
 
+/** Pages that need no session; a reset link must open even when somebody is signed in. */
+const signedOutRoutes = (): React.JSX.Element => (
+  <>
+    <Route element={<AnonymousOnly />}>
+      <Route path={AppRoutes.Login} element={<LoginPage />} />
+      <Route path={AppRoutes.SessionExpired} element={<SessionExpiredPage />} />
+      <Route path={AppRoutes.PasswordForgot} element={<ForgotPasswordPage />} />
+    </Route>
+    <Route path={AppRoutes.PasswordReset} element={<ResetPasswordPage />} />
+  </>
+);
+
 export function AppRouter(): React.JSX.Element {
   return (
     <Routes>
-      <Route element={<AnonymousOnly />}>
-        <Route path={AppRoutes.Login} element={<LoginPage />} />
-        <Route path={AppRoutes.SessionExpired} element={<SessionExpiredPage />} />
-      </Route>
+      {signedOutRoutes()}
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
           <Route path={AppRoutes.Dashboard} element={<HomePage />} />

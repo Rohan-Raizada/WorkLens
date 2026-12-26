@@ -15,9 +15,13 @@ public sealed record CompOffView(Guid Id, string EmployeeName, DateOnly WorkedDa
 
 public sealed record TimesheetView(Guid? Id, Guid EmployeeId, string EmployeeName, DateOnly WeekStart, string Status, int TotalMinutes, int ExpectedMinutes, string? Comment);
 
-public sealed record EventInput(string? Title, string? Description, DateTime? StartsAt, DateTime? EndsAt, string? Location, int? Capacity);
+public sealed record EventInput(
+    string? Title, string? Description, DateTime? StartsAt, DateTime? EndsAt, string? Location, int? Capacity,
+    string? EventType = null, bool Mandatory = false, Guid? TeamId = null, Guid? ActivityTypeId = null);
 
-public sealed record EventView(Guid Id, string Title, string? Description, DateTime StartsAt, DateTime EndsAt, string? Location, int? Capacity, string Status, int Registered, bool IsRegistered);
+public sealed record EventView(
+    Guid Id, string Title, string? Description, DateTime StartsAt, DateTime EndsAt, string? Location, int? Capacity, string Status, int Registered, bool IsRegistered,
+    string EventType, bool Mandatory, Guid? TeamId, Guid? ActivityTypeId);
 
 public sealed record Attendee(Guid EmployeeId, string Name, bool Attended);
 
@@ -45,7 +49,7 @@ public interface ITimesheetService
 public interface IEventService
 {
     Task<IReadOnlyList<EventView>> ListAsync(Guid callerId, CancellationToken cancellationToken = default);
-    Task SaveAsync(Guid? eventId, EventInput input, CancellationToken cancellationToken = default);
+    Task SaveAsync(Guid callerId, Guid? eventId, EventInput input, CancellationToken cancellationToken = default);
     Task CancelAsync(Guid callerId, Guid eventId, CancellationToken cancellationToken = default);
     Task RegisterAsync(Guid callerId, Guid eventId, bool join, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<Attendee>> AttendeesAsync(Guid eventId, CancellationToken cancellationToken = default);

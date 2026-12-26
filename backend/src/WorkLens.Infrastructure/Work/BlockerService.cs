@@ -11,6 +11,8 @@ namespace WorkLens.Infrastructure.Work;
 /// <summary>Blockers hold a task until they are resolved (BLK).</summary>
 public sealed class BlockerService(WorkLensDbContext db, ITaskService tasks, IEmployeeScope scope, TimeProvider clock) : IBlockerService
 {
+    private static readonly string[] Severities = ["LOW", "MEDIUM", "HIGH", "CRITICAL"];
+
     public async Task<IReadOnlyList<BlockerView>> ListAsync(Guid callerId, string? status, CancellationToken cancellationToken = default)
     {
         var visible = await scope.VisibleIdsAsync(callerId, cancellationToken);
@@ -27,7 +29,8 @@ public sealed class BlockerService(WorkLensDbContext db, ITaskService tasks, IEm
             .. blockers.Select(blocker => new BlockerView(
                 blocker.Id, blocker.TaskId, keys.GetValueOrDefault(blocker.TaskId, string.Empty), types.GetValueOrDefault(blocker.BlockerTypeId, string.Empty), blocker.Description,
                 names.GetValueOrDefault(blocker.RaisedById, string.Empty), blocker.OwnerId, blocker.OwnerId is { } owner ? names.GetValueOrDefault(owner) : null,
-                blocker.Status, blocker.Resolution, blocker.CreatedUtc, blocker.ResolvedUtc)),
+                blocker.Status, blocker.Resolution, blocker.CreatedUtc, blocker.ResolvedUtc, blocker.Severity,
+                Math.Max(0, (int)((blocker.ResolvedUtc ?? clock.GetUtcNow().UtcDateTime) - blocker.CreatedUtc).TotalDays), blocker.EscalatedUtc != null)),
         ];
     }
 
@@ -36,6 +39,12 @@ public sealed class BlockerService(WorkLensDbContext db, ITaskService tasks, IEm
         var taskId = WorkRules.Required(input.TaskId, "taskId");
         var typeId = WorkRules.Required(input.BlockerTypeId, "blockerTypeId");
         var description = WorkRules.Text(input.Description, "description", 2000, 3);
+        var severity = string.IsNullOrEmpty(input.Severity) ? "MEDIUM" : input.Severity;
+        if (!Severities.Contains(severity, StringComparer.Ordinal))
+        {
+            throw DomainException.ForField(ErrorCodes.ValidationFailed, "severity", ["FORMAT"]);
+        }
+
         await tasks.GetAsync(callerId, taskId, cancellationToken);
         var task = await db.Set<WorkTask>().SingleAsync(entry => entry.Id == taskId, cancellationToken);
         if (task.Status is "COMPLETED" or "CANCELLED")
@@ -49,7 +58,7 @@ public sealed class BlockerService(WorkLensDbContext db, ITaskService tasks, IEm
             task.Status = "BLOCKED";
         }
 
-        db.Set<Blocker>().Add(new Blocker { TaskId = taskId, BlockerTypeId = typeId, Description = description, RaisedById = callerId, OwnerId = input.OwnerId, Status = "OPEN" });
+        db.Set<Blocker>().Add(new Blocker { TaskId = taskId, BlockerTypeId = typeId, Description = description, RaisedById = callerId, OwnerId = input.OwnerId, Status = "OPEN", Severity = severity });
         var manager = await db.EmployeeManagerAssignments.Where(line => line.EmployeeId == callerId && line.EffectiveTo == null).Select(line => (Guid?)line.ManagerId).FirstOrDefaultAsync(cancellationToken);
         WorkRules.Notify(db, input.OwnerId ?? manager, callerId, $"Blocker raised on {task.Key}", "/blockers");
         await db.SaveChangesAsync(cancellationToken);

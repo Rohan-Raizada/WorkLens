@@ -69,6 +69,7 @@ internal sealed class WorkLogConfiguration : IEntityTypeConfiguration<WorkLog>
         builder.Property(log => log.Note).HasMaxLength(1000);
         builder.HasIndex(log => new { log.EmployeeId, log.WorkDate });
         builder.HasIndex(log => log.TaskId);
+        builder.HasIndex(log => log.EventId);
     }
 }
 
@@ -80,6 +81,7 @@ internal sealed class BlockerConfiguration : IEntityTypeConfiguration<Blocker>
         builder.Property(blocker => blocker.Description).HasMaxLength(2000);
         builder.Property(blocker => blocker.Resolution).HasMaxLength(2000);
         builder.Property(blocker => blocker.Status).HasMaxLength(10);
+        builder.Property(blocker => blocker.Severity).HasMaxLength(10);
         builder.HasIndex(blocker => blocker.TaskId);
     }
 }
@@ -138,6 +140,7 @@ internal sealed class CompanyEventConfiguration : IEntityTypeConfiguration<Compa
         builder.Property(entry => entry.Title).HasMaxLength(150);
         builder.Property(entry => entry.Description).HasMaxLength(2000);
         builder.Property(entry => entry.Location).HasMaxLength(200);
+        builder.Property(entry => entry.EventType).HasMaxLength(20);
         builder.Property(entry => entry.Status).HasMaxLength(10);
     }
 }
@@ -148,5 +151,33 @@ internal sealed class EventRegistrationConfiguration : IEntityTypeConfiguration<
     {
         builder.Common("EventRegistrations");
         builder.HasIndex(entry => new { entry.EventId, entry.EmployeeId });
+    }
+}
+
+internal sealed class EmailMessageConfiguration : IEntityTypeConfiguration<EmailMessage>
+{
+    public void Configure(EntityTypeBuilder<EmailMessage> builder)
+    {
+        builder.ToTable("EmailMessages");
+        builder.HasKey(entry => entry.Id);
+        builder.Property(entry => entry.Id).ValueGeneratedNever();
+        builder.Property(entry => entry.ToAddress).HasMaxLength(254);
+        builder.Property(entry => entry.Subject).HasMaxLength(250);
+        builder.Property(entry => entry.Body).HasColumnType("text");
+        builder.Property(entry => entry.LastError).HasMaxLength(500);
+        builder.HasIndex(entry => new { entry.SentUtc, entry.NextAttemptUtc });
+    }
+}
+
+internal sealed class PasswordResetTokenConfiguration : IEntityTypeConfiguration<PasswordResetToken>
+{
+    public void Configure(EntityTypeBuilder<PasswordResetToken> builder)
+    {
+        builder.ToTable("PasswordResetTokens");
+        builder.HasKey(entry => entry.Id);
+        builder.Property(entry => entry.Id).ValueGeneratedNever();
+        builder.Property(entry => entry.TokenHash).HasMaxLength(128);
+        builder.HasIndex(entry => entry.TokenHash).IsUnique();
+        builder.HasIndex(entry => entry.EmployeeId);
     }
 }

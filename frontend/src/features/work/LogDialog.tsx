@@ -6,7 +6,8 @@ import { EntityDialog, toBody, type Values } from './kit';
 export interface Log {
   id: string;
   workDate: string;
-  projectId: string;
+  projectId: string | null;
+  eventId: string | null;
   projectName: string;
   taskId: string | null;
   taskKey: string | null;
@@ -35,7 +36,7 @@ function fieldsFor(projects: Option[], tasks: Option[], activities: Option[]): F
 
 const valuesOf = (log: Log): Values => ({
   workDate: log.workDate,
-  projectId: log.projectId,
+  projectId: log.projectId ?? '',
   taskId: log.taskId ?? '',
   activityTypeId: log.activityTypeId,
   minutes: String(log.minutes),
@@ -50,10 +51,11 @@ const saveCall = (log: Log | undefined, values: Values): Call =>
 export function LogDialog(props: {
   date: string;
   log?: Log;
+  preset?: Values;
   onClose: () => void;
 }): React.JSX.Element {
   const { log } = props;
-  const [projectId, setProjectId] = useState(log?.projectId ?? '');
+  const [projectId, setProjectId] = useState(log?.projectId ?? props.preset?.['projectId'] ?? '');
   const projects = useLookup('projects');
   const tasks = useLookup('tasks', projectId, projectId !== '');
   const activities = useLookup('activityTypes');
@@ -61,7 +63,7 @@ export function LogDialog(props: {
     <EntityDialog
       title={log ? 'Edit work log' : 'Log work'}
       fields={fieldsFor(projects, tasks, activities)}
-      initial={log ? valuesOf(log) : { workDate: props.date }}
+      initial={log ? valuesOf(log) : { workDate: props.date, ...props.preset }}
       onChange={(values) => {
         setProjectId(values['projectId'] ?? '');
       }}

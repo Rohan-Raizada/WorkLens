@@ -16,6 +16,8 @@ export interface Task {
   assigneeName: string | null;
   allowedStatuses: string[];
   comments: { author: string; text: string; atUtc: string }[];
+  logs?: { workDate: string; person: string; minutes: number; note: string | null }[];
+  history?: { atUtc: string; actor: string; change: string }[];
 }
 
 export const statusLabel = (status: string): string => status.replace('_', ' ');

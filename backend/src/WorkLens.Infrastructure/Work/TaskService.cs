@@ -37,7 +37,8 @@ public sealed class TaskService(WorkLensDbContext db, ProjectAccess projects) : 
     public async Task<TaskView> GetAsync(Guid callerId, Guid taskId, CancellationToken cancellationToken = default)
     {
         var task = await FindAsync(callerId, taskId, cancellationToken);
-        return (await ViewsAsync([task], withComments: true, cancellationToken))[0];
+        var view = (await ViewsAsync([task], withComments: true, cancellationToken))[0];
+        return await TaskTrail.AddAsync(db, view, cancellationToken);
     }
 
     public async Task<TaskView> CreateAsync(Guid callerId, TaskInput input, CancellationToken cancellationToken = default)
@@ -119,6 +120,7 @@ public sealed class TaskService(WorkLensDbContext db, ProjectAccess projects) : 
             "projects" => db.Projects.Where(project => visible.Contains(project.Id)).Select(project => new { project.Id, project.Name }),
             "members" => db.Employees.Where(employee => employee.IsActive && db.ProjectMembers.Any(member => member.EmployeeId == employee.Id && member.ProjectId == projectId && member.LeftOn == null))
                 .Select(employee => new { employee.Id, Name = employee.DisplayName }),
+            "teams" => db.Teams.Where(team => team.IsActive).Select(team => new { team.Id, team.Name }),
             "people" => db.Employees.Where(employee => employee.IsActive).Select(employee => new { employee.Id, Name = employee.DisplayName }),
             "activityTypes" => db.ActivityTypes.Where(type => type.IsActive).Select(type => new { type.Id, type.Name }),
             "blockerTypes" => db.BlockerTypes.Where(type => type.IsActive).Select(type => new { type.Id, type.Name }),

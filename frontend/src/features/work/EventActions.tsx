@@ -1,6 +1,7 @@
 import { Button } from '@mui/material';
-import { eventFields, eventValues, type CompanyEvent } from './events';
-import { ActButton, AskButton, toBody } from './kit';
+import { EventForm } from './EventForm';
+import type { CompanyEvent } from './events';
+import { ActButton } from './kit';
 
 export interface EventRights {
   canManage: boolean;
@@ -10,12 +11,7 @@ export interface EventRights {
 function Manage({ event }: { event: CompanyEvent }): React.JSX.Element {
   return (
     <>
-      <AskButton
-        label="Edit"
-        fields={eventFields}
-        initial={eventValues(event)}
-        call={(values) => ({ path: `/events/${event.id}`, method: 'PUT', body: toBody(values) })}
-      />
+      <EventForm event={event} />
       <ActButton
         label="Cancel event"
         call={{ path: `/events/${event.id}/cancel`, method: 'POST' }}
@@ -32,7 +28,7 @@ export function EventActions(
   const join = `/events/${event.id}/register?join=${String(!event.isRegistered)}`;
   return (
     <>
-      {isScheduled && (
+      {isScheduled && !(event.mandatory && event.isRegistered) && (
         <ActButton
           label={event.isRegistered ? 'Leave event' : 'Register'}
           call={{ path: join, method: 'POST' }}

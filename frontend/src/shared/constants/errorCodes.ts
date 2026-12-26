@@ -82,5 +82,9 @@ export const ErrorCodes = {
   LeaveBalanceTooLow: 'LEAVE_BALANCE_TOO_LOW',
   TimesheetLocked: 'TIMESHEET_LOCKED',
   EventFull: 'EVENT_FULL',
+  EventMandatory: 'EVENT_MANDATORY',
+  WorklogDailyLimit: 'WORKLOG_DAILY_LIMIT_EXCEEDED',
+  WorklogEditWindow: 'WORKLOG_EDIT_WINDOW_CLOSED',
+  ResetLinkInvalid: 'AUTH_RESET_LINK_INVALID',
   ResourceNotFound: 'RESOURCE_NOT_FOUND',
 } as const;

@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
+using WorkLens.Application.Authentication;
 using WorkLens.Application.Work;
+using WorkLens.Infrastructure.Authentication;
 using WorkLens.Infrastructure.Email;
 using WorkLens.Infrastructure.Work;
 
@@ -11,6 +13,7 @@ internal static class WorkServiceExtensions
     {
         services.AddScoped<ITaskService, TaskService>();
         services.AddScoped<WorkingDays>();
+        services.AddScoped<WorkLogRules>();
         services.AddScoped<IWorkLogService, WorkLogService>();
         services.AddScoped<IBlockerService, BlockerService>();
         services.AddScoped<INotificationService, NotificationService>();
@@ -22,7 +25,12 @@ internal static class WorkServiceExtensions
         services.AddScoped<IOverviewService, OverviewService>();
         services.AddScoped<IImportService, ImportService>();
         services.Configure<EmailOptions>(configuration.GetSection(EmailOptions.Section));
+        services.AddScoped<EmailOutbox>();
+        services.AddScoped<IPasswordResetService, PasswordResetService>();
         services.AddHostedService<NotificationMailer>();
+        services.AddScoped<ReminderService>();
+        services.AddHostedService<ReminderJob>();
+        services.AddScoped<IInsightService, InsightService>();
         services.Configure<MvcOptions>(options => options.Filters.Add<FeatureGateFilter>());
         return services;
     }

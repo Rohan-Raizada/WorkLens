@@ -38,7 +38,8 @@ public sealed class WorkLog : AuditableEntityBase
 {
     public required Guid EmployeeId { get; init; }
     public required DateOnly WorkDate { get; set; }
-    public required Guid ProjectId { get; set; }
+    public Guid? ProjectId { get; set; }
+    public Guid? EventId { get; init; }
     public Guid? TaskId { get; set; }
     public required Guid ActivityTypeId { get; set; }
     public required int Minutes { get; set; }
@@ -52,6 +53,8 @@ public sealed class Blocker : AuditableEntityBase
     public required string Description { get; init; }
     public required Guid RaisedById { get; init; }
     public Guid? OwnerId { get; set; }
+    public string Severity { get; set; } = "MEDIUM";
+    public DateTime? EscalatedUtc { get; set; }
     public required string Status { get; set; }
     public string? Resolution { get; set; }
     public DateTime? ResolvedUtc { get; set; }
