@@ -32,6 +32,10 @@ public sealed class WorkLensDbContext(DbContextOptions<WorkLensDbContext> option
 
     public DbSet<BlockerType> BlockerTypes => Set<BlockerType>();
 
+    public DbSet<Holiday> Holidays => Set<Holiday>();
+
+    public DbSet<OfficeWeekOff> OfficeWeekOffs => Set<OfficeWeekOff>();
+
     public DbSet<Employee> Employees => Set<Employee>();
 
     public DbSet<EmployeeRole> EmployeeRoles => Set<EmployeeRole>();

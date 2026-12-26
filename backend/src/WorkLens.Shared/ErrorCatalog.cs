@@ -82,7 +82,7 @@ public static class ErrorCatalog
             new() { Code = ErrorCodes.EmpHasActiveReports, HttpStatus = StatusConflict, Title = "Has direct reports", TypeSlug = "emp-has-active-reports", Detail = "Give their reports another manager first." },
         ];
 
-        return items.Concat(ConfigurationEntries()).Concat(ProjectEntries()).ToDictionary(entry => entry.Code, StringComparer.Ordinal);
+        return items.Concat(ConfigurationEntries()).Concat(ProjectEntries()).Concat(CalendarEntries()).ToDictionary(entry => entry.Code, StringComparer.Ordinal);
     }
 
     private static ErrorCatalogEntry[] ProjectEntries() =>
@@ -97,6 +97,18 @@ public static class ErrorCatalog
         new() { Code = ErrorCodes.PrjMemberInvalid, HttpStatus = StatusBadRequest, Title = "Member not allowed", TypeSlug = "prj-member-invalid", Detail = "Choose active employees, at most 50 at a time." },
         new() { Code = ErrorCodes.PrjMemberLimit, HttpStatus = StatusBadRequest, Title = "Project is full", TypeSlug = "prj-member-limit", Detail = "A project has at most 200 members." },
         new() { Code = ErrorCodes.PrjOwnerRemoval, HttpStatus = StatusConflict, Title = "Owner cannot be removed", TypeSlug = "prj-owner-removal", Detail = "Hand the project to another owner first." },
+    ];
+
+    private static ErrorCatalogEntry[] CalendarEntries() =>
+    [
+        new() { Code = ErrorCodes.WeekOffInvalid, HttpStatus = StatusUnprocessableEntity, Title = "Week-offs are invalid", TypeSlug = "weekoff-invalid", Detail = "Choose one to three different days." },
+        new() { Code = ErrorCodes.SettingEffectiveDateInPast, HttpStatus = StatusUnprocessableEntity, Title = "Date is in the past", TypeSlug = "setting-effective-date-in-past", Detail = "The change cannot start before this week." },
+        new() { Code = ErrorCodes.HolidayDuplicateDate, HttpStatus = StatusConflict, Title = "Date already used", TypeSlug = "holiday-duplicate-date", Detail = "This office already has a holiday on that date." },
+        new() { Code = ErrorCodes.HolidayDateOutOfYear, HttpStatus = StatusUnprocessableEntity, Title = "Date is outside the year", TypeSlug = "holiday-date-out-of-year", Detail = "Pick a date in the selected year." },
+        new() { Code = ErrorCodes.HolidayNameInvalid, HttpStatus = StatusUnprocessableEntity, Title = "Name is invalid", TypeSlug = "holiday-name-invalid", Detail = "Use 2 to 100 characters." },
+        new() { Code = ErrorCodes.HolidayYearInvalid, HttpStatus = StatusBadRequest, Title = "Year is invalid", TypeSlug = "holiday-year-invalid", Detail = "Choose a year from 2000 to 2100." },
+        new() { Code = ErrorCodes.HolidayTooOld, HttpStatus = StatusUnprocessableEntity, Title = "Holiday is too old", TypeSlug = "holiday-too-old", Detail = "Holidays more than a year old cannot be changed." },
+        new() { Code = ErrorCodes.OfficeInactive, HttpStatus = StatusUnprocessableEntity, Title = "Office is inactive", TypeSlug = "office-inactive", Detail = "Choose an active office." },
     ];
 
     private static ErrorCatalogEntry[] ConfigurationEntries() =>

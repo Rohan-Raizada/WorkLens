@@ -78,6 +78,14 @@ public static class ErrorCodes
     public const string LeaveTypeCompOffExists = "LEAVE_TYPE_COMP_OFF_EXISTS";
     public const string BlockerTypeCodeExists = "BLOCKER_TYPE_CODE_EXISTS";
     public const string ReorderSetMismatch = "REORDER_SET_MISMATCH";
+    public const string WeekOffInvalid = "WEEKOFF_INVALID";
+    public const string SettingEffectiveDateInPast = "SETTING_EFFECTIVE_DATE_IN_PAST";
+    public const string HolidayDuplicateDate = "HOLIDAY_DUPLICATE_DATE";
+    public const string HolidayDateOutOfYear = "HOLIDAY_DATE_OUT_OF_YEAR";
+    public const string HolidayNameInvalid = "HOLIDAY_NAME_INVALID";
+    public const string HolidayYearInvalid = "HOLIDAY_YEAR_INVALID";
+    public const string HolidayTooOld = "HOLIDAY_TOO_OLD";
+    public const string OfficeInactive = "OFFICE_INACTIVE";
     public const string RoleNotFound = "ROLE_NOT_FOUND";
     public const string RoleNameDuplicate = "ROLE_NAME_DUPLICATE";
     public const string RolePermissionsRequired = "ROLE_PERMISSIONS_REQUIRED";
