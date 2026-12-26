@@ -16,6 +16,7 @@ export const ApiRoutes = {
   LeaveTypes: '/leave-types',
   BlockerTypes: '/blocker-types',
   Holidays: '/holidays',
+  Teams: '/teams',
   Settings: '/settings',
   Projects: '/projects',
 } as const;

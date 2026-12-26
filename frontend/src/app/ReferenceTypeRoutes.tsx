@@ -4,6 +4,8 @@ import { useAuth } from '@/features/auth/AuthContext';
 import { BlockerTypesPage } from '@/features/blockerTypes/BlockerTypesPage';
 import { HolidaysPage } from '@/features/holidays/HolidaysPage';
 import { LeaveTypesPage } from '@/features/leaveTypes/LeaveTypesPage';
+import { TeamPage } from '@/features/teams/TeamPage';
+import { TeamsPage } from '@/features/teams/TeamsPage';
 import { Permissions } from '@/shared/constants/permissions';
 
 function useHolds(permission: string): boolean {
@@ -22,4 +24,12 @@ export function BlockerTypeListRoute(): React.JSX.Element {
 
 export function HolidayListRoute(): React.JSX.Element {
   return useHolds(Permissions.HolidaysManage) ? <HolidaysPage /> : <ForbiddenPage />;
+}
+
+export function TeamListRoute(): React.JSX.Element {
+  return useHolds(Permissions.TeamsManage) ? <TeamsPage /> : <ForbiddenPage />;
+}
+
+export function TeamDetailRoute(): React.JSX.Element {
+  return useHolds(Permissions.TeamsManage) ? <TeamPage /> : <ForbiddenPage />;
 }
