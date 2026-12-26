@@ -15,10 +15,14 @@ interface ImportResult {
   problem: string | null;
 }
 
+/** The server sends an error code, or a sentence of its own. */
+const problemText = (problem: string): string =>
+  /^[A-Z_]+$/.test(problem) ? errorMessageFor(problem) : problem;
+
 const columns: Column<ImportResult>[] = [
   ['Line', (row) => row.line],
   ['Email', (row) => row.email],
-  ['Result', (row) => (row.created ? 'Created' : row.problem)],
+  ['Result', (row) => (row.created ? 'Created' : problemText(row.problem ?? ''))],
   ['Temporary password', (row) => row.temporaryPassword],
 ];
 
@@ -33,7 +37,7 @@ function Source(props: { text: string; onChange: (text: string) => void }): Reac
         <input hidden type="file" accept=".csv,text/csv" onChange={pick} />
       </Button>
       <TextField
-        label="CSV: first name, last name, email, joining date (yyyy-MM-dd), role"
+        label="CSV: first name, last name, email, joining date (yyyy-MM-dd), role, office (optional)"
         multiline
         minRows={6}
         value={props.text}
@@ -57,7 +61,7 @@ function Results({ rows }: { rows: ImportResult[] }): React.JSX.Element {
 }
 
 export function ImportPage(): React.JSX.Element {
-  const [text, setText] = useState('firstName,lastName,email,joiningDate,role\n');
+  const [text, setText] = useState('firstName,lastName,email,joiningDate,role,office\n');
   const run = useMutation({
     mutationFn: () =>
       apiRequest<ImportResult[]>('/employee-imports', { method: 'POST', body: { text } }),

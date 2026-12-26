@@ -38,7 +38,7 @@ export function EventActions(
           call={{ path: join, method: 'POST' }}
         />
       )}
-      {props.canMark && (
+      {props.canMark && event.status !== 'CANCELLED' && (
         <Button
           size="small"
           onClick={() => {

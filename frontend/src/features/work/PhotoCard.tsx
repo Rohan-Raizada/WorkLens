@@ -1,24 +1,9 @@
 import { Alert, Avatar, Button, Stack, Typography } from '@mui/material';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiBlob, apiRequest } from '@/shared/api/apiClient';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { apiRequest } from '@/shared/api/apiClient';
 import { errorCodeOf } from '@/shared/api/ApiError';
 import { errorMessageFor } from '@/shared/constants/messages';
-
-/** The picture as a data address, so there is nothing to release afterwards. */
-async function loadPhoto(employeeId: string): Promise<string> {
-  const blob = await apiBlob(`/photos/${employeeId}`);
-  if (blob.size === 0) return '';
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      resolve(typeof reader.result === 'string' ? reader.result : '');
-    };
-    reader.onerror = () => {
-      reject(new Error('The photo could not be read.'));
-    };
-    reader.readAsDataURL(blob);
-  });
-}
+import { photoKey, usePhoto } from './usePhoto';
 
 function send(file: File | null): Promise<unknown> {
   if (file === null) return apiRequest('/photos/me', { method: 'DELETE' });
@@ -57,8 +42,8 @@ function Controls(props: {
 
 export function PhotoCard({ employeeId }: { employeeId: string }): React.JSX.Element {
   const queries = useQueryClient();
-  const key = ['photo', employeeId];
-  const photo = useQuery({ queryKey: key, queryFn: () => loadPhoto(employeeId) });
+  const key = photoKey(employeeId);
+  const url = usePhoto(employeeId);
   const change = useMutation({
     mutationFn: send,
     onSuccess: () => queries.invalidateQueries({ queryKey: key }),
@@ -66,7 +51,7 @@ export function PhotoCard({ employeeId }: { employeeId: string }): React.JSX.Ele
   return (
     <Stack spacing={1} sx={{ mt: 3 }}>
       <Typography variant="h6">Photo</Typography>
-      <Controls url={photo.data ?? ''} onChange={change.mutate} />
+      <Controls url={url} onChange={change.mutate} />
       <Typography variant="caption">
         PNG, JPEG or WebP, up to 2 MB, at least 128 pixels wide and tall.
       </Typography>

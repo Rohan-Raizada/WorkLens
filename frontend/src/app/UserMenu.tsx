@@ -13,6 +13,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '@/features/auth/AuthContext';
 import type { CurrentUser } from '@/features/auth/authTypes';
+import { usePhoto } from '@/features/work/usePhoto';
 import { ProfileMessages } from '@/shared/constants/profileMessages';
 import { AppRoutes } from '@/shared/constants/appRoutes';
 import { Messages } from '@/shared/constants/messages';
@@ -69,13 +70,18 @@ function AccountMenu({ user, anchor, onClose }: MenuProps): React.JSX.Element {
 
 const avatarStyle = { width: 32, height: 32, bgcolor: 'primary.main', fontSize: 'small' } as const;
 
-export function UserMenu({ user }: { user: CurrentUser }): React.JSX.Element {
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const avatar = (
-    <Avatar aria-hidden sx={avatarStyle}>
+function UserAvatar({ user }: { user: CurrentUser }): React.JSX.Element {
+  const photo = usePhoto(user.id);
+  return (
+    <Avatar aria-hidden sx={avatarStyle} {...(photo ? { src: photo } : {})}>
       {initialsOf(user.displayName)}
     </Avatar>
   );
+}
+
+export function UserMenu({ user }: { user: CurrentUser }): React.JSX.Element {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const avatar = <UserAvatar user={user} />;
 
   return (
     <>
