@@ -26,6 +26,11 @@ internal sealed class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
             .HasForeignKey(employee => employee.OfficeId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        builder.HasOne<Team>()
+            .WithMany()
+            .HasForeignKey(employee => employee.TeamId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.HasUniqueIndexAmongActive(nameof(Employee.Email));
         builder.HasUniqueIndexAmongActive(nameof(Employee.EmployeeCode));
     }

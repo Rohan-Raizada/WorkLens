@@ -15,6 +15,9 @@ public sealed class Employee : AuditableEntityBase
 
     public Office? Office { get; set; }
 
+    /// <summary>The one team the employee belongs to.</summary>
+    public Guid? TeamId { get; set; }
+
     public required string PasswordHash { get; set; }
 
     public bool MustChangePassword { get; set; } = true;

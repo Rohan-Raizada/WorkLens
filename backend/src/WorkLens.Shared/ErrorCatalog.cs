@@ -82,7 +82,7 @@ public static class ErrorCatalog
             new() { Code = ErrorCodes.EmpHasActiveReports, HttpStatus = StatusConflict, Title = "Has direct reports", TypeSlug = "emp-has-active-reports", Detail = "Give their reports another manager first." },
         ];
 
-        return items.Concat(ConfigurationEntries()).Concat(ProjectEntries()).Concat(CalendarEntries()).ToDictionary(entry => entry.Code, StringComparer.Ordinal);
+        return items.Concat(ConfigurationEntries()).Concat(ProjectEntries()).Concat(CalendarEntries()).Concat(TeamEntries()).ToDictionary(entry => entry.Code, StringComparer.Ordinal);
     }
 
     private static ErrorCatalogEntry[] ProjectEntries() =>
@@ -97,6 +97,15 @@ public static class ErrorCatalog
         new() { Code = ErrorCodes.PrjMemberInvalid, HttpStatus = StatusBadRequest, Title = "Member not allowed", TypeSlug = "prj-member-invalid", Detail = "Choose active employees, at most 50 at a time." },
         new() { Code = ErrorCodes.PrjMemberLimit, HttpStatus = StatusBadRequest, Title = "Project is full", TypeSlug = "prj-member-limit", Detail = "A project has at most 200 members." },
         new() { Code = ErrorCodes.PrjOwnerRemoval, HttpStatus = StatusConflict, Title = "Owner cannot be removed", TypeSlug = "prj-owner-removal", Detail = "Hand the project to another owner first." },
+    ];
+
+    private static ErrorCatalogEntry[] TeamEntries() =>
+    [
+        new() { Code = ErrorCodes.TeamNameDuplicate, HttpStatus = StatusConflict, Title = "Name already used", TypeSlug = "team-name-duplicate", Detail = "Another team has that name." },
+        new() { Code = ErrorCodes.TeamLeadInvalid, HttpStatus = StatusBadRequest, Title = "Lead is invalid", TypeSlug = "team-lead-invalid", Detail = "The lead must be an active employee of an active team." },
+        new() { Code = ErrorCodes.TeamHasMembers, HttpStatus = StatusConflict, Title = "Team has members", TypeSlug = "team-has-members", Detail = "Remove the members before deactivating the team." },
+        new() { Code = ErrorCodes.TeamMemberInvalid, HttpStatus = StatusBadRequest, Title = "Member is invalid", TypeSlug = "team-member-invalid", Detail = "Only active employees can join a team." },
+        new() { Code = ErrorCodes.EmpTeamInvalid, HttpStatus = StatusBadRequest, Title = "Team is invalid", TypeSlug = "emp-team-invalid", Detail = "Choose an active team." },
     ];
 
     private static ErrorCatalogEntry[] CalendarEntries() =>

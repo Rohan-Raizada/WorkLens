@@ -15,6 +15,7 @@ using WorkLens.Application.Offices;
 using WorkLens.Application.Projects;
 using WorkLens.Application.Roles;
 using WorkLens.Application.Settings;
+using WorkLens.Application.Teams;
 using WorkLens.Infrastructure.ActivityTypes;
 using WorkLens.Infrastructure.Authentication;
 using WorkLens.Infrastructure.BlockerTypes;
@@ -26,6 +27,7 @@ using WorkLens.Infrastructure.Offices;
 using WorkLens.Infrastructure.Projects;
 using WorkLens.Infrastructure.Roles;
 using WorkLens.Infrastructure.Settings;
+using WorkLens.Infrastructure.Teams;
 
 namespace WorkLens.Api.Authentication;
 
@@ -63,6 +65,8 @@ public static class AuthenticationServiceExtensions
         services.AddScoped<IBlockerTypeService, BlockerTypeService>();
         services.AddScoped<IWeekOffService, WeekOffService>();
         services.AddScoped<IHolidayService, HolidayService>();
+        services.AddScoped<ITeamService, TeamService>();
+        services.AddScoped<ITeamMemberService, TeamMemberService>();
         services.AddScoped<ProjectAccess>();
         services.AddScoped<IProjectService, ProjectService>();
         services.AddScoped<IProjectMemberService, ProjectMemberService>();

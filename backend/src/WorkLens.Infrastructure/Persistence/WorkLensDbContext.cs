@@ -36,6 +36,8 @@ public sealed class WorkLensDbContext(DbContextOptions<WorkLensDbContext> option
 
     public DbSet<OfficeWeekOff> OfficeWeekOffs => Set<OfficeWeekOff>();
 
+    public DbSet<Team> Teams => Set<Team>();
+
     public DbSet<Employee> Employees => Set<Employee>();
 
     public DbSet<EmployeeRole> EmployeeRoles => Set<EmployeeRole>();
