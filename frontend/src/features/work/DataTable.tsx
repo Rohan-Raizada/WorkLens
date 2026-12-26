@@ -10,6 +10,7 @@ import {
   Typography,
 } from '@mui/material';
 import { useState } from 'react';
+import { usePrinting } from './usePrinting';
 
 export type Column<T> = [string, (row: T) => React.ReactNode];
 
@@ -53,9 +54,16 @@ function Pages(props: {
   );
 }
 
+/** One page of rows on screen; all of them on paper. */
+function useShown<T>(rows: T[], page: number): T[] {
+  const isPrinting = usePrinting();
+  return isPrinting ? rows : rows.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+}
+
 export function DataTable<T>(props: Props<T>): React.JSX.Element {
   const [wanted, setPage] = useState(0);
   const page = Math.min(wanted, Math.max(0, Math.ceil(props.rows.length / PAGE_SIZE) - 1));
+  const shown = useShown(props.rows, page);
   if (props.rows.length === 0) {
     return <Typography color="text.secondary">Nothing here yet.</Typography>;
   }
@@ -71,7 +79,7 @@ export function DataTable<T>(props: Props<T>): React.JSX.Element {
           </TableRow>
         </TableHead>
         <TableBody>
-          {props.rows.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map((row, index) => (
+          {shown.map((row, index) => (
             <Row key={index} {...props} row={row} />
           ))}
         </TableBody>

@@ -31,4 +31,5 @@ export const Permissions = {
   EventsManage: 'events.manage',
   EventsAttendanceMark: 'events.attendance.mark',
   ReportsExport: 'reports.export',
+  TimesheetsUnlock: 'timesheets.unlock',
 } as const;

@@ -11,6 +11,9 @@ public sealed class EmailOutbox(WorkLensDbContext db, IOptions<EmailOptions> opt
     public const int MaxAttempts = 6;
     private const int Batch = 20;
 
+    // Older notifications stay in the app; switching mail on must not send months of them.
+    private static readonly TimeSpan MailableFor = TimeSpan.FromDays(1);
+
     /// <summary>Adds a mail to the current unit of work; the caller saves.</summary>
     public void Add(string toAddress, string subject, string body)
     {
@@ -21,6 +24,9 @@ public sealed class EmailOutbox(WorkLensDbContext db, IOptions<EmailOptions> opt
 
     public async Task QueueNotificationsAsync(CancellationToken cancellationToken = default)
     {
+        var since = clock.GetUtcNow().UtcDateTime - MailableFor;
+        await db.Set<Notification>().Where(entry => entry.EmailedUtc == null && entry.CreatedUtc < since)
+            .ExecuteUpdateAsync(update => update.SetProperty(entry => entry.EmailedUtc, clock.GetUtcNow().UtcDateTime), cancellationToken);
         var pending = await db.Set<Notification>().Where(entry => entry.EmailedUtc == null)
             .OrderBy(entry => entry.CreatedUtc).Take(Batch).ToListAsync(cancellationToken);
         foreach (var entry in pending)

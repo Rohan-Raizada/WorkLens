@@ -1,5 +1,6 @@
 import { Chip, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
+import { Corrections, RequestCorrection } from './Corrections';
 import { hours, today, useApi } from './data';
 import { Input } from './Input';
 import { ActButton, Loaded, Page } from './kit';
@@ -16,6 +17,7 @@ function Week({ sheet, date }: { sheet: Sheet; date: string }): React.JSX.Elemen
       </Typography>
       <Chip label={sheet.status} />
       {sheet.comment !== null && <Typography color="text.secondary">{sheet.comment}</Typography>}
+      {sheet.status === 'APPROVED' && sheet.id !== null && <RequestCorrection sheetId={sheet.id} />}
       {canSubmit && (
         <ActButton
           label="Submit for approval"
@@ -26,7 +28,12 @@ function Week({ sheet, date }: { sheet: Sheet; date: string }): React.JSX.Elemen
   );
 }
 
-export function TimesheetsPage({ canApprove }: { canApprove: boolean }): React.JSX.Element {
+interface Rights {
+  canApprove: boolean;
+  canUnlock: boolean;
+}
+
+export function TimesheetsPage({ canApprove, canUnlock }: Rights): React.JSX.Element {
   const [date, setDate] = useState(today());
   const week = useApi<Sheet>(`/timesheets?date=${date}`, date !== '');
   return (
@@ -35,6 +42,8 @@ export function TimesheetsPage({ canApprove }: { canApprove: boolean }): React.J
         <Input field={dateField} value={date} onChange={setDate} />
       </Stack>
       <Loaded query={week}>{(sheet) => <Week sheet={sheet} date={date} />}</Loaded>
+      <Corrections isTeam={false} />
+      {canUnlock && <Corrections isTeam />}
       {canApprove && (
         <>
           <Typography variant="h6">Team</Typography>

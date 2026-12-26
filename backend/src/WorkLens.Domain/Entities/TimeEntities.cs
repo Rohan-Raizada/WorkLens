@@ -58,3 +58,14 @@ public sealed class EventRegistration : AuditableEntityBase
     public required Guid EmployeeId { get; init; }
     public bool Attended { get; set; }
 }
+
+public sealed class TimesheetCorrection : AuditableEntityBase
+{
+    public required Guid TimesheetId { get; init; }
+    public required Guid RequestedById { get; init; }
+    public required string Reason { get; init; }
+    public required string Changes { get; init; }
+    public required string Status { get; set; }
+    public Guid? DecidedById { get; set; }
+    public string? Comment { get; set; }
+}

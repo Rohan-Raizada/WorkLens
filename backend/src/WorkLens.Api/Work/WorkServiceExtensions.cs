@@ -31,6 +31,8 @@ internal static class WorkServiceExtensions
         services.AddScoped<ReminderService>();
         services.AddHostedService<ReminderJob>();
         services.AddScoped<IInsightService, InsightService>();
+        services.AddScoped<IReviewPackService, ReviewPackService>();
+        services.AddScoped<ICorrectionService, CorrectionService>();
         services.Configure<MvcOptions>(options => options.Filters.Add<FeatureGateFilter>());
         return services;
     }
