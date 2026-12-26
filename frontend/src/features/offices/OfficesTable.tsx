@@ -1,4 +1,4 @@
-import { Block, Edit } from '@mui/icons-material';
+import { Block, Edit, EventBusy } from '@mui/icons-material';
 import {
   Chip,
   IconButton,
@@ -12,12 +12,14 @@ import {
   Tooltip,
 } from '@mui/material';
 import type { Office } from '@/features/offices/officesApi';
+import { CalendarMessages } from '@/shared/constants/calendarMessages';
 import { OfficeMessages } from '@/shared/constants/officeMessages';
 
 interface TableProps {
   offices: Office[];
   onEdit: (office: Office) => void;
   onDeactivate: (office: Office) => void;
+  onWeekOffs: (office: Office) => void;
 }
 
 function Action(props: {
@@ -43,6 +45,13 @@ function RowActions(props: TableProps & { office: Office }): React.JSX.Element {
         icon={<Edit />}
         onClick={() => {
           props.onEdit(office);
+        }}
+      />
+      <Action
+        label={CalendarMessages.weekOffsFor(office.name)}
+        icon={<EventBusy />}
+        onClick={() => {
+          props.onWeekOffs(office);
         }}
       />
       {office.isActive && (
