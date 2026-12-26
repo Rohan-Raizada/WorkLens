@@ -11,6 +11,8 @@ export const ProfileMessages = {
   email: 'Email',
   team: 'Team',
   manager: 'Manager',
+  passwordPending: 'New password due',
+  noTeam: 'No team',
   office: 'Office',
   roles: 'Roles',
   joined: 'Joined',

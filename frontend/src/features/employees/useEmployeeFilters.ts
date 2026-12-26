@@ -5,6 +5,7 @@ export interface EmployeeFilterValues {
   teamId: string;
   roleId: string;
   status: string;
+  sort: string;
 }
 
 export interface EmployeeFilterState {
@@ -38,6 +39,7 @@ export function useEmployeeFilters(): EmployeeFilterState {
       teamId: read('teamId'),
       roleId: read('roleId'),
       status: read('status'),
+      sort: read('sort'),
     },
     page: Number(read('page')) || 1,
     change: (change) => {

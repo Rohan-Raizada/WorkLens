@@ -47,8 +47,8 @@ describe('employees', () => {
     expect(within(row).getByText('Developer')).toBeInTheDocument();
   });
 
-  it('refuses the screen without employees.manage', async () => {
-    fakeApi(sessionOf(aUser({ permissions: ['employees.view'] })));
+  it('refuses the screen without access to the directory', async () => {
+    fakeApi(sessionOf(aUser({ permissions: [] })));
     renderAppAt('/employees');
 
     expect(await screen.findByRole('heading', { name: 'Access denied' })).toBeInTheDocument();

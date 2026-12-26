@@ -1,6 +1,10 @@
 import { Stack } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { listRoleOptions, listTeamOptions } from '@/features/employees/employeesApi';
+import {
+  listRoleOptions,
+  listTeamOptions,
+  type RoleOption,
+} from '@/features/employees/employeesApi';
 import { FilterSelect } from '@/features/employees/FilterSelect';
 import { SearchField } from '@/features/employees/SearchField';
 import type { EmployeeFilterState } from '@/features/employees/useEmployeeFilters';
@@ -18,10 +22,20 @@ const statusOptions = Object.entries(ProfileMessages.statuses).map(([value, labe
   label,
 }));
 
-function TeamAndRole({ state }: { state: EmployeeFilterState }): React.JSX.Element {
+interface FilterProps {
+  state: EmployeeFilterState;
+  canManage: boolean;
+}
+
+/** Listing roles needs the permission to manage accounts. */
+function useRoleOptions(enabled: boolean): ReturnType<typeof useQuery<RoleOption[]>> {
+  return useQuery({ queryKey: ['roleOptions'], queryFn: listRoleOptions, enabled });
+}
+
+function TeamAndRole({ state, canManage }: FilterProps): React.JSX.Element {
   const { filters, change } = state;
   const teams = useQuery({ queryKey: ['teamOptions'], queryFn: listTeamOptions });
-  const roles = useQuery({ queryKey: ['roleOptions'], queryFn: listRoleOptions });
+  const roles = useRoleOptions(canManage);
   return (
     <>
       <FilterSelect
@@ -32,19 +46,21 @@ function TeamAndRole({ state }: { state: EmployeeFilterState }): React.JSX.Eleme
           change({ teamId });
         }}
       />
-      <FilterSelect
-        label={ProfileMessages.role}
-        value={filters.roleId}
-        options={toOptions(roles.data)}
-        onChange={(roleId) => {
-          change({ roleId });
-        }}
-      />
+      {canManage && (
+        <FilterSelect
+          label={ProfileMessages.role}
+          value={filters.roleId}
+          options={toOptions(roles.data)}
+          onChange={(roleId) => {
+            change({ roleId });
+          }}
+        />
+      )}
     </>
   );
 }
 
-export function EmployeeFilters({ state }: { state: EmployeeFilterState }): React.JSX.Element {
+export function EmployeeFilters({ state, canManage }: FilterProps): React.JSX.Element {
   const { filters, change } = state;
   return (
     <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap' }}>
@@ -54,7 +70,7 @@ export function EmployeeFilters({ state }: { state: EmployeeFilterState }): Reac
           change({ q });
         }}
       />
-      <TeamAndRole state={state} />
+      <TeamAndRole state={state} canManage={canManage} />
       <FilterSelect
         label={ProfileMessages.status}
         value={filters.status || 'ACTIVE'}

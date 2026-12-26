@@ -11,6 +11,8 @@ export interface EmployeeSummary {
   roles: string[];
   isActive: boolean;
   teamName?: string | null;
+  managerName?: string | null;
+  passwordChangePending?: boolean;
 }
 
 export interface EmployeePage {
@@ -30,6 +32,7 @@ export interface NewEmployee {
   joiningDate: string;
   roleIds: string[];
   officeId: string | null;
+  teamId?: string | null;
 }
 
 export interface Credential {
