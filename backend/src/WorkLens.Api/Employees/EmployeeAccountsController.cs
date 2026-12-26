@@ -10,16 +10,26 @@ namespace WorkLens.Api.Employees;
 /// <summary>One account (EMP-03). A change needs the version from the ETag in If-Match.</summary>
 [ApiController]
 [Route("api/v1/employees/{employeeId:guid}")]
-[HasPermission(PermissionCatalog.EmployeesManage)]
 public sealed class EmployeeAccountsController(
     IEmployeeLifecycleService employees,
+    IEmployeeScope scope,
     ICurrentUserContext currentUser) : ControllerBase
 {
     [HttpGet]
-    public async Task<IActionResult> GetAsync(Guid employeeId, CancellationToken cancellationToken) =>
-        WithVersion(await employees.GetAsync(employeeId, cancellationToken));
+    [HasPermission(PermissionCatalog.EmployeesView)]
+    public async Task<IActionResult> GetAsync(Guid employeeId, CancellationToken cancellationToken)
+    {
+        var visible = await scope.VisibleIdsAsync(CallerId(), cancellationToken);
+        if (visible is not null && !visible.Contains(employeeId))
+        {
+            throw new DomainException(ErrorCodes.ResourceNotFound);
+        }
+
+        return WithVersion(await employees.GetAsync(employeeId, cancellationToken));
+    }
 
     [HttpPut]
+    [HasPermission(PermissionCatalog.EmployeesManage)]
     public async Task<IActionResult> UpdateAsync(
         Guid employeeId,
         [FromBody] EmployeeChanges changes,
@@ -28,6 +38,7 @@ public sealed class EmployeeAccountsController(
             CallerId(), employeeId, RequiredVersion(), changes, cancellationToken));
 
     [HttpPost("deactivate")]
+    [HasPermission(PermissionCatalog.EmployeesManage)]
     public async Task<IActionResult> DeactivateAsync(Guid employeeId, CancellationToken cancellationToken)
     {
         await employees.DeactivateAsync(CallerId(), employeeId, RequiredVersion(), cancellationToken);
@@ -35,6 +46,7 @@ public sealed class EmployeeAccountsController(
     }
 
     [HttpPost("reactivate")]
+    [HasPermission(PermissionCatalog.EmployeesManage)]
     public async Task<IActionResult> ReactivateAsync(Guid employeeId, CancellationToken cancellationToken)
     {
         var credential = await employees.ReactivateAsync(CallerId(), employeeId, cancellationToken);

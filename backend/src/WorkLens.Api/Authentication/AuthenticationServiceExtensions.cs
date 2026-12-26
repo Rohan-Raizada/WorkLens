@@ -68,6 +68,7 @@ public static class AuthenticationServiceExtensions
         services.AddScoped<ITeamService, TeamService>();
         services.AddScoped<ITeamMemberService, TeamMemberService>();
         services.AddScoped<IProfileService, ProfileService>();
+        services.AddScoped<IEmployeeScope, EmployeeScope>();
         services.AddScoped<ProjectAccess>();
         services.AddScoped<IProjectService, ProjectService>();
         services.AddScoped<IProjectMemberService, ProjectMemberService>();

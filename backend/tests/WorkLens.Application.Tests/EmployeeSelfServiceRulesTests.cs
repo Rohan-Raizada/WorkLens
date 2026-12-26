@@ -20,6 +20,17 @@ public class EmployeeSelfServiceRulesTests
         (failure is null).ShouldBe(isValid);
     }
 
+    /// <summary>A directory sorts only by the listed fields.</summary>
+    [Theory]
+    [InlineData("name:desc", true)]
+    [InlineData("salary:asc", false)]
+    public void Search_ChecksTheSortField(string sort, bool isValid)
+    {
+        var failure = Record.Exception(() => EmployeeSearchRules.Validate(new EmployeeQuery { Sort = sort }));
+
+        (failure is null).ShouldBe(isValid);
+    }
+
     /// <summary>EMP-S81: a preferred name has at most 50 characters.</summary>
     [Theory]
     [Trait("Scenario", "EMP-S81")]

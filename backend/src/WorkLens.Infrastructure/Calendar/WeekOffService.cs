@@ -27,6 +27,24 @@ public sealed class WeekOffService(
         return new WeekOffSchedule([.. sets], Convert.ToBase64String(office.RowVersion));
     }
 
+    public async Task<IReadOnlyList<CalendarDay>> ResolveAsync(
+        Guid officeId,
+        DateOnly from,
+        DateOnly to,
+        CancellationToken cancellationToken = default)
+    {
+        WeekOffRules.EnsureRange(from, to);
+        var sets = (await GetAsync(officeId, cancellationToken)).Sets;
+        return
+        [
+            .. Enumerable.Range(0, to.DayNumber - from.DayNumber + 1)
+                .Select(from.AddDays)
+                .Select(date => new CalendarDay(date, WeekOffRules.IsWeekOff(
+                    sets.LastOrDefault(set => set.EffectiveFrom <= date)?.Rules ?? WeekOffRules.Default,
+                    date))),
+        ];
+    }
+
     public async Task<WeekOffSchedule> ChangeAsync(
         Guid officeId,
         string version,

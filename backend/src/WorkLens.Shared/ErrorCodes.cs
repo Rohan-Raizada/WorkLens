@@ -91,6 +91,7 @@ public static class ErrorCodes
     public const string TeamHasMembers = "TEAM_HAS_MEMBERS";
     public const string TeamMemberInvalid = "TEAM_MEMBER_INVALID";
     public const string EmpTeamInvalid = "EMP_TEAM_INVALID";
+    public const string RangeTooLarge = "RANGE_TOO_LARGE";
     public const string RoleNotFound = "ROLE_NOT_FOUND";
     public const string RoleNameDuplicate = "ROLE_NAME_DUPLICATE";
     public const string RolePermissionsRequired = "ROLE_PERMISSIONS_REQUIRED";

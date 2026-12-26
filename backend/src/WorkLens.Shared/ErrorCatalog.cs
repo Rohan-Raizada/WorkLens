@@ -110,6 +110,7 @@ public static class ErrorCatalog
 
     private static ErrorCatalogEntry[] CalendarEntries() =>
     [
+        new() { Code = ErrorCodes.RangeTooLarge, HttpStatus = StatusBadRequest, Title = "Range is too large", TypeSlug = "range-too-large", Detail = "Ask for at most 366 days." },
         new() { Code = ErrorCodes.WeekOffInvalid, HttpStatus = StatusUnprocessableEntity, Title = "Week-offs are invalid", TypeSlug = "weekoff-invalid", Detail = "Choose one to three different days." },
         new() { Code = ErrorCodes.SettingEffectiveDateInPast, HttpStatus = StatusUnprocessableEntity, Title = "Date is in the past", TypeSlug = "setting-effective-date-in-past", Detail = "The change cannot start before this week." },
         new() { Code = ErrorCodes.HolidayDuplicateDate, HttpStatus = StatusConflict, Title = "Date already used", TypeSlug = "holiday-duplicate-date", Detail = "This office already has a holiday on that date." },

@@ -8,18 +8,18 @@ using WorkLens.Shared.Paging;
 
 namespace WorkLens.Api.Employees;
 
-/// <summary>
-/// Employee accounts (EMP-02). Listing also needs employees.manage until teams exist to narrow what a
-/// view-only holder may see.
-/// </summary>
+/// <summary>Employee accounts (EMP-01, EMP-02). Viewers see only their own part of the organisation.</summary>
 [ApiController]
 [Route("api/v1/employees")]
-[HasPermission(PermissionCatalog.EmployeesManage)]
-public sealed class EmployeesController(IEmployeeService employees, ICurrentUserContext currentUser) : ControllerBase
+public sealed class EmployeesController(
+    IEmployeeService employees,
+    IEmployeeScope scope,
+    ICurrentUserContext currentUser) : ControllerBase
 {
     private const string NoStore = "no-store";
 
     [HttpGet]
+    [HasPermission(PermissionCatalog.EmployeesView)]
     public async Task<IActionResult> ListAsync(
         [FromQuery] int page = PagingLimits.DefaultPageNumber,
         [FromQuery] int pageSize = PagingLimits.DefaultPageSize,
@@ -27,13 +27,21 @@ public sealed class EmployeesController(IEmployeeService employees, ICurrentUser
         [FromQuery] Guid? teamId = null,
         [FromQuery] Guid? roleId = null,
         [FromQuery] string? status = null,
+        [FromQuery] Guid? managerId = null,
+        [FromQuery] string? sort = null,
         CancellationToken cancellationToken = default) =>
         Ok(await employees.ListAsync(
             new PageRequest { Page = page, PageSize = pageSize },
-            new EmployeeQuery(q, teamId, roleId, status),
+            new EmployeeQuery(q, teamId, roleId, status)
+            {
+                ManagerId = managerId,
+                Sort = sort,
+                VisibleIds = await scope.VisibleIdsAsync(CallerId(), cancellationToken),
+            },
             cancellationToken));
 
     [HttpPost]
+    [HasPermission(PermissionCatalog.EmployeesManage)]
     public async Task<IActionResult> CreateAsync(
         [FromBody] NewEmployeeInput input,
         CancellationToken cancellationToken)
@@ -44,6 +52,7 @@ public sealed class EmployeesController(IEmployeeService employees, ICurrentUser
     }
 
     [HttpPost("{employeeId:guid}/reset-password")]
+    [HasPermission(PermissionCatalog.EmployeesManage)]
     public async Task<IActionResult> ResetPasswordAsync(Guid employeeId, CancellationToken cancellationToken)
     {
         var reset = await employees.ResetPasswordAsync(CallerId(), employeeId, cancellationToken);

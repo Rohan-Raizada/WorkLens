@@ -8,6 +8,7 @@ public static class WeekOffRules
     private const int MaxDays = 3;
     private const int MaxOccurrence = 5;
     private const int DaysPerWeek = 7;
+    private const int MaxRangeDays = 366;
 
     /// <summary>Returns the rules with every occurrence spelled out.</summary>
     public static IReadOnlyList<WeekOffRule> Validate(IReadOnlyList<WeekOffRule>? rules)
@@ -22,6 +23,23 @@ public static class WeekOffRules
         }
 
         return [.. given.Select(rule => new WeekOffRule(rule.Day, Spelled(rule.Occurrences)))];
+    }
+
+    /// <summary>What applies to an office that has not set its own week-offs.</summary>
+    public static readonly IReadOnlyList<WeekOffRule> Default = [new("Saturday", []), new("Sunday", [])];
+
+    public static void EnsureRange(DateOnly from, DateOnly to)
+    {
+        var days = to.DayNumber - from.DayNumber;
+        if (days < 0)
+        {
+            throw DomainException.ForField(ErrorCodes.ValidationFailed, "to", ["FORMAT"]);
+        }
+
+        if (days >= MaxRangeDays)
+        {
+            throw new DomainException(ErrorCodes.RangeTooLarge);
+        }
     }
 
     public static bool IsWeekOff(IReadOnlyList<WeekOffRule> rules, DateOnly date)
