@@ -101,6 +101,11 @@ public static class ErrorCatalog
 
     private static ErrorCatalogEntry[] ConfigurationEntries() =>
     [
+        new() { Code = ErrorCodes.LeaveTypeCodeExists, HttpStatus = StatusConflict, Title = "Leave type already exists", TypeSlug = "leave-type-code-exists", Detail = "Another leave type has this code or name." },
+        new() { Code = ErrorCodes.LeaveTypeFlagsConflict, HttpStatus = StatusUnprocessableEntity, Title = "Settings do not fit", TypeSlug = "leave-type-flags-conflict", Detail = "These settings do not fit the behaviour of the leave type." },
+        new() { Code = ErrorCodes.LeaveTypeCompOffExists, HttpStatus = StatusConflict, Title = "Comp-off already exists", TypeSlug = "leave-type-comp-off-exists", Detail = "There is already an active comp-off type." },
+        new() { Code = ErrorCodes.BlockerTypeCodeExists, HttpStatus = StatusConflict, Title = "Blocker type already exists", TypeSlug = "blocker-type-code-exists", Detail = "Another blocker type has this code or name." },
+        new() { Code = ErrorCodes.ReorderSetMismatch, HttpStatus = StatusUnprocessableEntity, Title = "List is out of date", TypeSlug = "reorder-set-mismatch", Detail = "The order must name every item once. Reload and try again." },
         new() { Code = ErrorCodes.EmpOfficeInvalid, HttpStatus = StatusBadRequest, Title = "Office is invalid", TypeSlug = "emp-office-invalid", Detail = "Choose an active office." },
         new() { Code = ErrorCodes.TimezoneInvalid, HttpStatus = StatusBadRequest, Title = "Unknown time zone", TypeSlug = "timezone-invalid", Detail = "Choose a time zone from the list." },
         new() { Code = ErrorCodes.OfficeCodeExists, HttpStatus = StatusConflict, Title = "Code already used", TypeSlug = "office-code-exists", Detail = "Another office has this code." },

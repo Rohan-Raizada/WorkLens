@@ -73,6 +73,11 @@ public static class ErrorCodes
     public const string PrjInvalidTransition = "PRJ_INVALID_TRANSITION";
     public const string PrjReasonRequired = "PRJ_REASON_REQUIRED";
     public const string PrjReadOnly = "PRJ_READ_ONLY";
+    public const string LeaveTypeCodeExists = "LEAVE_TYPE_CODE_EXISTS";
+    public const string LeaveTypeFlagsConflict = "LEAVE_TYPE_FLAGS_CONFLICT";
+    public const string LeaveTypeCompOffExists = "LEAVE_TYPE_COMP_OFF_EXISTS";
+    public const string BlockerTypeCodeExists = "BLOCKER_TYPE_CODE_EXISTS";
+    public const string ReorderSetMismatch = "REORDER_SET_MISMATCH";
     public const string RoleNotFound = "ROLE_NOT_FOUND";
     public const string RoleNameDuplicate = "ROLE_NAME_DUPLICATE";
     public const string RolePermissionsRequired = "ROLE_PERMISSIONS_REQUIRED";
