@@ -1,3 +1,4 @@
+import { BlockerTypeListRoute, LeaveTypeListRoute } from '@/app/ReferenceTypeRoutes';
 import { ProjectDetailRoute, ProjectListRoute } from '@/app/ProjectRoutes';
 import { SettingsRoute } from '@/app/SettingsRoutes';
 import { ActivityTypeListRoute } from '@/app/ActivityTypeRoutes';
@@ -23,6 +24,8 @@ const builtRoutes: readonly string[] = [
   AppRoutes.Offices,
   AppRoutes.Categories,
   AppRoutes.ActivityTypes,
+  AppRoutes.LeaveTypes,
+  AppRoutes.BlockerTypes,
   AppRoutes.Settings,
   AppRoutes.Projects,
 ];
@@ -34,6 +37,8 @@ const configurationRoutes = (): React.JSX.Element => (
     <Route path={AppRoutes.Offices} element={<OfficeListRoute />} />
     <Route path={AppRoutes.Categories} element={<CategoryListRoute />} />
     <Route path={AppRoutes.ActivityTypes} element={<ActivityTypeListRoute />} />
+    <Route path={AppRoutes.LeaveTypes} element={<LeaveTypeListRoute />} />
+    <Route path={AppRoutes.BlockerTypes} element={<BlockerTypeListRoute />} />
     <Route path={AppRoutes.Settings} element={<SettingsRoute />} />
   </>
 );

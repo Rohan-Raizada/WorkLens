@@ -23,6 +23,8 @@ export const AppRoutes = {
   SetupChecklist: '/admin/setup',
   Categories: '/admin/categories',
   ActivityTypes: '/admin/activity-types',
+  LeaveTypes: '/admin/leave-types',
+  BlockerTypes: '/admin/blocker-types',
   Settings: '/admin/settings',
   Offices: '/admin/offices',
   Holidays: '/admin/holidays',

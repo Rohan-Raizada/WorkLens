@@ -55,6 +55,18 @@ export const navigationItems: readonly NavigationItem[] = [
     group: 'Admin',
   },
   {
+    label: 'Leave types',
+    route: AppRoutes.LeaveTypes,
+    any: [P.LeaveTypesManage],
+    group: 'Admin',
+  },
+  {
+    label: 'Blocker types',
+    route: AppRoutes.BlockerTypes,
+    any: [P.BlockerTypesManage],
+    group: 'Admin',
+  },
+  {
     label: 'Application settings',
     route: AppRoutes.Settings,
     any: [P.SettingsManage],
