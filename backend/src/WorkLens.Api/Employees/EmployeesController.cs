@@ -23,8 +23,15 @@ public sealed class EmployeesController(IEmployeeService employees, ICurrentUser
     public async Task<IActionResult> ListAsync(
         [FromQuery] int page = PagingLimits.DefaultPageNumber,
         [FromQuery] int pageSize = PagingLimits.DefaultPageSize,
+        [FromQuery] string? q = null,
+        [FromQuery] Guid? teamId = null,
+        [FromQuery] Guid? roleId = null,
+        [FromQuery] string? status = null,
         CancellationToken cancellationToken = default) =>
-        Ok(await employees.ListAsync(new PageRequest { Page = page, PageSize = pageSize }, cancellationToken));
+        Ok(await employees.ListAsync(
+            new PageRequest { Page = page, PageSize = pageSize },
+            new EmployeeQuery(q, teamId, roleId, status),
+            cancellationToken));
 
     [HttpPost]
     public async Task<IActionResult> CreateAsync(

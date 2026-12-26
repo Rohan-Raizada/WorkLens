@@ -11,6 +11,10 @@ public sealed class Employee : AuditableEntityBase
 
     public required string DisplayName { get; set; }
 
+    public string? PreferredName { get; set; }
+
+    public string? Phone { get; set; }
+
     public Guid? OfficeId { get; set; }
 
     public Office? Office { get; set; }

@@ -295,6 +295,14 @@ namespace WorkLens.Infrastructure.Persistence.Migrations
                     b.Property<int>("PermissionVersion")
                         .HasColumnType("int");
 
+                    b.Property<string>("Phone")
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<string>("PreferredName")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .IsRequired()

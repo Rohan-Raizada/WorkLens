@@ -14,6 +14,8 @@ internal sealed class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
         builder.Property(employee => employee.EmployeeCode).HasMaxLength(40).IsRequired();
         builder.Property(employee => employee.Email).HasMaxLength(256).IsRequired();
         builder.Property(employee => employee.DisplayName).HasMaxLength(120).IsRequired();
+        builder.Property(employee => employee.PreferredName).HasMaxLength(50);
+        builder.Property(employee => employee.Phone).HasMaxLength(16);
         builder.Property(employee => employee.PasswordHash).HasMaxLength(512).IsRequired();
         builder.Property(employee => employee.CreatedUtc).HasPrecision(3);
         builder.Property(employee => employee.UpdatedUtc).HasPrecision(3);

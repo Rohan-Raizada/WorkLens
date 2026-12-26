@@ -22,6 +22,7 @@ public sealed class EmployeeService(
 
     public async Task<PagedResult<EmployeeSummary>> ListAsync(
         PageRequest page,
+        EmployeeQuery? query = null,
         CancellationToken cancellationToken = default)
     {
         var validation = page.Validate();
@@ -30,11 +31,12 @@ public sealed class EmployeeService(
             throw new DomainException(validation.Error.Code);
         }
 
-        var items = await Summaries()
+        var found = Matching(EmployeeSearchRules.Validate(query ?? new EmployeeQuery()));
+        var items = await Summaries(found)
             .Skip((page.Page - 1) * page.PageSize)
             .Take(page.PageSize)
             .ToListAsync(cancellationToken);
-        var total = await dbContext.Employees.CountAsync(cancellationToken);
+        var total = await found.CountAsync(cancellationToken);
         return new PagedResult<EmployeeSummary> { Items = items, Page = page.Page, PageSize = page.PageSize, TotalCount = total };
     }
 
@@ -85,8 +87,36 @@ public sealed class EmployeeService(
         return new TemporaryCredential(employee.Id, employee.EmployeeCode, employee.Email, password);
     }
 
-    private IQueryable<EmployeeSummary> Summaries() =>
-        dbContext.Employees.AsNoTracking()
+    private IQueryable<Employee> Matching(EmployeeQuery query)
+    {
+        var found = dbContext.Employees.AsNoTracking();
+        if (!string.Equals(query.Status, EmployeeSearchRules.All, StringComparison.Ordinal))
+        {
+            var isActive = string.Equals(query.Status, EmployeeSearchRules.Active, StringComparison.Ordinal);
+            found = found.Where(employee => employee.IsActive == isActive);
+        }
+
+        if (query.Search is { } text)
+        {
+            // The column collation ignores case.
+            found = found.Where(employee => employee.DisplayName.Contains(text)
+                || employee.Email.Contains(text)
+                || employee.EmployeeCode.Contains(text)
+                || employee.PreferredName!.Contains(text));
+        }
+
+        if (query.TeamId is { } teamId)
+        {
+            found = found.Where(employee => employee.TeamId == teamId);
+        }
+
+        return query.RoleId is { } roleId
+            ? found.Where(employee => employee.EmployeeRoles.Any(held => held.RoleId == roleId))
+            : found;
+    }
+
+    private IQueryable<EmployeeSummary> Summaries(IQueryable<Employee> employees) =>
+        employees
             .OrderBy(employee => employee.DisplayName)
             .ThenBy(employee => employee.EmployeeCode)
             .Select(employee => new EmployeeSummary
@@ -96,6 +126,7 @@ public sealed class EmployeeService(
                 DisplayName = employee.DisplayName,
                 Email = employee.Email,
                 IsActive = employee.IsActive,
+                TeamName = dbContext.Teams.Where(team => team.Id == employee.TeamId).Select(team => team.Name).FirstOrDefault(),
                 Roles = employee.EmployeeRoles.Select(held => held.Role.Name).OrderBy(name => name).ToList(),
             });
 
