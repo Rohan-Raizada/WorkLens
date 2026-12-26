@@ -46,7 +46,10 @@ public sealed class OverviewService(WorkLensDbContext db, IEmployeeScope scope, 
     public async Task<AuditPage> AuditAsync(int page, string? entity, CancellationToken cancellationToken = default)
     {
         var entries = db.AuditLogEntries.AsNoTracking();
-        entries = string.IsNullOrWhiteSpace(entity) ? entries : entries.Where(entry => entry.EntityName == entity);
+        // Sign-in sessions are still recorded, but would bury everything else; ask for them by name.
+        entries = string.IsNullOrWhiteSpace(entity)
+            ? entries.Where(entry => entry.EntityName != nameof(RefreshToken))
+            : entries.Where(entry => entry.EntityName == entity);
         var total = await entries.CountAsync(cancellationToken);
         var rows = await entries.OrderByDescending(entry => entry.OccurredUtc).Skip((Math.Max(page, 1) - 1) * AuditPageSize).Take(AuditPageSize).ToListAsync(cancellationToken);
         var names = await WorkRules.NamesAsync(db, cancellationToken);

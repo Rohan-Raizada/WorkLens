@@ -97,6 +97,11 @@ public sealed class EventService(WorkLensDbContext db, AccountAccess writes) : I
 
     public async Task MarkAttendanceAsync(Guid eventId, Guid employeeId, bool attended, CancellationToken cancellationToken = default)
     {
+        if ((await FindAsync(eventId, cancellationToken)).Status == "CANCELLED")
+        {
+            throw new DomainException(ErrorCodes.InvalidState);
+        }
+
         var seat = await db.Set<EventRegistration>().FirstOrDefaultAsync(entry => entry.EventId == eventId && entry.EmployeeId == employeeId, cancellationToken) ?? throw WorkRules.NotFound();
         seat.Attended = attended;
         await db.SaveChangesAsync(cancellationToken);

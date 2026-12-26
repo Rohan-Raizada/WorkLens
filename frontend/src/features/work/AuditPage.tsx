@@ -1,5 +1,6 @@
 import { Button, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
+import { describeChanges } from './auditChanges';
 import { useApi } from './data';
 import { DataTable, type Column } from './DataTable';
 import { Input } from './Input';
@@ -17,15 +18,13 @@ interface AuditRow {
 
 const PAGE_SIZE = 50;
 
-const clip = (value: string | null): string => (value ?? '').slice(0, 160);
-
 const columns: Column<AuditRow>[] = [
   ['When', (row) => new Date(row.atUtc).toLocaleString()],
   ['Who', (row) => row.actor],
   ['Record', (row) => row.entity],
   ['Action', (row) => row.action],
-  ['Before', (row) => clip(row.oldValues)],
-  ['After', (row) => clip(row.newValues)],
+  ['Before', (row) => describeChanges(row.oldValues)],
+  ['After', (row) => describeChanges(row.newValues)],
 ];
 
 function Pager(props: {
