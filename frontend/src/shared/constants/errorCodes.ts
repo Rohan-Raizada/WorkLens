@@ -76,4 +76,11 @@ export const ErrorCodes = {
   RoleInUse: 'ROLE_IN_USE',
   RoleLastRoleManager: 'ROLE_LAST_ROLE_MANAGER',
   RoleLimitReached: 'ROLE_LIMIT_REACHED',
+  InvalidState: 'INVALID_STATE',
+  TaskInvalidTransition: 'TASK_INVALID_TRANSITION',
+  LeaveOverlap: 'LEAVE_OVERLAP',
+  LeaveBalanceTooLow: 'LEAVE_BALANCE_TOO_LOW',
+  TimesheetLocked: 'TIMESHEET_LOCKED',
+  EventFull: 'EVENT_FULL',
+  ResourceNotFound: 'RESOURCE_NOT_FOUND',
 } as const;

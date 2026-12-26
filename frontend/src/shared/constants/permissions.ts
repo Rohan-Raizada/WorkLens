@@ -27,4 +27,7 @@ export const Permissions = {
   ReportsViewTeam: 'reports.view.team',
   ReportsViewAll: 'reports.view.all',
   AuditView: 'audit.view',
+  EventsManage: 'events.manage',
+  EventsAttendanceMark: 'events.attendance.mark',
+  ReportsExport: 'reports.export',
 } as const;

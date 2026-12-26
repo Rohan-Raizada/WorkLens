@@ -30,6 +30,8 @@ export const AppRoutes = {
   Offices: '/admin/offices',
   Holidays: '/admin/holidays',
   AuditLog: '/admin/audit',
+  Notifications: '/notifications',
+  EmployeeImport: '/employees/import',
 } as const;
 
 export const roleRoute = (id: string): string => `${AppRoutes.Roles}/${encodeURIComponent(id)}`;

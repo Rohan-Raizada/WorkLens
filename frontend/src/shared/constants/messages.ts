@@ -129,6 +129,13 @@ const errorMessages: Record<string, string> = {
   [ErrorCodes.TeamMemberInvalid]: 'Only active employees can join a team.',
   [ErrorCodes.EmpTeamInvalid]: 'Choose an active team.',
   [ErrorCodes.ValidationFailed]: 'Check the details and try again.',
+  [ErrorCodes.InvalidState]: 'That change is not allowed in the current state.',
+  [ErrorCodes.TaskInvalidTransition]: 'The task cannot move to that status.',
+  [ErrorCodes.LeaveOverlap]: 'You already have leave on some of these dates.',
+  [ErrorCodes.LeaveBalanceTooLow]: 'There is not enough leave balance.',
+  [ErrorCodes.TimesheetLocked]: 'The timesheet for that week is approved.',
+  [ErrorCodes.EventFull]: 'There are no places left.',
+  [ErrorCodes.ResourceNotFound]: 'That item was not found.',
   [ErrorCodes.ScopeExceedsCaller]: 'This needs permissions you do not hold yourself.',
   [ErrorCodes.Network]: 'The server cannot be reached. Check your connection and try again.',
 };

@@ -2,6 +2,7 @@ import { Menu as MenuIcon, MenuOpen } from '@mui/icons-material';
 import { AppBar, Box, Button, IconButton, Toolbar, Typography } from '@mui/material';
 import type { ShellMenu } from '@/app/shellMenu';
 import { UserMenu } from '@/app/UserMenu';
+import { NotificationBell } from '@/features/work/OverviewPages';
 import { useAuth } from '@/features/auth/AuthContext';
 import type { CurrentUser } from '@/features/auth/authTypes';
 import { BrandMark } from '@/shared/components/BrandMark';
@@ -64,7 +65,14 @@ export function AppHeader({ user, menu }: AppHeaderProps): React.JSX.Element {
         )}
         <Box sx={{ flexGrow: 1 }} />
         <ColorModeToggle />
-        {isForced ? <ForcedActions /> : <UserMenu user={user} />}
+        {isForced ? (
+          <ForcedActions />
+        ) : (
+          <>
+            <NotificationBell />
+            <UserMenu user={user} />
+          </>
+        )}
       </Toolbar>
     </AppBar>
   );
