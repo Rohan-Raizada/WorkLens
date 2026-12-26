@@ -110,6 +110,12 @@ public static class ErrorCatalog
 
     private static ErrorCatalogEntry[] CalendarEntries() =>
     [
+        new() { Code = ErrorCodes.InvalidState, HttpStatus = StatusConflict, Title = "Not allowed now", TypeSlug = "invalid-state", Detail = "That change is not allowed in the current state." },
+        new() { Code = ErrorCodes.TaskInvalidTransition, HttpStatus = StatusConflict, Title = "Status change not allowed", TypeSlug = "task-invalid-transition", Detail = "The task cannot move to that status." },
+        new() { Code = ErrorCodes.LeaveOverlap, HttpStatus = StatusConflict, Title = "Dates overlap", TypeSlug = "leave-overlap", Detail = "You already have leave on some of these dates." },
+        new() { Code = ErrorCodes.LeaveBalanceTooLow, HttpStatus = StatusConflict, Title = "Not enough balance", TypeSlug = "leave-balance-too-low", Detail = "There is not enough leave balance." },
+        new() { Code = ErrorCodes.TimesheetLocked, HttpStatus = StatusConflict, Title = "Week is locked", TypeSlug = "timesheet-locked", Detail = "The timesheet for that week is approved." },
+        new() { Code = ErrorCodes.EventFull, HttpStatus = StatusConflict, Title = "Event is full", TypeSlug = "event-full", Detail = "There are no places left." },
         new() { Code = ErrorCodes.RangeTooLarge, HttpStatus = StatusBadRequest, Title = "Range is too large", TypeSlug = "range-too-large", Detail = "Ask for at most 366 days." },
         new() { Code = ErrorCodes.WeekOffInvalid, HttpStatus = StatusUnprocessableEntity, Title = "Week-offs are invalid", TypeSlug = "weekoff-invalid", Detail = "Choose one to three different days." },
         new() { Code = ErrorCodes.SettingEffectiveDateInPast, HttpStatus = StatusUnprocessableEntity, Title = "Date is in the past", TypeSlug = "setting-effective-date-in-past", Detail = "The change cannot start before this week." },

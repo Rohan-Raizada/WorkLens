@@ -91,6 +91,12 @@ public static class ErrorCodes
     public const string TeamHasMembers = "TEAM_HAS_MEMBERS";
     public const string TeamMemberInvalid = "TEAM_MEMBER_INVALID";
     public const string EmpTeamInvalid = "EMP_TEAM_INVALID";
+    public const string InvalidState = "INVALID_STATE";
+    public const string TaskInvalidTransition = "TASK_INVALID_TRANSITION";
+    public const string LeaveOverlap = "LEAVE_OVERLAP";
+    public const string LeaveBalanceTooLow = "LEAVE_BALANCE_TOO_LOW";
+    public const string TimesheetLocked = "TIMESHEET_LOCKED";
+    public const string EventFull = "EVENT_FULL";
     public const string RangeTooLarge = "RANGE_TOO_LARGE";
     public const string RoleNotFound = "ROLE_NOT_FOUND";
     public const string RoleNameDuplicate = "ROLE_NAME_DUPLICATE";

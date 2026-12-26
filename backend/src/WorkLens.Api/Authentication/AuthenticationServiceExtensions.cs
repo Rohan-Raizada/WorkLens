@@ -1,3 +1,4 @@
+using WorkLens.Api.Work;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -70,6 +71,7 @@ public static class AuthenticationServiceExtensions
         services.AddScoped<IProfileService, ProfileService>();
         services.AddScoped<IEmployeeScope, EmployeeScope>();
         services.AddScoped<ProjectAccess>();
+        services.AddDailyWork(configuration);
         services.AddScoped<IProjectService, ProjectService>();
         services.AddScoped<IProjectMemberService, ProjectMemberService>();
         services.AddScoped<IProjectLifecycleService, ProjectLifecycleService>();
