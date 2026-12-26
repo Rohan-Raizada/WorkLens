@@ -20,7 +20,7 @@ public sealed class LeaveController(ILeaveService leave, ICurrentUserContext use
     [HttpGet("team"), HasPermission(P.LeavesApprove)]
     public async Task<IActionResult> TeamAsync(CancellationToken cancellationToken) => Ok(await leave.ListAsync(CallerId, team: true, cancellationToken));
 
-    [HttpGet("balances"), HasPermission(P.LeavesBalanceView)]
+    [HttpGet("balances"), HasPermission(P.LeavesApply)]
     public async Task<IActionResult> BalancesAsync([FromQuery] int? year, CancellationToken cancellationToken) => Ok(await leave.BalancesAsync(CallerId, year ?? DateTime.Now.Year, cancellationToken));
 
     [HttpPost, HasPermission(P.LeavesApply)]
