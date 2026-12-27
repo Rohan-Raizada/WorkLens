@@ -39,6 +39,13 @@ public sealed class WorkingDays(WorkLensDbContext db, IWeekOffService weekOffs)
             });
     }
 
+    /// <summary>Approved full-day time off; informational leave does not count.</summary>
+    public Task<bool> IsOnLeaveAsync(Guid employeeId, DateOnly date, CancellationToken cancellationToken) =>
+        db.Set<LeaveRequest>().AnyAsync(
+            entry => entry.EmployeeId == employeeId && entry.Status == "APPROVED" && !entry.HalfDay && entry.FromDate <= date && entry.ToDate >= date
+                && !db.LeaveTypes.Any(type => type.Id == entry.LeaveTypeId && type.Behavior == LeaveBehavior.Informational),
+            cancellationToken);
+
     /// <summary>Week-offs and holidays of an office; Saturday and Sunday without one.</summary>
     public async Task<HashSet<DateOnly>> OffDatesAsync(Guid? officeId, DateOnly from, DateOnly to, CancellationToken cancellationToken)
     {

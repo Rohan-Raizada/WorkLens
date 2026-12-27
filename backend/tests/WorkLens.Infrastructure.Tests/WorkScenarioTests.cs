@@ -278,7 +278,109 @@ public sealed class WorkScenarioTests(TestDatabase database) : IAsyncLifetime, I
         (await ExpectedAsync(Friday, Friday)).ShouldBe([480]);
     }
 
+    [Fact]
+    [Trait("Scenario", "LOG-S13")]
+    public async Task Log_GivenApprovedLeave_IsRefusedEvenWithAReason()
+    {
+        var type = await TypeAsync(LeaveBehavior.Standard);
+        _db.Set<LeaveRequest>().Add(new LeaveRequest { EmployeeId = _admin, LeaveTypeId = type, FromDate = Today(), ToDate = Today(), Days = 1, Status = "APPROVED" });
+        await _db.SaveChangesAsync();
+
+        var refused = await Should.ThrowAsync<DomainException>(() => SaveLogAsync(null, Today(), 60));
+
+        refused.ErrorCode.ShouldBe(ErrorCodes.WorklogOnLeaveDay);
+    }
+
+    [Fact]
+    public async Task Log_GivenADayOff_NeedsAReason()
+    {
+        var saturday = LatestOn(DayOfWeek.Saturday);
+
+        var refused = await Should.ThrowAsync<DomainException>(
+            () => Logs().SaveAsync(_admin, null, new WorkLogInput(_project, null, _activity, saturday, 60, null)));
+        await Logs().SaveAsync(_admin, null, new WorkLogInput(_project, null, _activity, saturday, 60, null, "Release"));
+
+        refused.ErrorCode.ShouldBe(ErrorCodes.WorklogNonWorkingDay);
+        (await _db.Set<WorkLog>().SingleAsync()).HolidayReason.ShouldBe("Release");
+    }
+
+    [Fact]
+    [Trait("Scenario", "LOG-S15")]
+    public async Task Log_GivenAReasonOnAWorkingDay_IsRefused()
+    {
+        var friday = LatestOn(DayOfWeek.Friday);
+
+        var refused = await Should.ThrowAsync<DomainException>(
+            () => Logs().SaveAsync(_admin, null, new WorkLogInput(_project, null, _activity, friday, 60, null, "Release")));
+
+        refused.ErrorCode.ShouldBe(ErrorCodes.WorklogHolidayFlagInvalid);
+    }
+
+    [Theory]
+    [InlineData("SUBMITTED")]
+    [InlineData("APPROVED")]
+    [Trait("Scenario", "LVE-S38")]
+    public async Task Leave_GivenALockedWeek_CanOnlyBeRejected(string status)
+    {
+        var request = await PendingAsync(PastMonday, halfDay: false);
+        await SheetAsync(_person, PastMonday, status);
+
+        var refused = await Should.ThrowAsync<DomainException>(() => Leave().DecideAsync(_admin, request, new DecisionInput(true, null)));
+        await Leave().DecideAsync(_admin, request, new DecisionInput(false, "Week is closed"));
+
+        refused.ErrorCode.ShouldBe(ErrorCodes.LeavePeriodLocked);
+    }
+
+    [Fact]
+    [Trait("Scenario", "TMS-S40")]
+    public async Task Leave_GivenAnApprovedWeek_CannotBeAppliedFor()
+    {
+        await SheetAsync(_person, PastMonday, "APPROVED");
+        var type = await TypeAsync(LeaveBehavior.Standard);
+
+        var refused = await Should.ThrowAsync<DomainException>(() => Leave().ApplyAsync(_person, new LeaveInput(type, PastMonday, PastMonday, false, null)));
+
+        refused.ErrorCode.ShouldBe(ErrorCodes.LeavePeriodLocked);
+    }
+
+    [Fact]
+    [Trait("Scenario", "LVE-S39")]
+    public async Task Leave_GivenLoggedTime_IsApprovedOnlyOnceItIsDeleted()
+    {
+        await LoggedDayAsync();
+        var request = await PendingAsync(PastMonday, halfDay: false);
+
+        var refused = await Should.ThrowAsync<DomainException>(() => Leave().DecideAsync(_admin, request, new DecisionInput(true, null)));
+        await _db.Set<WorkLog>().ExecuteDeleteAsync();
+        await Leave().DecideAsync(_admin, request, new DecisionInput(true, null));
+
+        refused.ErrorCode.ShouldBe(ErrorCodes.LeaveConflictsWithWorklogs);
+        (await _db.Set<LeaveRequest>().AsNoTracking().SingleAsync()).Status.ShouldBe("APPROVED");
+    }
+
+    [Fact]
+    [Trait("Scenario", "LVE-S40")]
+    public async Task Leave_GivenHalfADayWithLoggedTime_IsApproved()
+    {
+        await LoggedDayAsync();
+        var request = await PendingAsync(PastMonday, halfDay: true);
+
+        await Leave().DecideAsync(_admin, request, new DecisionInput(true, null));
+
+        (await _db.Set<LeaveRequest>().AsNoTracking().SingleAsync()).Status.ShouldBe("APPROVED");
+    }
+
+    private async Task<Guid> PendingAsync(DateOnly date, bool halfDay)
+    {
+        var type = await TypeAsync(LeaveBehavior.Standard);
+        await Leave().ApplyAsync(_person, new LeaveInput(type, date, date, halfDay, null));
+        return await _db.Set<LeaveRequest>().Select(entry => entry.Id).SingleAsync();
+    }
+
     private static DateOnly Today() => DateOnly.FromDateTime(DateTime.Now);
+
+    // Never more than six days back, so always inside the editing window.
+    private static DateOnly LatestOn(DayOfWeek day) => Today().AddDays(-(((int)Today().DayOfWeek - (int)day + 7) % 7));
 
     private static DateOnly Monday(DateOnly date) => date.AddDays(-(((int)date.DayOfWeek + 6) % 7));
 
@@ -299,7 +401,10 @@ public sealed class WorkScenarioTests(TestDatabase database) : IAsyncLifetime, I
     }
 
     private Task SaveLogAsync(Guid? logId, DateOnly date, int minutes) =>
-        Logs().SaveAsync(_admin, logId, new WorkLogInput(_project, null, _activity, date, minutes, null));
+        Logs().SaveAsync(_admin, logId, new WorkLogInput(_project, null, _activity, date, minutes, null, ReasonFor(date)));
+
+    // These tests run on any day of the week, and a weekend log needs a reason.
+    private static string? ReasonFor(DateOnly date) => date.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday ? "Release" : null;
 
     private Task<int> LoggedAsync() => _db.Set<WorkLog>().SumAsync(log => log.Minutes);
 

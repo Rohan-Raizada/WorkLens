@@ -2137,6 +2137,10 @@ namespace WorkLens.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("EventId")
                         .HasColumnType("char(36)");
 
+                    b.Property<string>("HolidayReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("tinyint(1)");
 

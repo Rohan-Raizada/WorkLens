@@ -44,6 +44,9 @@ public sealed class WorkLog : AuditableEntityBase
     public required Guid ActivityTypeId { get; set; }
     public required int Minutes { get; set; }
     public string? Note { get; set; }
+
+    /// <summary>Why the time was worked on a holiday or weekly off.</summary>
+    public string? HolidayReason { get; set; }
 }
 
 public sealed class Blocker : AuditableEntityBase

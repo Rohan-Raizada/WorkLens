@@ -1,9 +1,9 @@
 #pragma warning disable MA0048
 namespace WorkLens.Application.Work;
 
-public sealed record WorkLogInput(Guid? ProjectId, Guid? TaskId, Guid? ActivityTypeId, DateOnly? WorkDate, int? Minutes, string? Note);
+public sealed record WorkLogInput(Guid? ProjectId, Guid? TaskId, Guid? ActivityTypeId, DateOnly? WorkDate, int? Minutes, string? Note, string? HolidayReason = null);
 
-public sealed record WorkLogView(Guid Id, DateOnly WorkDate, Guid? ProjectId, string ProjectName, Guid? TaskId, string? TaskKey, Guid ActivityTypeId, string ActivityName, int Minutes, string? Note, Guid? EventId);
+public sealed record WorkLogView(Guid Id, DateOnly WorkDate, Guid? ProjectId, string ProjectName, Guid? TaskId, string? TaskKey, Guid ActivityTypeId, string ActivityName, int Minutes, string? Note, Guid? EventId, string? HolidayReason);
 
 public sealed record DayTotal(DateOnly Date, int ExpectedMinutes, int LoggedMinutes);
 
