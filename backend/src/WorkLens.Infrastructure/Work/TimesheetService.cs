@@ -35,7 +35,9 @@ public sealed class TimesheetService(WorkLensDbContext db, IEmployeeScope scope,
     {
         var start = WeekStart(date);
         var total = await TotalAsync(callerId, start, cancellationToken);
-        if (start > WorkRules.Today(clock) || total == 0)
+        // A week with nothing expected, such as one spent on leave, is submitted empty.
+        if (start > WorkRules.Today(clock)
+            || (total == 0 && (await days.ExpectedAsync(callerId, start, start.AddDays(6), cancellationToken)).Values.Sum() > 0))
         {
             throw DomainException.ForField(ErrorCodes.ValidationFailed, "week", ["NOTHING_LOGGED"]);
         }
