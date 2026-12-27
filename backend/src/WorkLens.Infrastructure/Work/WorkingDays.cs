@@ -16,7 +16,9 @@ public sealed class WorkingDays(WorkLensDbContext db, IWeekOffService weekOffs)
         var person = await db.Employees.AsNoTracking().SingleAsync(employee => employee.Id == employeeId, cancellationToken);
         var off = await OffDatesAsync(person.OfficeId, from, to, cancellationToken);
         var leave = await db.Set<LeaveRequest>().AsNoTracking()
-            .Where(entry => entry.EmployeeId == employeeId && entry.Status == "APPROVED" && entry.FromDate <= to && entry.ToDate >= from)
+            .Where(entry => entry.EmployeeId == employeeId && entry.Status == "APPROVED" && entry.FromDate <= to && entry.ToDate >= from
+                // Informational leave such as work from home is still a working day.
+                && !db.LeaveTypes.Any(type => type.Id == entry.LeaveTypeId && type.Behavior == LeaveBehavior.Informational))
             .ToListAsync(cancellationToken);
         return Enumerable.Range(0, to.DayNumber - from.DayNumber + 1).Select(from.AddDays).ToDictionary(
             date => date,
