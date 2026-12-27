@@ -67,6 +67,7 @@ internal sealed class WorkLogConfiguration : IEntityTypeConfiguration<WorkLog>
     {
         builder.Common("WorkLogs");
         builder.Property(log => log.Note).HasMaxLength(1000);
+        builder.Property(log => log.HolidayReason).HasMaxLength(500);
         builder.HasIndex(log => new { log.EmployeeId, log.WorkDate });
         builder.HasIndex(log => log.TaskId);
         builder.HasIndex(log => log.EventId);

@@ -1,4 +1,5 @@
 #pragma warning disable MA0006 // Status codes are compared ordinally, which == already does.
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using WorkLens.Application.Employees;
 using WorkLens.Application.Work;
@@ -90,6 +91,16 @@ public sealed class LeaveService(WorkLensDbContext db, IEmployeeScope scope, Wor
             Reason = input.Reason?.Trim(),
             Status = type.RequiresApproval ? "PENDING" : "APPROVED",
         };
+        if (type.Behavior != LeaveBehavior.Informational)
+        {
+            // Leave that needs no approval takes effect now, so it meets the approval rules now.
+            await EnsureWeekOpenAsync(callerId, from, to, submittedLocks: !type.RequiresApproval, cancellationToken);
+            if (!type.RequiresApproval)
+            {
+                await EnsureNothingLoggedAsync(request, cancellationToken);
+            }
+        }
+
         db.Set<LeaveRequest>().Add(request);
         await NotifyManagerAsync(callerId, "A leave request needs your decision", cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
@@ -98,14 +109,23 @@ public sealed class LeaveService(WorkLensDbContext db, IEmployeeScope scope, Wor
 
     public async Task DecideAsync(Guid callerId, Guid leaveId, DecisionInput input, CancellationToken cancellationToken = default)
     {
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await writes.LockWritesAsync(cancellationToken);
         var request = await db.Set<LeaveRequest>().SingleOrDefaultAsync(entry => entry.Id == leaveId, cancellationToken) ?? throw WorkRules.NotFound();
         await EnsureCanDecideAsync(callerId, request.EmployeeId, request.Status, cancellationToken);
         var approve = WorkRules.Required(input.Approve, "approve");
+        if (approve && !await db.LeaveTypes.AnyAsync(type => type.Id == request.LeaveTypeId && type.Behavior == LeaveBehavior.Informational, cancellationToken))
+        {
+            await EnsureWeekOpenAsync(request.EmployeeId, request.FromDate, request.ToDate, submittedLocks: true, cancellationToken);
+            await EnsureNothingLoggedAsync(request, cancellationToken);
+        }
+
         request.Status = approve ? "APPROVED" : "REJECTED";
         request.Comment = approve ? input.Comment?.Trim() : WorkRules.Text(input.Comment, "comment", 500);
         request.DecidedById = callerId;
         WorkRules.Notify(db, request.EmployeeId, callerId, $"Your leave from {request.FromDate:dd MMM} was {(approve ? "approved" : "rejected")}", "/leave");
         await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
     }
 
     public async Task CancelAsync(Guid callerId, Guid leaveId, CancellationToken cancellationToken = default)
@@ -175,6 +195,34 @@ public sealed class LeaveService(WorkLensDbContext db, IEmployeeScope scope, Wor
         if (await db.Set<LeaveRequest>().AnyAsync(entry => entry.EmployeeId == employeeId && (entry.Status == "PENDING" || entry.Status == "APPROVED") && entry.FromDate <= to && entry.ToDate >= from, cancellationToken))
         {
             throw new DomainException(ErrorCodes.LeaveOverlap);
+        }
+    }
+
+    private async Task EnsureWeekOpenAsync(Guid employeeId, DateOnly from, DateOnly to, bool submittedLocks, CancellationToken cancellationToken)
+    {
+        var first = from.AddDays(-6);
+        if (await db.Set<Timesheet>().AnyAsync(sheet => sheet.EmployeeId == employeeId && sheet.WeekStart >= first && sheet.WeekStart <= to && (sheet.Status == "APPROVED" || (submittedLocks && sheet.Status == "SUBMITTED")), cancellationToken))
+        {
+            throw new DomainException(ErrorCodes.LeavePeriodLocked);
+        }
+    }
+
+    /// <summary>A full day of leave cannot cover logged time; half a day can.</summary>
+    private async Task EnsureNothingLoggedAsync(LeaveRequest request, CancellationToken cancellationToken)
+    {
+        if (request.HalfDay)
+        {
+            return;
+        }
+
+        var logged = await db.Set<WorkLog>().Where(log => log.EmployeeId == request.EmployeeId && log.WorkDate >= request.FromDate && log.WorkDate <= request.ToDate)
+            .Select(log => log.WorkDate).Distinct().ToListAsync(cancellationToken);
+        var office = await db.Employees.Where(employee => employee.Id == request.EmployeeId).Select(employee => employee.OfficeId).SingleAsync(cancellationToken);
+        var off = await days.OffDatesAsync(office, request.FromDate, request.ToDate, cancellationToken);
+        var clashes = logged.Where(date => !off.Contains(date)).Order().Select(date => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)).ToArray();
+        if (clashes.Length > 0)
+        {
+            throw DomainException.ForField(ErrorCodes.LeaveConflictsWithWorklogs, "fromDate", clashes);
         }
     }
 

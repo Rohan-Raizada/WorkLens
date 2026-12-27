@@ -15,6 +15,7 @@ export interface Log {
   activityName: string;
   minutes: number;
   note: string | null;
+  holidayReason: string | null;
 }
 
 function fieldsFor(projects: Option[], tasks: Option[], activities: Option[]): Field[] {
@@ -31,6 +32,7 @@ function fieldsFor(projects: Option[], tasks: Option[], activities: Option[]): F
     },
     { name: 'minutes', label: 'Minutes', type: 'number', required: true },
     { name: 'note', label: 'Note', type: 'multiline' },
+    { name: 'holidayReason', label: 'Reason (only on a holiday or weekly off)' },
   ];
 }
 
@@ -41,6 +43,7 @@ const valuesOf = (log: Log): Values => ({
   activityTypeId: log.activityTypeId,
   minutes: String(log.minutes),
   note: log.note ?? '',
+  holidayReason: log.holidayReason ?? '',
 });
 
 const saveCall = (log: Log | undefined, values: Values): Call =>

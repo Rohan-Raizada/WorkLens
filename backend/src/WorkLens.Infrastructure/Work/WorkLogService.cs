@@ -28,7 +28,7 @@ public sealed class WorkLogService(WorkLensDbContext db, ProjectAccess projects,
         var limits = await rules.CurrentAsync(cancellationToken);
         return new WorkLogRange(
             [.. logs.Select(log => new WorkLogView(log.Id, log.WorkDate, log.ProjectId, log.ProjectId is { } project ? projectNames.GetValueOrDefault(project, string.Empty) : string.Empty, log.TaskId,
-                log.TaskId is { } task ? keys.GetValueOrDefault(task) : null, log.ActivityTypeId, activities.GetValueOrDefault(log.ActivityTypeId, string.Empty), log.Minutes, log.Note, log.EventId))],
+                log.TaskId is { } task ? keys.GetValueOrDefault(task) : null, log.ActivityTypeId, activities.GetValueOrDefault(log.ActivityTypeId, string.Empty), log.Minutes, log.Note, log.EventId, log.HolidayReason))],
             [.. expected.OrderBy(day => day.Key).Select(day => new DayTotal(day.Key, day.Value, logs.Where(log => log.WorkDate == day.Key).Sum(log => log.Minutes)))],
             limits.LimitMinutes, limits.WarningMinutes, limits.EditableFrom);
     }
@@ -44,6 +44,7 @@ public sealed class WorkLogService(WorkLensDbContext db, ProjectAccess projects,
         await projects.FindAsync(await projects.CallerAsync(callerId, cancellationToken), projectId, cancellationToken);
         await rules.EnsureEditableAsync(callerId, date, cancellationToken);
         await rules.EnsureFitsAsync(callerId, logId, date, minutes, cancellationToken);
+        var holidayReason = await HolidayReasonAsync(callerId, date, input.HolidayReason, cancellationToken);
         var log = logId is null ? null : await OwnAsync(callerId, logId.Value, cancellationToken);
         if (log is null)
         {
@@ -61,6 +62,7 @@ public sealed class WorkLogService(WorkLensDbContext db, ProjectAccess projects,
         log.ActivityTypeId = activityId;
         log.TaskId = input.TaskId is { } taskId && await db.Set<WorkTask>().AnyAsync(task => task.Id == taskId && task.ProjectId == projectId, cancellationToken) ? taskId : null;
         log.Note = string.IsNullOrWhiteSpace(input.Note) ? null : WorkRules.Text(input.Note, "note", 1000);
+        log.HolidayReason = holidayReason;
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
     }
@@ -71,6 +73,24 @@ public sealed class WorkLogService(WorkLensDbContext db, ProjectAccess projects,
         await rules.EnsureEditableAsync(callerId, log.WorkDate, cancellationToken);
         db.Set<WorkLog>().Remove(log);
         await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>No time on a day of leave; a day off needs a reason, and only a day off takes one.</summary>
+    private async Task<string?> HolidayReasonAsync(Guid employeeId, DateOnly date, string? reason, CancellationToken cancellationToken)
+    {
+        if (await days.IsOnLeaveAsync(employeeId, date, cancellationToken))
+        {
+            throw new DomainException(ErrorCodes.WorklogOnLeaveDay);
+        }
+
+        var office = await db.Employees.Where(employee => employee.Id == employeeId).Select(employee => employee.OfficeId).SingleAsync(cancellationToken);
+        var isOff = (await days.OffDatesAsync(office, date, date, cancellationToken)).Contains(date);
+        if (string.IsNullOrWhiteSpace(reason))
+        {
+            return isOff ? throw new DomainException(ErrorCodes.WorklogNonWorkingDay) : null;
+        }
+
+        return isOff ? WorkRules.Text(reason, "holidayReason", 500) : throw new DomainException(ErrorCodes.WorklogHolidayFlagInvalid);
     }
 
     private async Task<WorkLog> OwnAsync(Guid callerId, Guid logId, CancellationToken cancellationToken) =>

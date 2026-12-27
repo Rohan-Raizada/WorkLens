@@ -101,6 +101,11 @@ public static class ErrorCodes
     public const string EventMandatory = "EVENT_MANDATORY";
     public const string WorklogDailyLimit = "WORKLOG_DAILY_LIMIT_EXCEEDED";
     public const string WorklogEditWindow = "WORKLOG_EDIT_WINDOW_CLOSED";
+    public const string WorklogOnLeaveDay = "WORKLOG_ON_LEAVE_DAY";
+    public const string WorklogNonWorkingDay = "WORKLOG_NON_WORKING_DAY";
+    public const string WorklogHolidayFlagInvalid = "WORKLOG_WORKING_HOLIDAY_FLAG_INVALID";
+    public const string LeaveConflictsWithWorklogs = "LEAVE_CONFLICTS_WITH_WORKLOGS";
+    public const string LeavePeriodLocked = "LEAVE_PERIOD_LOCKED";
     public const string RangeTooLarge = "RANGE_TOO_LARGE";
     public const string RoleNotFound = "ROLE_NOT_FOUND";
     public const string RoleNameDuplicate = "ROLE_NAME_DUPLICATE";

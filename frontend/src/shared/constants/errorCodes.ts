@@ -85,6 +85,11 @@ export const ErrorCodes = {
   EventMandatory: 'EVENT_MANDATORY',
   WorklogDailyLimit: 'WORKLOG_DAILY_LIMIT_EXCEEDED',
   WorklogEditWindow: 'WORKLOG_EDIT_WINDOW_CLOSED',
+  WorklogOnLeaveDay: 'WORKLOG_ON_LEAVE_DAY',
+  WorklogNonWorkingDay: 'WORKLOG_NON_WORKING_DAY',
+  WorklogHolidayFlagInvalid: 'WORKLOG_WORKING_HOLIDAY_FLAG_INVALID',
+  LeaveConflictsWithWorklogs: 'LEAVE_CONFLICTS_WITH_WORKLOGS',
+  LeavePeriodLocked: 'LEAVE_PERIOD_LOCKED',
   ResetLinkInvalid: 'AUTH_RESET_LINK_INVALID',
   ResourceNotFound: 'RESOURCE_NOT_FOUND',
 } as const;
