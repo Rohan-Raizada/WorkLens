@@ -1,5 +1,5 @@
 import { BadgeOutlined, MailOutlined } from '@mui/icons-material';
-import { Box, Checkbox, InputAdornment, TextField, Typography } from '@mui/material';
+import { Box, Radio, InputAdornment, TextField, Typography } from '@mui/material';
 import { useEffect, useId, useRef } from 'react';
 import type { RoleOption } from '@/features/employees/employeesApi';
 import type { EmployeeFormState } from '@/features/employees/useEmployeeForm';
@@ -80,36 +80,45 @@ export function PersonFields({ form }: { form: EmployeeFormState }): React.JSX.E
   );
 }
 
-const cardStyle = (isChecked: boolean): object => ({
+const cardStyle = (isChecked: boolean, isTaken: boolean): object => ({
   display: 'flex',
   gap: 1,
   p: 1.5,
   border: 1,
   borderRadius: 2,
-  cursor: 'pointer',
+  cursor: isTaken ? 'default' : 'pointer',
+  opacity: isTaken ? 0.6 : 1,
   borderColor: isChecked ? 'primary.main' : 'divider',
   bgcolor: isChecked ? 'action.selected' : 'transparent',
   transition: 'border-color 150ms, background-color 150ms',
-  '&:hover': { borderColor: 'primary.main' },
+  '&:hover': { borderColor: isTaken ? 'divider' : 'primary.main' },
 });
 
-/** The whole card ticks the box; the role name stays the box's accessible name. */
+const detailOf = (role: RoleOption, isTaken: boolean): string =>
+  isTaken
+    ? EmployeeMessages.roleTaken(role.holderName ?? '')
+    : (EmployeeMessages.roleHelp[role.name] ?? EmployeeMessages.customRole);
+
+/** The whole card picks the role; the role name stays the button's accessible name. */
 function RoleCard(props: {
   role: RoleOption;
   isChecked: boolean;
-  onToggle: (id: string) => void;
+  isTaken: boolean;
+  onPick: (id: string) => void;
 }): React.JSX.Element {
-  const { role, isChecked, onToggle } = props;
+  const { role, isChecked, isTaken, onPick } = props;
   const detailId = useId();
-  const detail = EmployeeMessages.roleHelp[role.name] ?? EmployeeMessages.customRole;
+  const detail = detailOf(role, isTaken);
   return (
-    <Box component="label" sx={cardStyle(isChecked)}>
-      <Checkbox
+    <Box component="label" sx={cardStyle(isChecked, isTaken)}>
+      <Radio
+        name="role"
         checked={isChecked}
+        disabled={isTaken}
         sx={{ p: 0, alignSelf: 'flex-start' }}
         slotProps={{ input: { 'aria-label': role.name, 'aria-describedby': detailId } }}
         onChange={() => {
-          onToggle(role.id);
+          onPick(role.id);
         }}
       />
       <Box>
@@ -122,18 +131,17 @@ function RoleCard(props: {
   );
 }
 
-const fieldsetStyle = { border: 0, p: 0, m: 0, minWidth: 0 } as const;
+const fieldsetStyle = { border: 0, p: 0, m: 0, minWidth: 0, width: '100%' } as const;
 
 export function RolePicker(props: {
   selected: string[];
   roles: RoleOption[];
+  /** Roles the person already has, which are never shown as filled by someone else. */
+  held?: string[];
   onChange: (roleIds: string[]) => void;
 }): React.JSX.Element {
-  const { selected } = props;
-  const toggle = (id: string): void => {
-    const next = selected.includes(id) ? selected.filter((held) => held !== id) : [...selected, id];
-    props.onChange(next);
-  };
+  // Someone given several roles earlier has none picked until one is chosen.
+  const picked = props.selected.length === 1 ? props.selected[0] : undefined;
   return (
     <Box component="fieldset" sx={fieldsetStyle}>
       <Typography component="legend" variant="subtitle2" sx={{ mb: 1 }}>
@@ -144,8 +152,11 @@ export function RolePicker(props: {
           <RoleCard
             key={role.id}
             role={role}
-            isChecked={selected.includes(role.id)}
-            onToggle={toggle}
+            isChecked={picked === role.id}
+            isTaken={Boolean(role.holderName) && !(props.held ?? []).includes(role.id)}
+            onPick={(id) => {
+              props.onChange([id]);
+            }}
           />
         ))}
       </Box>

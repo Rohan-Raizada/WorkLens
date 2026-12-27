@@ -47,12 +47,7 @@ export function TeamDialog(props: { team: Team | null; onClose: () => void }): R
       onSave={save.mutate}
       onClose={onClose}
     >
-      <TeamFields
-        values={values}
-        candidates={candidates.data ?? []}
-        teamId={team?.id}
-        onChange={setValues}
-      />
+      <TeamFields values={values} candidates={candidates.data ?? []} onChange={setValues} />
     </FormDialog>
   );
 }

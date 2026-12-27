@@ -18,7 +18,11 @@ public sealed class EmployeeAssignmentService(
         Guid employeeId,
         CancellationToken cancellationToken = default) =>
         await dbContext.Employees.AsNoTracking()
-            .Where(entry => entry.IsActive && entry.Id != employeeId)
+            .Where(entry => entry.IsActive && entry.Id != employeeId
+                && (entry.EmployeeRoles.Any(held => !held.Role.IsSystemProtected && held.Role.RolePermissions.Any(
+                        grant => grant.Permission.Code == PermissionCatalog.LeavesApprove))
+                    || dbContext.EmployeeManagerAssignments.Any(
+                        line => line.EmployeeId == employeeId && line.ManagerId == entry.Id && line.EffectiveTo == null)))
             .OrderBy(entry => entry.DisplayName)
             .Select(entry => new ManagerOption(
                 entry.Id,
@@ -43,6 +47,11 @@ public sealed class EmployeeAssignmentService(
         if (wanted.Count == 0)
         {
             throw new DomainException(ErrorCodes.EmpRolesRequired);
+        }
+
+        if (wanted.Count > 1)
+        {
+            throw new DomainException(ErrorCodes.EmpOneRole);
         }
 
         await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);

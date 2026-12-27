@@ -17,6 +17,7 @@ export interface RoleDetail {
   name: string;
   description: string;
   isSystem: boolean;
+  isSingleHolder?: boolean;
   employeeCount: number;
   permissionCodes: string[];
   version: string;
@@ -37,6 +38,7 @@ export interface RoleInput {
   name: string;
   description: string;
   permissionCodes: string[];
+  isSingleHolder?: boolean;
 }
 
 /** The role and version being replaced, or nothing for a new role. */

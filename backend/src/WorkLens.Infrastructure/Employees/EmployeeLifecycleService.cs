@@ -98,7 +98,9 @@ public sealed class EmployeeLifecycleService(
         var ledTeams = await dbContext.Teams.Where(team => team.LeadId == employeeId)
             .ToListAsync(cancellationToken);
         ledTeams.ForEach(team => team.LeadId = null);
-        employee.TeamId = null;
+        dbContext.TeamMemberships.RemoveRange(await dbContext.TeamMemberships
+            .Where(membership => membership.EmployeeId == employeeId)
+            .ToListAsync(cancellationToken));
         employee.IsActive = false;
         employee.LastWorkingDate = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
         employee.PermissionVersion++;
@@ -120,6 +122,11 @@ public sealed class EmployeeLifecycleService(
         {
             throw new DomainException(ErrorCodes.EmpNotInactive);
         }
+
+        var roleIds = await dbContext.EmployeeRoles.Where(link => link.EmployeeId == employeeId)
+            .Select(link => link.RoleId)
+            .ToListAsync(cancellationToken);
+        await access.EnsureRolesFreeAsync(roleIds, cancellationToken);
 
         var password = TemporaryPassword.Generate();
         employee.IsActive = true;

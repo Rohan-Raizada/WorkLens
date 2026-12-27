@@ -19,33 +19,15 @@ public sealed class EmployeeScope(WorkLensDbContext dbContext, IPermissionLookup
         }
 
         var visible = await ReportTreeAsync(callerId, cancellationToken);
-        var members = await dbContext.Employees
-            .Where(employee => dbContext.Teams.Any(team => team.Id == employee.TeamId && team.LeadId == callerId))
-            .Select(employee => employee.Id)
+        var members = await dbContext.TeamMemberships
+            .Where(membership => dbContext.Teams.Any(team => team.Id == membership.TeamId && team.LeadId == callerId))
+            .Select(membership => membership.EmployeeId)
             .ToListAsync(cancellationToken);
         visible.UnionWith(members);
         return [.. visible];
     }
 
     public async Task<IReadOnlyList<Guid>> ApprovableIdsAsync(Guid callerId, CancellationToken cancellationToken = default)
-    {
-        var people = await ReportTreeAsync(callerId, cancellationToken);
-        var snapshot = await permissions.GetAccessSnapshotAsync(callerId, cancellationToken);
-        if (snapshot is not null && snapshot.Permissions.Contains(P.EmployeesManage))
-        {
-            people.UnionWith(await IsSystemAdministratorAsync(callerId, cancellationToken)
-                ? await dbContext.Employees.Select(employee => employee.Id).ToListAsync(cancellationToken)
-                : await WithoutApproverAsync(cancellationToken));
-        }
-
-        return [.. people.Where(id => id != callerId)];
-    }
-
-    private Task<bool> IsSystemAdministratorAsync(Guid employeeId, CancellationToken cancellationToken) =>
-        dbContext.EmployeeRoles.AnyAsync(grant => grant.EmployeeId == employeeId && grant.Role.IsSystemProtected, cancellationToken);
-
-    /// <summary>People for whom nobody up the reporting line is an active employee who may approve.</summary>
-    private async Task<List<Guid>> WithoutApproverAsync(CancellationToken cancellationToken)
     {
         var approvers = (await (
             from grant in dbContext.EmployeeRoles
@@ -57,10 +39,14 @@ public sealed class EmployeeScope(WorkLensDbContext dbContext, IPermissionLookup
             .Where(line => line.EffectiveTo == null)
             .ToDictionaryAsync(line => line.EmployeeId, line => line.ManagerId, cancellationToken);
         var employees = await dbContext.Employees.Select(employee => employee.Id).ToListAsync(cancellationToken);
-        return [.. employees.Where(id => !HasApproverAbove(id, managers, approvers))];
+        var snapshot = await permissions.GetAccessSnapshotAsync(callerId, cancellationToken);
+        var coversGaps = snapshot?.Permissions.Contains(P.EmployeesManage) == true;
+        return [.. employees.Where(id => id != callerId && ApproverOf(id, managers, approvers) is var approver
+            && (approver == callerId || (approver is null && coversGaps)))];
     }
 
-    private static bool HasApproverAbove(Guid employeeId, Dictionary<Guid, Guid> managers, HashSet<Guid> approvers)
+    /// <summary>The nearest person up the reporting line who is active and may approve.</summary>
+    private static Guid? ApproverOf(Guid employeeId, Dictionary<Guid, Guid> managers, HashSet<Guid> approvers)
     {
         var seen = new HashSet<Guid> { employeeId };
         var current = employeeId;
@@ -68,11 +54,11 @@ public sealed class EmployeeScope(WorkLensDbContext dbContext, IPermissionLookup
         {
             if (approvers.Contains(current))
             {
-                return true;
+                return current;
             }
         }
 
-        return false;
+        return null;
     }
 
     private async Task<HashSet<Guid>> ReportTreeAsync(Guid callerId, CancellationToken cancellationToken)

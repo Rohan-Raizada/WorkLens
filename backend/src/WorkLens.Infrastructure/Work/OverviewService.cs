@@ -71,7 +71,9 @@ public sealed class OverviewService(WorkLensDbContext db, IEmployeeScope scope, 
     }
 
     public async Task<WorkProfile> WorkProfileAsync(Guid callerId, CancellationToken cancellationToken = default) =>
-        new(await WorkTracking.AppliesAsync(db, callerId, cancellationToken));
+        new(
+            await WorkTracking.AppliesAsync(db, callerId, cancellationToken),
+            await db.EmployeeRoles.AnyAsync(grant => grant.EmployeeId == callerId && grant.Role.IsSystemProtected, cancellationToken));
 
     public async Task<IReadOnlyList<SetupStep>> SetupAsync(CancellationToken cancellationToken = default) =>
     [

@@ -76,7 +76,9 @@ public sealed class TeamService(WorkLensDbContext dbContext, AccountAccess acces
         if (team.IsActive && !isActive)
         {
             var hasMembers = await dbContext.Employees.AnyAsync(
-                employee => employee.TeamId == team.Id && employee.IsActive, cancellationToken);
+                employee => employee.IsActive && dbContext.TeamMemberships.Any(
+                    membership => membership.TeamId == team.Id && membership.EmployeeId == employee.Id),
+                cancellationToken);
             if (hasMembers)
             {
                 throw new DomainException(ErrorCodes.TeamHasMembers);
@@ -86,7 +88,7 @@ public sealed class TeamService(WorkLensDbContext dbContext, AccountAccess acces
         team.IsActive = isActive;
     }
 
-    /// <summary>The lead is always a member, so choosing one moves them into the team.</summary>
+    /// <summary>The lead is always a member, so choosing one adds them to the team.</summary>
     private async Task SetLeadAsync(Team team, Guid? leadId, CancellationToken cancellationToken)
     {
         if (leadId is not { } chosen)
@@ -102,12 +104,11 @@ public sealed class TeamService(WorkLensDbContext dbContext, AccountAccess acces
             throw new DomainException(ErrorCodes.TeamLeadInvalid);
         }
 
-        if (lead.TeamId != team.Id)
+        var isMember = await dbContext.TeamMemberships.AnyAsync(
+            membership => membership.TeamId == team.Id && membership.EmployeeId == chosen, cancellationToken);
+        if (!isMember)
         {
-            var left = await dbContext.Teams.Where(entry => entry.LeadId == chosen && entry.Id != team.Id)
-                .ToListAsync(cancellationToken);
-            left.ForEach(entry => entry.LeadId = null);
-            lead.TeamId = team.Id;
+            dbContext.TeamMemberships.Add(new TeamMembership { TeamId = team.Id, EmployeeId = chosen });
         }
 
         team.LeadId = chosen;
@@ -128,10 +129,12 @@ public sealed class TeamService(WorkLensDbContext dbContext, AccountAccess acces
         IReadOnlyList<Team> teams,
         CancellationToken cancellationToken)
     {
-        var ids = teams.Select(team => (Guid?)team.Id).ToList();
-        var members = await dbContext.Employees.AsNoTracking()
-            .Where(employee => employee.IsActive && ids.Contains(employee.TeamId))
-            .Select(employee => new { employee.Id, employee.TeamId, employee.DisplayName })
+        var ids = teams.Select(team => team.Id).ToList();
+        var members = await (
+            from membership in dbContext.TeamMemberships
+            join employee in dbContext.Employees on membership.EmployeeId equals employee.Id
+            where employee.IsActive && ids.Contains(membership.TeamId)
+            select new { employee.Id, membership.TeamId, employee.DisplayName })
             .ToListAsync(cancellationToken);
         return
         [

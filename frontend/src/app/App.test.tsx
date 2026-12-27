@@ -126,6 +126,25 @@ describe('menu', () => {
     expect(screen.getByRole('button', { name: 'Meera Nair' })).toBeInTheDocument();
   });
 
+  it.each([
+    { who: 'keeps a switched-off feature for the system administrator', keepsAll: true },
+    { who: 'hides a switched-off feature from everyone else', keepsAll: false },
+  ])('$who', async ({ keepsAll }) => {
+    fakeApi({
+      ...sessionOf(aUser({ permissions: ['tasks.view'] })),
+      'GET /api/v1/overview/switches': { status: 200, body: [{ key: 'tasks', enabled: false }] },
+      'GET /api/v1/overview/work': {
+        status: 200,
+        body: { tracksWork: false, keepsAllFeatures: keepsAll },
+      },
+    });
+    renderAppAt('/');
+
+    await waitFor(async () => {
+      await expect(menu()).resolves.toEqual(keepsAll ? ['Home', 'Tasks'] : ['Home']);
+    });
+  });
+
   it('signs out from the user menu', async () => {
     const calls = fakeApi(sessionOf(aUser()));
     const { user } = renderAppAt('/');

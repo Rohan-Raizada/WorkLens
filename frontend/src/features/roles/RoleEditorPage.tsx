@@ -20,13 +20,13 @@ function formSource(role: RoleDetail | undefined, isCopy: boolean): FormSource {
     const initial = { name: '', description: '', permissionCodes: [] };
     return { initial, target: null, holders: 0, readOnly: false };
   }
-  const { name, description, permissionCodes } = role;
+  const { name, description, permissionCodes, isSingleHolder = false } = role;
   if (isCopy) {
     const initial = { name: RoleMessages.copyOf(name), description, permissionCodes };
     return { initial, target: null, holders: 0, readOnly: false };
   }
   return {
-    initial: { name, description, permissionCodes },
+    initial: { name, description, permissionCodes, isSingleHolder },
     target: { id: role.id, version: role.version },
     holders: role.employeeCount,
     readOnly: role.isSystem,

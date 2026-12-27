@@ -1,4 +1,4 @@
-import { Alert, Button, Paper, Stack, TextField } from '@mui/material';
+import { Alert, Button, Checkbox, FormControlLabel, Paper, Stack, TextField } from '@mui/material';
 import { Link } from 'react-router';
 import { PermissionMatrix } from '@/features/roles/PermissionMatrix';
 import type { PermissionGroup, RoleInput, RoleTarget } from '@/features/roles/rolesApi';
@@ -59,6 +59,22 @@ function DescriptionField({ form, readOnly }: FieldProps): React.JSX.Element {
   );
 }
 
+function SingleHolderField({ form }: FieldProps): React.JSX.Element {
+  return (
+    <FormControlLabel
+      label={RoleMessages.singleHolder}
+      control={
+        <Checkbox
+          checked={form.values.isSingleHolder === true}
+          onChange={(event) => {
+            form.change({ isSingleHolder: event.target.checked });
+          }}
+        />
+      }
+    />
+  );
+}
+
 function TextFields({
   form,
   readOnly,
@@ -80,6 +96,7 @@ function TextFields({
         }}
       />
       <DescriptionField form={form} readOnly={readOnly} />
+      {!readOnly && <SingleHolderField form={form} readOnly={readOnly} />}
     </>
   );
 }

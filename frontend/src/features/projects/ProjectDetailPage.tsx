@@ -30,7 +30,7 @@ function EditProject({ project }: { project: Project }): React.JSX.Element {
       {isEditing && (
         <ProjectDialog
           project={project}
-          canChooseOwner={false}
+          canChooseOwner={project.canManageMembers}
           onClose={() => {
             setIsEditing(false);
           }}

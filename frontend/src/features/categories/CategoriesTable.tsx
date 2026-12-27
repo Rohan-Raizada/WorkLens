@@ -1,7 +1,6 @@
-import { Block, CheckCircle, Edit } from '@mui/icons-material';
+import { RowMenu } from '@/shared/components/RowMenu';
 import {
   Chip,
-  IconButton,
   Paper,
   Table,
   TableBody,
@@ -9,7 +8,6 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  Tooltip,
 } from '@mui/material';
 import type { Category } from '@/features/categories/categoriesApi';
 import { CategoryMessages } from '@/shared/constants/categoryMessages';
@@ -20,42 +18,26 @@ interface TableProps {
   onToggle: (category: Category) => void;
 }
 
-function Action(props: {
-  label: string;
-  icon: React.JSX.Element;
-  onClick: () => void;
-}): React.JSX.Element {
-  return (
-    <Tooltip title={props.label}>
-      <IconButton aria-label={props.label} onClick={props.onClick}>
-        {props.icon}
-      </IconButton>
-    </Tooltip>
-  );
-}
-
 function RowActions(props: TableProps & { category: Category }): React.JSX.Element {
   const { category } = props;
-  const label = category.isActive
-    ? CategoryMessages.deactivateFor(category.name)
-    : CategoryMessages.activateFor(category.name);
   return (
-    <>
-      <Action
-        label={CategoryMessages.editFor(category.name)}
-        icon={<Edit />}
-        onClick={() => {
-          props.onEdit(category);
-        }}
-      />
-      <Action
-        label={label}
-        icon={category.isActive ? <Block /> : <CheckCircle />}
-        onClick={() => {
-          props.onToggle(category);
-        }}
-      />
-    </>
+    <RowMenu
+      name={category.name}
+      choices={[
+        {
+          label: 'Edit',
+          onClick: () => {
+            props.onEdit(category);
+          },
+        },
+        {
+          label: category.isActive ? 'Deactivate' : 'Activate',
+          onClick: () => {
+            props.onToggle(category);
+          },
+        },
+      ]}
+    />
   );
 }
 
@@ -64,7 +46,6 @@ function CategoryRow(props: TableProps & { category: Category }): React.JSX.Elem
   const status = category.isActive ? CategoryMessages.active : CategoryMessages.inactive;
   return (
     <TableRow hover>
-      <TableCell>{category.sortOrder}</TableCell>
       <TableCell>{category.code}</TableCell>
       <TableCell>{category.name}</TableCell>
       <TableCell>
@@ -77,12 +58,7 @@ function CategoryRow(props: TableProps & { category: Category }): React.JSX.Elem
   );
 }
 
-const HEADINGS = [
-  CategoryMessages.order,
-  CategoryMessages.code,
-  CategoryMessages.name,
-  CategoryMessages.status,
-];
+const HEADINGS = [CategoryMessages.code, CategoryMessages.name, CategoryMessages.status];
 
 export function CategoriesTable(props: TableProps): React.JSX.Element {
   return (

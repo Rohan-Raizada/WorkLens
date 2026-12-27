@@ -1,3 +1,4 @@
+import { chooseAction } from '@/test/rowMenu';
 import { screen, within } from '@testing-library/react';
 import { aUser, fakeApi, renderAppAt, sessionOf, type FakeRoutes } from '@/test/fakeApi';
 
@@ -69,7 +70,7 @@ describe('blocker types', () => {
     });
     const { user } = renderAppAt('/admin/blocker-types');
 
-    await user.click(await screen.findByRole('button', { name: 'Deactivate Access' }));
+    await chooseAction(user, 'Access', 'Deactivate');
     expect(calls).not.toContain('POST /api/v1/blocker-types/b1/deactivate');
     await user.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: 'Deactivate' }),

@@ -580,9 +580,6 @@ namespace WorkLens.Infrastructure.Persistence.Migrations
                         .HasColumnType("binary(16)")
                         .IsFixedLength();
 
-                    b.Property<Guid?>("TeamId")
-                        .HasColumnType("char(36)");
-
                     b.Property<Guid?>("UpdatedByUserId")
                         .HasColumnType("char(36)");
 
@@ -593,8 +590,6 @@ namespace WorkLens.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("OfficeId");
-
-                    b.HasIndex("TeamId");
 
                     b.HasIndex("Email", "ActiveMarker")
                         .IsUnique();
@@ -1669,6 +1664,9 @@ namespace WorkLens.Infrastructure.Persistence.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<bool>("IsSingleHolder")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<bool>("IsSystemProtected")
                         .HasColumnType("tinyint(1)");
 
@@ -1897,6 +1895,21 @@ namespace WorkLens.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("Teams", (string)null);
+                });
+
+            modelBuilder.Entity("WorkLens.Domain.Entities.TeamMembership", b =>
+                {
+                    b.Property<Guid>("TeamId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("TeamId", "EmployeeId");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.ToTable("TeamMemberships", (string)null);
                 });
 
             modelBuilder.Entity("WorkLens.Domain.Entities.Timesheet", b =>
@@ -2291,11 +2304,6 @@ namespace WorkLens.Infrastructure.Persistence.Migrations
                         .HasForeignKey("OfficeId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("WorkLens.Domain.Entities.Team", null)
-                        .WithMany()
-                        .HasForeignKey("TeamId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.Navigation("Office");
                 });
 
@@ -2458,6 +2466,21 @@ namespace WorkLens.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("LeadId")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("WorkLens.Domain.Entities.TeamMembership", b =>
+                {
+                    b.HasOne("WorkLens.Domain.Entities.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WorkLens.Domain.Entities.Team", null)
+                        .WithMany()
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("WorkLens.Domain.Entities.Employee", b =>

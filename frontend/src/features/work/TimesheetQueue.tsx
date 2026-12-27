@@ -1,8 +1,9 @@
+import { ActionMenu } from './ActionMenu';
 import { Chip } from '@mui/material';
 import { hours, useApi } from './data';
 import { DataTable, type Column } from './DataTable';
 import { Decide } from './Decide';
-import { AskButton, Loaded } from './kit';
+import { Loaded } from './kit';
 
 export interface Sheet {
   id: string | null;
@@ -21,14 +22,20 @@ const columns: Column<Sheet>[] = [
   ['Status', (row) => <Chip size="small" label={row.status} />],
 ];
 
+const unlockReason = [{ name: 'text', label: 'Reason', required: true } as const];
+
 function action(row: Sheet): React.ReactNode {
   const path = `/timesheets/${row.id ?? ''}`;
   if (row.status !== 'APPROVED') return <Decide path={`${path}/decision`} />;
   return (
-    <AskButton
-      label="Unlock"
-      fields={[{ name: 'text', label: 'Reason', required: true }]}
-      call={(values) => ({ path: `${path}/unlock`, method: 'POST', body: values })}
+    <ActionMenu
+      actions={[
+        {
+          label: 'Unlock',
+          fields: unlockReason,
+          ask: (values) => ({ path: `${path}/unlock`, method: 'POST', body: values }),
+        },
+      ]}
     />
   );
 }

@@ -16,7 +16,7 @@ namespace WorkLens.Infrastructure.Tests;
 [Trait("Category", "Integration")]
 public class EmployeeAssignmentTests(TestDatabase database)
 {
-    /// <summary>EMP-S48: a second role adds to the first, and a removed role can be given again.</summary>
+    /// <summary>EMP-S48: a new role replaces the old one, and two cannot be held at once.</summary>
     [Fact]
     [Trait("Scenario", "EMP-S48")]
     public async Task SetRoles_ReplacesTheRolesHeld()
@@ -25,14 +25,43 @@ public class EmployeeAssignmentTests(TestDatabase database)
         var developer = await RoleIdAsync("developer");
         var manager = await RoleIdAsync("manager");
 
-        var both = await SetRolesAsync(person, developer, manager, manager);
-        var one = await SetRolesAsync(both, manager);
-        var again = await SetRolesAsync(one, developer, manager);
+        var changed = await SetRolesAsync(person, manager, manager);
+        var back = await SetRolesAsync(changed, developer);
+        var failure = await Should.ThrowAsync<DomainException>(() => SetRolesAsync(back, developer, manager));
 
-        both.RoleIds.Count.ShouldBe(2);
-        one.RoleIds.ShouldBe([manager]);
-        again.RoleIds.Count.ShouldBe(2);
+        changed.RoleIds.ShouldBe([manager]);
+        back.RoleIds.ShouldBe([developer]);
+        failure.ErrorCode.ShouldBe(ErrorCodes.EmpOneRole);
     }
+
+    /// <summary>EMP-S163: a one-person role cannot be given to a second active person.</summary>
+    [Fact]
+    [Trait("Scenario", "EMP-S163")]
+    public async Task SetRoles_GivenAFilledSingleRole_IsRefused()
+    {
+        var first = await CreateAsync("first.single@worklens.test");
+        var second = await CreateAsync("second.single@worklens.test");
+        var developer = await RoleIdAsync("developer");
+        var manager = await RoleIdAsync("manager");
+        await SetRolesAsync(first, manager);
+        await SetSingleHolderAsync(manager, true);
+        try
+        {
+            var failure = await Should.ThrowAsync<DomainException>(() => SetRolesAsync(second, manager));
+
+            failure.ErrorCode.ShouldBe(ErrorCodes.EmpRoleTaken);
+        }
+        finally
+        {
+            await SetSingleHolderAsync(manager, false);
+        }
+
+        (await SetRolesAsync(second, developer)).RoleIds.ShouldBe([developer]);
+    }
+
+    private Task<int> SetSingleHolderAsync(Guid roleId, bool isSingle) => RunAsync((_, context) =>
+        context.Roles.Where(role => role.Id == roleId)
+            .ExecuteUpdateAsync(change => change.SetProperty(role => role.IsSingleHolder, isSingle)));
 
     /// <summary>EMP-S49: somebody must keep at least one role.</summary>
     [Fact]

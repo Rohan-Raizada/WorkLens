@@ -37,6 +37,8 @@ public sealed class DemoDataSeeder(
         {
             await AddMissingAsync(existing, password, cancellationToken);
             await DemoOrganisation.MarkLeadRolesAsync(db, cancellationToken);
+            await DemoOrganisation.MarkOwnerRolesAsync(db, cancellationToken);
+            await DemoOrganisation.MarkSingleRolesAsync(db, cancellationToken);
             await ApplyPasswordAsync(existing, password, cancellationToken);
             return;
         }
@@ -51,6 +53,8 @@ public sealed class DemoDataSeeder(
         await db.SaveChangesAsync(cancellationToken);
         await DemoProject.AgeAsync(db, data, cancellationToken);
         await DemoOrganisation.MarkLeadRolesAsync(db, cancellationToken);
+        await DemoOrganisation.MarkOwnerRolesAsync(db, cancellationToken);
+        await DemoOrganisation.MarkSingleRolesAsync(db, cancellationToken);
         if (own is not null)
         {
             await own.CommitAsync(cancellationToken);

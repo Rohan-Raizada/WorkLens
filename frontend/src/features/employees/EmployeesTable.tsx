@@ -1,7 +1,7 @@
-import { Key, LockReset } from '@mui/icons-material';
+import { RowMenu } from '@/shared/components/RowMenu';
+import { Key } from '@mui/icons-material';
 import {
   Chip,
-  IconButton,
   Link as MuiLink,
   Paper,
   Stack,
@@ -30,28 +30,6 @@ interface TableProps {
   onSort: (sort: string) => void;
 }
 
-function ResetButton({
-  person,
-  onReset,
-}: {
-  person: EmployeeSummary;
-  onReset: TableProps['onReset'];
-}): React.JSX.Element {
-  const label = EmployeeMessages.resetFor(person.displayName);
-  return (
-    <Tooltip title={label}>
-      <IconButton
-        aria-label={label}
-        onClick={() => {
-          onReset(person);
-        }}
-      >
-        <LockReset />
-      </IconButton>
-    </Tooltip>
-  );
-}
-
 function PersonName({ person }: { person: EmployeeSummary }): React.JSX.Element {
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: 'center', whiteSpace: 'nowrap' }}>
@@ -65,6 +43,24 @@ function PersonName({ person }: { person: EmployeeSummary }): React.JSX.Element 
         </Tooltip>
       )}
     </Stack>
+  );
+}
+
+function PersonMenu(props: TableProps & { person: EmployeeSummary }): React.JSX.Element | null {
+  const { person } = props;
+  if (!props.canManage || !person.isActive || person.id === props.currentUserId) return null;
+  return (
+    <RowMenu
+      name={person.displayName}
+      choices={[
+        {
+          label: 'Reset password',
+          onClick: () => {
+            props.onReset(person);
+          },
+        },
+      ]}
+    />
   );
 }
 
@@ -89,9 +85,7 @@ function PersonRow(props: TableProps & { person: EmployeeSummary }): React.JSX.E
         </Stack>
       </TableCell>
       <TableCell align="right">
-        {props.canManage && person.isActive && person.id !== props.currentUserId && (
-          <ResetButton person={person} onReset={props.onReset} />
-        )}
+        <PersonMenu {...props} />
       </TableCell>
     </TableRow>
   );

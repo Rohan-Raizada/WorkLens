@@ -19,6 +19,9 @@ interface Props<T> {
   columns: Column<T>[];
   rows: T[];
   actions?: (row: T) => React.ReactNode;
+  /** Keeps about three rows on screen and scrolls to the rest, under a fixed header. */
+  isShort?: boolean;
+  emptyText?: string;
 }
 
 function Row<T>(props: Props<T> & { row: T }): React.JSX.Element {
@@ -33,6 +36,7 @@ function Row<T>(props: Props<T> & { row: T }): React.JSX.Element {
 }
 
 const PAGE_SIZE = 25;
+const SHORT_HEIGHT = 160;
 
 function Pages(props: {
   count: number;
@@ -54,6 +58,9 @@ function Pages(props: {
   );
 }
 
+const heightOf = (isShort: boolean | undefined): object =>
+  isShort === true ? { maxHeight: SHORT_HEIGHT } : {};
+
 /** One page of rows on screen; all of them on paper. */
 function useShown<T>(rows: T[], page: number): T[] {
   const isPrinting = usePrinting();
@@ -65,17 +72,17 @@ export function DataTable<T>(props: Props<T>): React.JSX.Element {
   const page = Math.min(wanted, Math.max(0, Math.ceil(props.rows.length / PAGE_SIZE) - 1));
   const shown = useShown(props.rows, page);
   if (props.rows.length === 0) {
-    return <EmptyState text="Nothing here yet." />;
+    return <EmptyState text={props.emptyText ?? 'Nothing here yet.'} />;
   }
   return (
-    <TableContainer component={Paper} variant="outlined">
-      <Table size="small" aria-label={props.label}>
+    <TableContainer component={Paper} variant="outlined" sx={heightOf(props.isShort)}>
+      <Table size="small" aria-label={props.label} stickyHeader={props.isShort === true}>
         <TableHead>
           <TableRow>
             {props.columns.map(([title]) => (
               <TableCell key={title}>{title}</TableCell>
             ))}
-            {props.actions && <TableCell align="right">Actions</TableCell>}
+            {props.actions && <TableCell align="right">Action</TableCell>}
           </TableRow>
         </TableHead>
         <TableBody>

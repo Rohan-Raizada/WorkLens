@@ -1,3 +1,4 @@
+import { ActionMenu, type Action } from './ActionMenu';
 import {
   Button,
   Chip,
@@ -11,7 +12,7 @@ import { useState } from 'react';
 import { useApi, useLookup, type Option } from './data';
 import { DataTable, type Column } from './DataTable';
 import type { Field } from './Input';
-import { AskButton, EntityDialog, Loaded, Page, toBody } from './kit';
+import { EntityDialog, Loaded, Page, toBody } from './kit';
 
 interface Blocker {
   id: string;
@@ -73,44 +74,50 @@ const columns: Column<Blocker>[] = [
   ],
 ];
 
-function ViewResolution({ blocker }: { blocker: Blocker }): React.JSX.Element {
-  const [isOpen, setIsOpen] = useState(false);
-  const close = (): void => {
-    setIsOpen(false);
-  };
+function Resolution({
+  blocker,
+  onClose,
+}: {
+  blocker: Blocker;
+  onClose: () => void;
+}): React.JSX.Element {
   return (
-    <>
-      <Button
-        size="small"
-        onClick={() => {
-          setIsOpen(true);
-        }}
-      >
-        View resolution
-      </Button>
-      <Dialog open={isOpen} onClose={close} fullWidth maxWidth="sm">
-        <DialogTitle>{`Resolution for ${blocker.taskKey}`}</DialogTitle>
-        <DialogContent>
-          <Typography sx={{ pt: 2 }}>{blocker.resolution}</Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={close}>Close</Button>
-        </DialogActions>
-      </Dialog>
-    </>
+    <Dialog open onClose={onClose} fullWidth maxWidth="sm">
+      <DialogTitle>{`Resolution for ${blocker.taskKey}`}</DialogTitle>
+      <DialogContent>
+        <Typography sx={{ pt: 2 }}>{blocker.resolution}</Typography>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>Close</Button>
+      </DialogActions>
+    </Dialog>
   );
 }
 
-const rowAction = (row: Blocker): React.ReactNode =>
-  row.status === 'OPEN' ? (
-    <AskButton
-      label="Resolve"
-      fields={[{ name: 'text', label: 'How was it resolved?', type: 'multiline', required: true }]}
-      call={(values) => ({ path: `/blockers/${row.id}/resolve`, method: 'POST', body: values })}
-    />
-  ) : (
-    row.resolution !== null && <ViewResolution blocker={row} />
-  );
+const resolveFields = [
+  { name: 'text', label: 'How was it resolved?', type: 'multiline', required: true } as const,
+];
+
+function actionsFor(row: Blocker): Action[] {
+  if (row.status === 'OPEN') {
+    const path = `/blockers/${row.id}/resolve`;
+    return [
+      {
+        label: 'Resolve',
+        fields: resolveFields,
+        ask: (values) => ({ path, method: 'POST', body: values }),
+      },
+    ];
+  }
+  if (row.resolution === null) return [];
+  return [
+    { label: 'View resolution', open: (close) => <Resolution blocker={row} onClose={close} /> },
+  ];
+}
+
+const rowAction = (row: Blocker): React.ReactNode => (
+  <ActionMenu name={row.taskKey} actions={actionsFor(row)} />
+);
 
 export function BlockersPage(): React.JSX.Element {
   const [isRaising, setIsRaising] = useState(false);

@@ -4,7 +4,7 @@ import { Attendance } from './Attendance';
 import { useApi } from './data';
 import { DataTable, type Column } from './DataTable';
 import { EventActions, type EventRights } from './EventActions';
-import { EventForm } from './EventForm';
+import { NewEventButton } from './EventForm';
 import { typeLabel, type CompanyEvent } from './events';
 import { Loaded, Page } from './kit';
 
@@ -51,7 +51,7 @@ export function EventsPage(props: EventRights): React.JSX.Element {
     <EventActions {...props} event={row} onMark={setMarking} />
   );
   return (
-    <Page title="Events" actions={props.canManage && <EventForm />}>
+    <Page title="Events" actions={props.canManage && <NewEventButton />}>
       <Loaded query={events}>
         {(rows) => <DataTable label="Events" rows={rows} columns={columns} actions={actions} />}
       </Loaded>

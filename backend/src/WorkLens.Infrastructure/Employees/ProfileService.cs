@@ -12,9 +12,10 @@ public sealed class ProfileService(WorkLensDbContext dbContext) : IProfileServic
     public async Task<Profile> GetAsync(Guid employeeId, CancellationToken cancellationToken = default)
     {
         var employee = await LoadAsync(employeeId, cancellationToken);
-        var team = await dbContext.Teams.Where(entry => entry.Id == employee.TeamId)
+        var teams = await dbContext.Teams
+            .Where(entry => dbContext.TeamMemberships.Any(membership => membership.TeamId == entry.Id && membership.EmployeeId == employeeId))
             .Select(entry => entry.Name)
-            .FirstOrDefaultAsync(cancellationToken);
+            .ToListAsync(cancellationToken);
         var office = await dbContext.Offices.Where(entry => entry.Id == employee.OfficeId)
             .Select(entry => entry.Name)
             .FirstOrDefaultAsync(cancellationToken);
@@ -31,7 +32,7 @@ public sealed class ProfileService(WorkLensDbContext dbContext) : IProfileServic
             employee.PreferredName,
             employee.Email,
             employee.Phone,
-            team,
+            teams.Count == 0 ? null : string.Join(", ", teams.Order(StringComparer.Ordinal)),
             manager,
             office,
             [.. roles.Order(StringComparer.Ordinal)],

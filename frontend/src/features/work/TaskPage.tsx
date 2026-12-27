@@ -1,4 +1,4 @@
-import { Button, Paper, Stack, Typography } from '@mui/material';
+import { Box, Button, Paper, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useParams } from 'react-router';
 import { useApi } from './data';
@@ -28,16 +28,42 @@ function Move({ task, to }: { task: Task; to: string }): React.JSX.Element {
   );
 }
 
+function Fact({ name, value }: { name: string; value: string }): React.JSX.Element {
+  return (
+    <div>
+      <Typography variant="caption" color="text.secondary">
+        {name}
+      </Typography>
+      <Typography>{value}</Typography>
+    </div>
+  );
+}
+
+const factGrid = {
+  display: 'grid',
+  gap: 2,
+  gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))',
+} as const;
+
+function Facts({ task }: { task: Task }): React.JSX.Element {
+  const estimate = task.estimateHours === null ? '—' : `${String(task.estimateHours)} h`;
+  return (
+    <Box sx={factGrid}>
+      <Fact name="Project" value={task.projectName} />
+      <Fact name="Status" value={statusLabel(task.status)} />
+      <Fact name="Priority" value={task.priority} />
+      <Fact name="Assignee" value={task.assigneeName ?? 'Unassigned'} />
+      <Fact name="Logged" value={`${String(task.actualHours)} h`} />
+      <Fact name="Estimate" value={estimate} />
+      <Fact name="Due date" value={task.dueDate ?? '—'} />
+    </Box>
+  );
+}
+
 function Summary({ task }: { task: Task }): React.JSX.Element {
-  const assignee = task.assigneeName ?? 'Unassigned';
   return (
     <Paper variant="outlined" sx={{ p: 2 }}>
-      <Typography>
-        {`${task.projectName} · ${statusLabel(task.status)} · ${task.priority} · ${assignee}`}
-      </Typography>
-      <Typography color="text.secondary">
-        {`Logged ${String(task.actualHours)} h of ${String(task.estimateHours ?? '—')} h · Due ${task.dueDate ?? '—'}`}
-      </Typography>
+      <Facts task={task} />
       <Typography sx={{ mt: 2, whiteSpace: 'pre-wrap' }}>{task.description}</Typography>
       <Stack direction="row" spacing={1} useFlexGap sx={{ mt: 2, flexWrap: 'wrap' }}>
         {task.allowedStatuses.map((to) => (

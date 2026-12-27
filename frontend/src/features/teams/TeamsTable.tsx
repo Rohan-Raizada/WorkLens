@@ -1,4 +1,4 @@
-import { Block, CheckCircle, Edit } from '@mui/icons-material';
+import { RowMenu } from '@/shared/components/RowMenu';
 import {
   Chip,
   Link,
@@ -12,7 +12,6 @@ import {
 } from '@mui/material';
 import { Link as RouterLink } from 'react-router';
 import type { Team } from '@/features/teams/teamsApi';
-import { RowAction } from '@/shared/components/RowAction';
 import { AppRoutes } from '@/shared/constants/appRoutes';
 import { TeamMessages } from '@/shared/constants/teamMessages';
 
@@ -32,24 +31,24 @@ const HEADINGS = [
 
 function Actions(props: TableProps & { team: Team }): React.JSX.Element {
   const { team } = props;
-  const label = team.isActive ? TeamMessages.deactivateFor : TeamMessages.activateFor;
   return (
-    <>
-      <RowAction
-        label={TeamMessages.editFor(team.name)}
-        icon={<Edit />}
-        onClick={() => {
-          props.onEdit(team);
-        }}
-      />
-      <RowAction
-        label={label(team.name)}
-        icon={team.isActive ? <Block /> : <CheckCircle />}
-        onClick={() => {
-          props.onToggle(team);
-        }}
-      />
-    </>
+    <RowMenu
+      name={team.name}
+      choices={[
+        {
+          label: 'Edit',
+          onClick: () => {
+            props.onEdit(team);
+          },
+        },
+        {
+          label: team.isActive ? 'Deactivate' : 'Activate',
+          onClick: () => {
+            props.onToggle(team);
+          },
+        },
+      ]}
+    />
   );
 }
 
@@ -67,7 +66,7 @@ function TeamRow(props: TableProps & { team: Team }): React.JSX.Element {
       <TableCell>
         <Chip label={team.isActive ? TeamMessages.active : TeamMessages.inactive} />
       </TableCell>
-      <TableCell sx={{ whiteSpace: 'nowrap' }}>
+      <TableCell align="right">
         <Actions {...props} />
       </TableCell>
     </TableRow>
@@ -81,7 +80,9 @@ export function TeamsTable(props: TableProps): React.JSX.Element {
         <TableHead>
           <TableRow>
             {HEADINGS.map((heading) => (
-              <TableCell key={heading}>{heading}</TableCell>
+              <TableCell key={heading} align={heading === TeamMessages.actions ? 'right' : 'left'}>
+                {heading}
+              </TableCell>
             ))}
           </TableRow>
         </TableHead>

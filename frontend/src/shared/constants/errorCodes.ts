@@ -65,6 +65,8 @@ export const ErrorCodes = {
   HolidayTooOld: 'HOLIDAY_TOO_OLD',
   OfficeInactive: 'OFFICE_INACTIVE',
   TeamNameDuplicate: 'TEAM_NAME_DUPLICATE',
+  EmpOneRole: 'EMP_ONE_ROLE',
+  EmpRoleTaken: 'EMP_ROLE_TAKEN',
   TeamLeadInvalid: 'TEAM_LEAD_INVALID',
   TeamHasMembers: 'TEAM_HAS_MEMBERS',
   TeamMemberInvalid: 'TEAM_MEMBER_INVALID',

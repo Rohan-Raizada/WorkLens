@@ -15,6 +15,7 @@ public static class PermissionCatalog
 
     public const string ProjectsView = "projects.view";
     public const string ProjectsManage = "projects.manage";
+    public const string ProjectsOwn = "projects.own";
     public const string ProjectsMembersManage = "projects.members.manage";
 
     public const string TasksView = "tasks.view";
@@ -87,6 +88,7 @@ public static class PermissionCatalog
 
         new(ProjectsView, "Projects", "View projects within scope."),
         new(ProjectsManage, "Projects", "Create, edit, and update project status."),
+        new(ProjectsOwn, "Projects", "Can be chosen as a project's owner."),
         new(ProjectsMembersManage, "Projects", "Add and remove project members."),
 
         new(TasksView, "Tasks", "View tasks within scope."),

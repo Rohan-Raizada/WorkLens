@@ -65,7 +65,9 @@ public sealed class ProjectService(
 
         await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
         await access.LockWritesAsync(cancellationToken);
-        await access.EnsureCanOwnAsync(ownerId, cancellationToken);
+        await (ownerId == callerId
+            ? access.EnsureCanOwnAsync(ownerId, cancellationToken)
+            : access.EnsureCanBeChosenAsync(ownerId, cancellationToken));
         await EnsureFreeAsync(valid, ownId: null, cancellationToken);
         var project = Add(valid, ownerId);
         await dbContext.SaveChangesAsync(cancellationToken);

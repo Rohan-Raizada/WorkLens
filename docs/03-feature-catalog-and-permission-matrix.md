@@ -176,7 +176,7 @@ Single source of truth for **what** gets built. Every feature has an ID. The ID 
 
 ## 2. Permission catalog (RBAC)
 
-Authorisation is by **permission**. The list of permissions is fixed in code (endpoints check them). **Roles are bundles of permissions that administrators create and edit in the Roles screen (EMP-08) and that are stored in the database.** A new database holds the protected System Administrator (all permissions) and four editable starter roles, filled from the DEV, MGR, ADM and REV columns below. A user may hold several roles, and the effective permissions are the union. Data scoping (own, team, project, all) is applied on top of the permission in a query filter.
+Authorisation is by **permission**. The list of permissions is fixed in code (endpoints check them). **Roles are bundles of permissions that administrators create and edit in the Roles screen (EMP-08) and that are stored in the database.** A new database holds the protected System Administrator (all permissions) and four editable starter roles, filled from the DEV, MGR, ADM and REV columns below. A user holds one role, and its permissions are the effective permissions. Data scoping (own, team, project, all) is applied on top of the permission in a query filter.
 
 | Permission code | DEV | MGR | ADM | REV | Scope |
 |---|---|---|---|---|---|
@@ -207,13 +207,13 @@ Authorisation is by **permission**. The list of permissions is fixed in code (en
 | `events.attendance.mark` | self | | yes | | self/all |
 | `holidays.manage` | | | yes | | all |
 | `leaves.apply` | yes | yes | yes | | self |
-| `leaves.approve` | | team | no approver | | team; Admin/HR only where nobody up the line can |
+| `leaves.approve` | | team | no approver | | direct reports (next one up if the manager cannot); Admin/HR only where nobody up the line can |
 | `leaves.uncounted` | | | | | self; for lead roles: no leave balance and no comp-off. Not given to any starter role |
 | `blockers.raise` | yes | yes | yes | | self |
 | `blockers.view` | scoped | team | all | all | scoped |
 | `blockers.resolve` | own | team | | | own/team |
 | `timesheets.submit` | yes | yes | yes | | self |
-| `timesheets.approve` | | team | no approver | | team; Admin/HR only where nobody up the line can |
+| `timesheets.approve` | | team | no approver | | direct reports (next one up if the manager cannot); Admin/HR only where nobody up the line can |
 | `timesheets.unlock` | | team | | | team |
 | `reports.view.self` | yes | yes | yes | | self |
 | `reports.view.team` | | yes | | | team |

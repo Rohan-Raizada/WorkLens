@@ -1,50 +1,42 @@
-import { Button } from '@mui/material';
-import { EventForm } from './EventForm';
+import { ActionMenu, type Action } from './ActionMenu';
+import { EventDialog } from './EventForm';
 import type { CompanyEvent } from './events';
-import { ActButton } from './kit';
 
 export interface EventRights {
   canManage: boolean;
   canMark: boolean;
 }
 
-function Manage({ event }: { event: CompanyEvent }): React.JSX.Element {
-  return (
-    <>
-      <EventForm event={event} />
-      <ActButton
-        label="Cancel event"
-        call={{ path: `/events/${event.id}/cancel`, method: 'POST' }}
-      />
-    </>
-  );
+type Props = EventRights & { event: CompanyEvent; onMark: (id: string) => void };
+
+function manageActions(event: CompanyEvent): Action[] {
+  return [
+    { label: 'Edit', open: (close) => <EventDialog event={event} onClose={close} /> },
+    {
+      label: 'Cancel event',
+      tone: 'error.main',
+      call: { path: `/events/${event.id}/cancel`, method: 'POST' },
+    },
+  ];
 }
 
-export function EventActions(
-  props: EventRights & { event: CompanyEvent; onMark: (id: string) => void },
-): React.JSX.Element {
+export function EventActions(props: Props): React.JSX.Element {
   const { event } = props;
   const isScheduled = event.status === 'SCHEDULED';
-  const join = `/events/${event.id}/register?join=${String(!event.isRegistered)}`;
-  return (
-    <>
-      {isScheduled && !(event.mandatory && event.isRegistered) && (
-        <ActButton
-          label={event.isRegistered ? 'Leave event' : 'Register'}
-          call={{ path: join, method: 'POST' }}
-        />
-      )}
-      {props.canMark && event.status !== 'CANCELLED' && (
-        <Button
-          size="small"
-          onClick={() => {
-            props.onMark(event.id);
-          }}
-        >
-          Attendance
-        </Button>
-      )}
-      {props.canManage && isScheduled && <Manage event={event} />}
-    </>
-  );
+  const actions: Action[] = [];
+  if (isScheduled && !(event.mandatory && event.isRegistered)) {
+    const path = `/events/${event.id}/register?join=${String(!event.isRegistered)}`;
+    const label = event.isRegistered ? 'Leave event' : 'Register';
+    actions.push({ label, call: { path, method: 'POST' } });
+  }
+  if (props.canMark && event.status !== 'CANCELLED') {
+    actions.push({
+      label: 'Attendance',
+      run: () => {
+        props.onMark(event.id);
+      },
+    });
+  }
+  if (props.canManage && isScheduled) actions.push(...manageActions(event));
+  return <ActionMenu name={event.title} actions={actions} />;
 }

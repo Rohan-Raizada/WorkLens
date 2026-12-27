@@ -10,6 +10,7 @@ public static class PermissionDependencies
         [P.EmployeesManage] = P.EmployeesView,
         [P.EmployeesExport] = P.EmployeesView,
         [P.ProjectsManage] = P.ProjectsView,
+        [P.ProjectsOwn] = P.ProjectsManage,
         [P.ProjectsMembersManage] = P.ProjectsView,
         [P.TasksManage] = P.TasksView,
         [P.TasksAssign] = P.TasksView,

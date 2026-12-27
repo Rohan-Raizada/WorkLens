@@ -19,8 +19,7 @@ public class TeamServiceTests(TestDatabase database) : IAsyncLifetime
 {
     public Task InitializeAsync() => RunAsync(async (context, _) =>
     {
-        await context.Employees.IgnoreQueryFilters()
-            .ExecuteUpdateAsync(change => change.SetProperty(employee => employee.TeamId, (Guid?)null));
+        await context.TeamMemberships.ExecuteDeleteAsync();
         return await context.Teams.IgnoreQueryFilters().ExecuteDeleteAsync();
     });
 
@@ -62,10 +61,10 @@ public class TeamServiceTests(TestDatabase database) : IAsyncLifetime
         failure.ErrorCode.ShouldBe(ErrorCodes.TeamLeadInvalid);
     }
 
-    /// <summary>EMP-S68: joining a second team moves the employee, and both teams are audited.</summary>
+    /// <summary>EMP-S68: joining a second team keeps the first one.</summary>
     [Fact]
     [Trait("Scenario", "EMP-S68")]
-    public async Task Add_GivenAMemberOfAnotherTeam_MovesThem()
+    public async Task Add_GivenAMemberOfAnotherTeam_KeepsBoth()
     {
         var person = await PersonAsync();
         var first = await CreateAsync("First", person);
@@ -73,13 +72,10 @@ public class TeamServiceTests(TestDatabase database) : IAsyncLifetime
 
         var result = await MembersAsync(service => service.AddAsync(second.Id, new MembersInput([person])));
 
-        result.Moved.ShouldBe([new MovedMember(person, first.Id)]);
-        (await GetAsync(first.Id)).LeadId.ShouldBeNull();
-        var audit = await RunAsync((context, _) => context.AuditLogEntries.AsNoTracking()
-            .Where(entry => entry.EntityName == nameof(Employee) && entry.EntityId == person.ToString())
-            .ToListAsync());
-        audit.Any(entry => Mentions(entry.OldValuesJson, first.Id) && Mentions(entry.NewValuesJson, second.Id))
-            .ShouldBeTrue();
+        result.Added.ShouldBe([person]);
+        var kept = await GetAsync(first.Id);
+        (kept.MemberCount, kept.LeadId).ShouldBe((1, person));
+        (await GetAsync(second.Id)).MemberCount.ShouldBe(1);
     }
 
     /// <summary>EMP-S69: adding a member again is not an error.</summary>

@@ -34,12 +34,12 @@ const api = (routes: FakeRoutes = {}): string[] =>
   });
 
 describe('employee roles and manager', () => {
-  it('saves the chosen roles', async () => {
+  it('saves the chosen role', async () => {
     const calls = api({ 'PUT /api/v1/employees/e1/roles': { status: 200, body: person } });
     const { user } = renderAppAt('/employees/e1');
 
-    await user.click(await screen.findByRole('checkbox', { name: 'Manager' }));
-    await user.click(screen.getByRole('button', { name: 'Save roles' }));
+    await user.click(await screen.findByRole('radio', { name: 'Manager' }));
+    await user.click(screen.getByRole('button', { name: 'Save role' }));
 
     expect(calls).toContain('PUT /api/v1/employees/e1/roles');
   });

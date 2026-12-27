@@ -35,7 +35,7 @@ public class EmployeeDirectoryTests(TestDatabase database)
         var members = new[] { reports[0], await PersonAsync(team.Id), await PersonAsync(team.Id), await PersonAsync(team.Id) };
         await RunAsync(async context =>
         {
-            (await context.Employees.FindAsync(members[0]))!.TeamId = team.Id;
+            context.TeamMemberships.Add(new TeamMembership { TeamId = team.Id, EmployeeId = members[0] });
             return await context.SaveChangesAsync();
         });
         await PersonAsync();
@@ -74,11 +74,15 @@ public class EmployeeDirectoryTests(TestDatabase database)
             DisplayName = "Directory person",
             PasswordHash = "not-used",
             JoinDate = new DateOnly(2026, 1, 1),
-            TeamId = teamId,
         };
         await RunAsync(context =>
         {
             context.Employees.Add(employee);
+            if (teamId is { } team)
+            {
+                context.TeamMemberships.Add(new TeamMembership { TeamId = team, EmployeeId = employee.Id });
+            }
+
             return context.SaveChangesAsync();
         });
         return employee.Id;

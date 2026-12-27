@@ -13,7 +13,7 @@ public sealed class CategoryService(WorkLensDbContext dbContext, AccountAccess a
     public async Task<IReadOnlyList<CategorySummary>> ListAsync(CancellationToken cancellationToken = default)
     {
         var categories = await dbContext.WorkCategories.AsNoTracking()
-            .OrderBy(category => category.SortOrder)
+            .OrderBy(category => category.Name)
             .ThenBy(category => category.Name)
             .ToListAsync(cancellationToken);
         return [.. categories.Select(ToSummary)];

@@ -45,6 +45,25 @@ public sealed class ProjectAccess(WorkLensDbContext dbContext, IPermissionLookup
         await Visible(caller).SingleOrDefaultAsync(project => project.Id == projectId, cancellationToken)
         ?? throw new DomainException(ErrorCodes.ResourceNotFound);
 
+    /// <summary>Who can be picked as an owner: a manager's role. HR and the administrator hold the permission only to grant it.</summary>
+    public Task<bool> MayBeChosenAsync(Guid employeeId, CancellationToken cancellationToken) =>
+        dbContext.EmployeeRoles.AnyAsync(grant => grant.EmployeeId == employeeId && !grant.Role.IsSystemProtected && grant.Role.Code != "admin-hr"
+            && grant.Role.RolePermissions.Any(link => link.Permission.Code == P.ProjectsOwn), cancellationToken);
+
+    public async Task EnsureCanBeChosenAsync(Guid employeeId, CancellationToken cancellationToken)
+    {
+        await EnsureCanOwnAsync(employeeId, cancellationToken);
+        var snapshot = await permissions.GetAccessSnapshotAsync(employeeId, cancellationToken);
+        var roles = await dbContext.EmployeeRoles.Where(grant => grant.EmployeeId == employeeId)
+            .Select(grant => grant.Role.IsSystemProtected || grant.Role.Code == "admin-hr")
+            .ToListAsync(cancellationToken);
+        var onlyRunsTheApplication = roles.Count > 0 && roles.TrueForAll(runs => runs);
+        if (snapshot?.Permissions.Contains(P.ProjectsOwn) != true || onlyRunsTheApplication)
+        {
+            throw new DomainException(ErrorCodes.PrjOwnerNotAllowed);
+        }
+    }
+
     public async Task EnsureCanOwnAsync(Guid employeeId, CancellationToken cancellationToken)
     {
         var isActive = await dbContext.Employees

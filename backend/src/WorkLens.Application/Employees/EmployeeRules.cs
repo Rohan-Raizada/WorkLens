@@ -29,6 +29,11 @@ public static class EmployeeRules
         var email = Email(input.Email);
         var joining = Joining(input.JoiningDate, today);
         var roles = (input.RoleIds ?? []).Distinct().ToList();
+        if (roles.Count > 1)
+        {
+            throw new DomainException(ErrorCodes.EmpOneRole);
+        }
+
         return roles.Count == 0
             ? throw Invalid(RoleIdsField, RequiredCode)
             : input with { FirstName = first, LastName = last, Email = email, JoiningDate = joining, RoleIds = roles };

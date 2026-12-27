@@ -35,6 +35,12 @@ internal static class DemoPeople
         "Director of Technology", "CTO", "Vice President", "CEO",
     ];
 
+    /// <summary>Managers and above, who can be chosen to own a project.</summary>
+    public static readonly string[] OwnerRoles =
+        ["Senior Project Manager", "Project Manager", "Director of Technology", "CTO", "Vice President", "CEO"];
+
+    public static readonly string[] SingleRoles = ["CEO", "CTO", "Vice President"];
+
     private static readonly string[] OutsideTheTeam = [Hr, "CEO", "Vice President", "CTO", "Director of Technology"];
 
     public static readonly IReadOnlyList<DemoPerson> All =

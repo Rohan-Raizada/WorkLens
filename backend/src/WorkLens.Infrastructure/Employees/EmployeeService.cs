@@ -108,7 +108,8 @@ public sealed class EmployeeService(
 
         if (query.TeamId is { } teamId)
         {
-            found = found.Where(employee => employee.TeamId == teamId);
+            found = found.Where(employee => dbContext.TeamMemberships.Any(
+                membership => membership.TeamId == teamId && membership.EmployeeId == employee.Id));
         }
 
         if (query.VisibleIds is { } visible)
@@ -139,7 +140,9 @@ public sealed class EmployeeService(
             "joiningDate" => Order(employees, employee => employee.JoinDate, descending),
             "team" => Order(
                 employees,
-                employee => dbContext.Teams.Where(team => team.Id == employee.TeamId).Select(team => team.Name).FirstOrDefault(),
+                employee => dbContext.Teams
+                    .Where(team => dbContext.TeamMemberships.Any(membership => membership.TeamId == team.Id && membership.EmployeeId == employee.Id))
+                    .Min(team => team.Name),
                 descending),
             _ => Order(employees, employee => employee.DisplayName, descending),
         };
@@ -166,7 +169,11 @@ public sealed class EmployeeService(
                     .Where(line => line.EmployeeId == employee.Id && line.EffectiveTo == null)
                     .Join(dbContext.Employees, line => line.ManagerId, person => person.Id, (_, person) => person.DisplayName)
                     .FirstOrDefault(),
-                TeamName = dbContext.Teams.Where(team => team.Id == employee.TeamId).Select(team => team.Name).FirstOrDefault(),
+                TeamNames = dbContext.Teams
+                    .Where(team => dbContext.TeamMemberships.Any(membership => membership.TeamId == team.Id && membership.EmployeeId == employee.Id))
+                    .Select(team => team.Name)
+                    .OrderBy(name => name)
+                    .ToList(),
                 Roles = employee.EmployeeRoles.Select(held => held.Role.Name).OrderBy(name => name).ToList(),
             });
 
@@ -192,10 +199,14 @@ public sealed class EmployeeService(
             DisplayName = $"{input.FirstName} {input.LastName}",
             PasswordHash = passwordHasher.HashPassword(password),
             OfficeId = input.OfficeId,
-            TeamId = input.TeamId,
             JoinDate = input.JoiningDate!.Value,
         };
         dbContext.Employees.Add(employee);
+        if (input.TeamId is { } teamId)
+        {
+            dbContext.TeamMemberships.Add(new TeamMembership { TeamId = teamId, EmployeeId = employee.Id });
+        }
+
         dbContext.EmployeeRoles.AddRange(input.RoleIds!.Select(
             roleId => new EmployeeRole { EmployeeId = employee.Id, RoleId = roleId }));
         return employee;

@@ -109,7 +109,7 @@ public sealed class EventService(WorkLensDbContext db, AccountAccess writes, Wor
 
         if (join && seat is null)
         {
-            if (entry.TeamId is { } team && !await db.Employees.AnyAsync(person => person.Id == callerId && person.TeamId == team, cancellationToken))
+            if (entry.TeamId is { } team && !await db.TeamMemberships.AnyAsync(membership => membership.EmployeeId == callerId && membership.TeamId == team, cancellationToken))
             {
                 throw new DomainException(ErrorCodes.InvalidState);
             }
@@ -223,7 +223,7 @@ public sealed class EventService(WorkLensDbContext db, AccountAccess writes, Wor
     private async Task EnrolAsync(CompanyEvent entry, Guid callerId, CancellationToken cancellationToken)
     {
         var registered = await db.Set<EventRegistration>().Where(seat => seat.EventId == entry.Id).Select(seat => seat.EmployeeId).ToListAsync(cancellationToken);
-        var missing = await db.Employees.Where(person => person.IsActive && (entry.TeamId == null || person.TeamId == entry.TeamId) && !registered.Contains(person.Id))
+        var missing = await db.Employees.Where(person => person.IsActive && (entry.TeamId == null || db.TeamMemberships.Any(membership => membership.TeamId == entry.TeamId && membership.EmployeeId == person.Id)) && !registered.Contains(person.Id))
             .Select(person => person.Id).ToListAsync(cancellationToken);
         if (registered.Count + missing.Count > entry.Capacity)
         {

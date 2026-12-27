@@ -18,7 +18,7 @@ internal static class DemoOrganisation
         db.Add(data.Team);
         foreach (var person in DemoPeople.All.Where(DemoPeople.InTeam))
         {
-            data.People[person.Login].TeamId = data.Team.Id;
+            db.Add(new TeamMembership { TeamId = data.Team.Id, EmployeeId = data.Id(person.Login) });
         }
 
         // The lead is set afterwards: a team and its lead cannot be inserted in one step.
@@ -39,6 +39,42 @@ internal static class DemoOrganisation
         var roles = await db.Roles.Where(role => DemoPeople.UncountedRoles.Contains(role.Name)).Select(role => role.Id).ToListAsync(cancellationToken);
         var marked = await db.RolePermissions.Where(link => link.PermissionId == permission.Id).Select(link => link.RoleId).ToListAsync(cancellationToken);
         db.AddRange(roles.Except(marked).Select(id => new RolePermissionGrant { RoleId = id, PermissionId = permission.Id }));
+        db.Add(new SystemSetting { Key = marker, Value = "true" });
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>Once: of the demo job roles, only managers and above can be chosen as project owners.</summary>
+    public static async Task MarkOwnerRolesAsync(WorkLensDbContext db, CancellationToken cancellationToken)
+    {
+        const string marker = "seed.demoProjectOwners";
+        if (await db.SystemSettings.AnyAsync(setting => setting.Key == marker, cancellationToken))
+        {
+            return;
+        }
+
+        var permission = await db.Permissions.SingleAsync(entry => entry.Code == PermissionCatalog.ProjectsOwn, cancellationToken);
+        var roles = await db.Roles.Where(role => DemoPeople.JobRoles.Contains(role.Name))
+            .Select(role => new { role.Id, role.Name }).ToListAsync(cancellationToken);
+        var ids = roles.Select(role => role.Id).ToList();
+        var held = await db.RolePermissions.Where(link => link.PermissionId == permission.Id && ids.Contains(link.RoleId)).ToListAsync(cancellationToken);
+        var owners = roles.Where(role => DemoPeople.OwnerRoles.Contains(role.Name, StringComparer.Ordinal)).Select(role => role.Id).ToList();
+        db.RemoveRange(held.Where(link => !owners.Contains(link.RoleId)));
+        db.AddRange(owners.Except(held.Select(link => link.RoleId)).Select(id => new RolePermissionGrant { RoleId = id, PermissionId = permission.Id }));
+        db.Add(new SystemSetting { Key = marker, Value = "true" });
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>Once: there is one CEO, one CTO and one Vice President.</summary>
+    public static async Task MarkSingleRolesAsync(WorkLensDbContext db, CancellationToken cancellationToken)
+    {
+        const string marker = "seed.demoSingleRoles";
+        if (await db.SystemSettings.AnyAsync(setting => setting.Key == marker, cancellationToken))
+        {
+            return;
+        }
+
+        var roles = await db.Roles.Where(role => DemoPeople.SingleRoles.Contains(role.Name)).ToListAsync(cancellationToken);
+        roles.ForEach(role => role.IsSingleHolder = true);
         db.Add(new SystemSetting { Key = marker, Value = "true" });
         await db.SaveChangesAsync(cancellationToken);
     }
@@ -185,7 +221,11 @@ internal static class DemoOrganisation
             var employee = AddPerson(db, data, person, roles, passwordHash);
             if (DemoPeople.InTeam(person))
             {
-                employee.TeamId = team?.Id;
+                if (team is not null)
+                {
+                    db.Add(new TeamMembership { TeamId = team.Id, EmployeeId = employee.Id });
+                }
+
                 if (project is not null)
                 {
                     db.Add(new ProjectMember { ProjectId = project.Id, EmployeeId = employee.Id, JoinedOn = data.Today });

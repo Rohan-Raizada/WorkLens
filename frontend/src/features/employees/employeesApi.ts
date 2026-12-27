@@ -23,6 +23,8 @@ export interface EmployeePage {
 export interface RoleOption {
   id: string;
   name: string;
+  /** Who fills a one-person role. */
+  holderName?: string | null;
 }
 
 export interface NewEmployee {

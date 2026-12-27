@@ -27,6 +27,11 @@ public sealed class RoleService(
                 PermissionCount = role.RolePermissions.Count,
                 EmployeeCount = dbContext.EmployeeRoles.Count(held => held.RoleId == role.Id),
                 IsSystem = role.IsSystemProtected,
+                // Who fills a one-person role, so that nobody else is offered it.
+                HolderName = role.IsSingleHolder
+                    ? dbContext.EmployeeRoles.Where(held => held.RoleId == role.Id && held.Employee.IsActive)
+                        .Select(held => held.Employee.DisplayName).FirstOrDefault()
+                    : null,
             })
             .ToListAsync(cancellationToken);
 
@@ -41,6 +46,7 @@ public sealed class RoleService(
             Name = role.Name,
             Description = role.Description,
             IsSystem = role.IsSystemProtected,
+            IsSingleHolder = role.IsSingleHolder,
             EmployeeCount = holders,
             PermissionCodes = CodesOf(role),
             Version = Convert.ToBase64String(role.RowVersion),
@@ -64,6 +70,7 @@ public sealed class RoleService(
             Name = valid.Name!,
             Description = valid.Description!,
             Code = await NewCodeAsync(valid.Name!, cancellationToken),
+            IsSingleHolder = valid.IsSingleHolder,
         };
         dbContext.Roles.Add(role);
         await GrantAsync(role.Id, valid.PermissionCodes!, cancellationToken);
@@ -87,8 +94,14 @@ public sealed class RoleService(
         var added = valid.PermissionCodes!.Except(CodesOf(role), StringComparer.Ordinal).ToList();
         await EnsureCanGrantAsync(callerId, added, cancellationToken);
 
+        if (valid.IsSingleHolder && !role.IsSingleHolder)
+        {
+            await EnsureAtMostOneHolderAsync(roleId, cancellationToken);
+        }
+
         role.Name = valid.Name!;
         role.Description = valid.Description!;
+        role.IsSingleHolder = valid.IsSingleHolder;
         role.PermissionVersion++;
         var holders = await ReplacePermissionsAsync(role, valid.PermissionCodes!, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
@@ -112,6 +125,16 @@ public sealed class RoleService(
         role.MarkDeleted(deletedByUserId: null, timeProvider.GetUtcNow().UtcDateTime);
         await dbContext.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+    }
+
+    private async Task EnsureAtMostOneHolderAsync(Guid roleId, CancellationToken cancellationToken)
+    {
+        var holders = await dbContext.EmployeeRoles
+            .CountAsync(held => held.RoleId == roleId && held.Employee.IsActive, cancellationToken);
+        if (holders > 1)
+        {
+            throw new DomainException(ErrorCodes.EmpRoleTaken);
+        }
     }
 
     private static List<string> CodesOf(Role role) =>

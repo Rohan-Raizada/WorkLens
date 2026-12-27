@@ -14,6 +14,9 @@ public sealed class Role : AuditableEntityBase
 
     public bool IsSystemProtected { get; init; }
 
+    /// <summary>Only one active person can hold the role, such as the CEO.</summary>
+    public bool IsSingleHolder { get; set; }
+
     public int PermissionVersion { get; set; } = 1;
 
     public ICollection<RolePermissionGrant> RolePermissions { get; } = [];

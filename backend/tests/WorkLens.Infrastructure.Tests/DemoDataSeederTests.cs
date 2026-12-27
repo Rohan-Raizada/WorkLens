@@ -9,6 +9,7 @@ using WorkLens.Infrastructure.Authentication;
 using WorkLens.Infrastructure.Employees;
 using WorkLens.Infrastructure.Persistence;
 using WorkLens.Infrastructure.Persistence.Demo;
+using WorkLens.Infrastructure.Projects;
 using WorkLens.Infrastructure.Work;
 
 namespace WorkLens.Infrastructure.Tests;
@@ -42,9 +43,11 @@ public sealed class DemoDataSeederTests(TestDatabase database)
             .ToDictionaryAsync(person => person.Email.Split('@')[0], person => person.Id, StringComparer.Ordinal);
         using var cache = new MemoryCache(new MemoryCacheOptions());
         var approvals = new EmployeeScope(db, new PermissionLookup(db, cache, Options.Create(new AuthOptions())));
-        foreach (var manager in new[] { "ceo", "cto", "senior.pm", "pm", "senior.architect", "architect", "tech.lead" })
+        // Only the person they report to decides, not everyone further up.
+        (await approvals.ApprovableIdsAsync(ids["tech.lead"])).ShouldContain(ids["dev.one"]);
+        foreach (var above in new[] { "ceo", "cto", "senior.pm", "pm", "senior.architect", "architect" })
         {
-            (await approvals.ApprovableIdsAsync(ids[manager])).ShouldContain(ids["dev.one"]);
+            (await approvals.ApprovableIdsAsync(ids[above])).ShouldNotContain(ids["dev.one"]);
         }
 
         (await approvals.ApprovableIdsAsync(ids["tech.lead"])).ShouldNotContain(ids["pm"]);
@@ -58,6 +61,8 @@ public sealed class DemoDataSeederTests(TestDatabase database)
         (await approvals.ApprovableIdsAsync(ids["cto"])).ShouldContain(ids["senior.pm"]);
 
         await AssertWhoIsCountedAsync(db, ids);
+
+        await AssertWhoCanOwnProjectsAsync(db, ids);
 
         // Someone missing from an older seed is added, with their place in the reporting line.
         await db.Employees.Where(person => person.Id == ids["qa"]).ExecuteUpdateAsync(set => set
@@ -84,8 +89,18 @@ public sealed class DemoDataSeederTests(TestDatabase database)
             (await LeaveCounting.IsCountedAsync(db, ids[login])).ShouldBe(counted, login);
         }
 
-        // HR runs the application and tracks no time of its own.
-        (await WorkTracking.AppliesAsync(db, ids["hr.head"])).ShouldBeFalse();
+        // HR logs its own time like other employees.
+        (await WorkTracking.AppliesAsync(db, ids["hr.head"])).ShouldBeTrue();
         (await WorkTracking.AppliesAsync(db, ids["dev.one"])).ShouldBeTrue();
+    }
+
+    /// <summary>Only managers and above can be picked to own a project.</summary>
+    private static async Task AssertWhoCanOwnProjectsAsync(WorkLensDbContext db, Dictionary<string, Guid> ids)
+    {
+        // Picking an owner only reads roles, so the other collaborators are not needed.
+        var access = new ProjectAccess(db, null!, null!);
+        (await access.MayBeChosenAsync(ids["pm"], default)).ShouldBeTrue();
+        (await access.MayBeChosenAsync(ids["tech.lead"], default)).ShouldBeFalse();
+        (await access.MayBeChosenAsync(ids["hr.head"], default)).ShouldBeFalse();
     }
 }

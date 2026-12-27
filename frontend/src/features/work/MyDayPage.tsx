@@ -1,10 +1,11 @@
+import { ActionMenu } from './ActionMenu';
 import { Alert, Button, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { hours, today, useApi } from './data';
 import { DataTable, type Column } from './DataTable';
 import { Input } from './Input';
-import { ActButton, Loaded, Page } from './kit';
+import { Loaded, Page } from './kit';
 import { LogDialog, type Log } from './LogDialog';
 import { useTracksWork } from './useTracksWork';
 import { ViewOnlyNote } from './ViewOnlyNote';
@@ -32,17 +33,17 @@ function Day(props: { range: LogRange; onEdit: (log: Log) => void }): React.JSX.
 
 function LogActions(props: { log: Log; onEdit: (log: Log) => void }): React.JSX.Element {
   return (
-    <>
-      <Button
-        size="small"
-        onClick={() => {
-          props.onEdit(props.log);
-        }}
-      >
-        Edit
-      </Button>
-      <ActButton label="Delete" call={{ path: `/worklogs/${props.log.id}`, method: 'DELETE' }} />
-    </>
+    <ActionMenu
+      actions={[
+        {
+          label: 'Edit',
+          run: () => {
+            props.onEdit(props.log);
+          },
+        },
+        { label: 'Delete', call: { path: `/worklogs/${props.log.id}`, method: 'DELETE' } },
+      ]}
+    />
   );
 }
 

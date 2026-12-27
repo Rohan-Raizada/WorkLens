@@ -1,7 +1,6 @@
-import { Block, Edit, EventBusy } from '@mui/icons-material';
+import { RowMenu, type RowChoice } from '@/shared/components/RowMenu';
 import {
   Chip,
-  IconButton,
   Paper,
   Table,
   TableBody,
@@ -9,10 +8,8 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  Tooltip,
 } from '@mui/material';
 import type { Office } from '@/features/offices/officesApi';
-import { CalendarMessages } from '@/shared/constants/calendarMessages';
 import { OfficeMessages } from '@/shared/constants/officeMessages';
 
 interface TableProps {
@@ -22,49 +19,31 @@ interface TableProps {
   onWeekOffs: (office: Office) => void;
 }
 
-function Action(props: {
-  label: string;
-  icon: React.JSX.Element;
-  onClick: () => void;
-}): React.JSX.Element {
-  return (
-    <Tooltip title={props.label}>
-      <IconButton aria-label={props.label} onClick={props.onClick}>
-        {props.icon}
-      </IconButton>
-    </Tooltip>
-  );
-}
-
 function RowActions(props: TableProps & { office: Office }): React.JSX.Element {
   const { office } = props;
-  return (
-    <>
-      <Action
-        label={OfficeMessages.editFor(office.name)}
-        icon={<Edit />}
-        onClick={() => {
-          props.onEdit(office);
-        }}
-      />
-      <Action
-        label={CalendarMessages.weekOffsFor(office.name)}
-        icon={<EventBusy />}
-        onClick={() => {
-          props.onWeekOffs(office);
-        }}
-      />
-      {office.isActive && (
-        <Action
-          label={OfficeMessages.deactivateFor(office.name)}
-          icon={<Block />}
-          onClick={() => {
-            props.onDeactivate(office);
-          }}
-        />
-      )}
-    </>
-  );
+  const choices: RowChoice[] = [
+    {
+      label: 'Edit',
+      onClick: () => {
+        props.onEdit(office);
+      },
+    },
+    {
+      label: 'Week-offs',
+      onClick: () => {
+        props.onWeekOffs(office);
+      },
+    },
+  ];
+  if (office.isActive) {
+    choices.push({
+      label: 'Deactivate',
+      onClick: () => {
+        props.onDeactivate(office);
+      },
+    });
+  }
+  return <RowMenu name={office.name} choices={choices} />;
 }
 
 function OfficeRow(props: TableProps & { office: Office }): React.JSX.Element {

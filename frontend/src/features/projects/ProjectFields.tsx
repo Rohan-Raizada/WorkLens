@@ -4,7 +4,11 @@ import { ProjectDateFields } from '@/features/projects/ProjectDateFields';
 import type { FieldsProps } from '@/features/projects/projectForm';
 import { ProjectMessages } from '@/shared/constants/projectMessages';
 
-type Props = FieldsProps & { isExisting: boolean; canChooseOwner: boolean };
+type Props = FieldsProps & {
+  isExisting: boolean;
+  canChooseOwner: boolean;
+  currentOwner: string | null;
+};
 
 function NameFields({ values, change, isExisting }: Props): React.JSX.Element {
   return (

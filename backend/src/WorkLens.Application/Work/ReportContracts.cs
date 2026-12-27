@@ -22,8 +22,8 @@ public interface IReportService
     Task<ReportTable> RunAsync(Guid callerId, string kind, DateOnly from, DateOnly to, CancellationToken cancellationToken = default);
 }
 
-/// <summary>Whether the caller logs their own time.</summary>
-public sealed record WorkProfile(bool TracksWork);
+/// <summary>Whether the caller logs their own time, and keeps features that are switched off for others.</summary>
+public sealed record WorkProfile(bool TracksWork, bool KeepsAllFeatures);
 
 public interface IOverviewService
 {

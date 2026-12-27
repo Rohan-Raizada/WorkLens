@@ -30,14 +30,13 @@ type Open = { kind: 'edit'; category: Category | null } | { kind: 'status'; cate
 
 interface DialogsProps {
   open: Open | null;
-  nextOrder: number;
   onClose: () => void;
 }
 
-function Dialogs({ open, nextOrder, onClose }: DialogsProps): React.JSX.Element | null {
+function Dialogs({ open, onClose }: DialogsProps): React.JSX.Element | null {
   if (open === null) return null;
   return open.kind === 'edit' ? (
-    <CategoryDialog category={open.category} nextOrder={nextOrder} onClose={onClose} />
+    <CategoryDialog category={open.category} onClose={onClose} />
   ) : (
     <CategoryStatusDialog category={open.category} onClose={onClose} />
   );
@@ -45,7 +44,6 @@ function Dialogs({ open, nextOrder, onClose }: DialogsProps): React.JSX.Element 
 
 function Categories({ categories }: { categories: Category[] }): React.JSX.Element {
   const [open, setOpen] = useState<Open | null>(null);
-  const nextOrder = Math.max(0, ...categories.map((category) => category.sortOrder)) + 1;
   return (
     <Stack spacing={3}>
       <Heading
@@ -65,7 +63,7 @@ function Categories({ categories }: { categories: Category[] }): React.JSX.Eleme
       />
       <Dialogs
         open={open}
-        nextOrder={nextOrder}
+
         onClose={() => {
           setOpen(null);
         }}

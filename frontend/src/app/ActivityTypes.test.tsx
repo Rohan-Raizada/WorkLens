@@ -1,3 +1,4 @@
+import { chooseAction } from '@/test/rowMenu';
 import { screen, within } from '@testing-library/react';
 import { aUser, fakeApi, renderAppAt, sessionOf, type FakeRoutes } from '@/test/fakeApi';
 
@@ -71,7 +72,7 @@ describe('activity types', () => {
     });
     const { user } = renderAppAt('/admin/activity-types');
 
-    await user.click(await screen.findByRole('button', { name: 'Deactivate Town hall' }));
+    await chooseAction(user, 'Town hall', 'Deactivate');
     expect(calls).not.toContain('POST /api/v1/activity-types/a1/deactivate');
     await user.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: 'Deactivate' }),

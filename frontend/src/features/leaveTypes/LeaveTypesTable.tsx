@@ -1,4 +1,4 @@
-import { Block, CheckCircle, Edit } from '@mui/icons-material';
+import { RowMenu } from '@/shared/components/RowMenu';
 import {
   Chip,
   Paper,
@@ -11,7 +11,6 @@ import {
 } from '@mui/material';
 import { currentDays } from '@/features/leaveTypes/leaveTypeForm';
 import type { LeaveType } from '@/features/leaveTypes/leaveTypesApi';
-import { RowAction } from '@/shared/components/RowAction';
 import { LeaveTypeMessages, ReferenceMessages } from '@/shared/constants/referenceMessages';
 
 interface TableProps {
@@ -40,24 +39,24 @@ const cellsOf = (type: LeaveType): string[] => [
 
 function RowActions(props: TableProps & { type: LeaveType }): React.JSX.Element {
   const { type } = props;
-  const toggle = type.isActive ? 'deactivateFor' : 'activateFor';
   return (
-    <>
-      <RowAction
-        label={ReferenceMessages.editFor(type.name)}
-        icon={<Edit />}
-        onClick={() => {
-          props.onEdit(type);
-        }}
-      />
-      <RowAction
-        label={ReferenceMessages[toggle](type.name)}
-        icon={type.isActive ? <Block /> : <CheckCircle />}
-        onClick={() => {
-          props.onToggle(type);
-        }}
-      />
-    </>
+    <RowMenu
+      name={type.name}
+      choices={[
+        {
+          label: 'Edit',
+          onClick: () => {
+            props.onEdit(type);
+          },
+        },
+        {
+          label: type.isActive ? 'Deactivate' : 'Activate',
+          onClick: () => {
+            props.onToggle(type);
+          },
+        },
+      ]}
+    />
   );
 }
 
@@ -74,7 +73,7 @@ function TypeRow(props: TableProps & { type: LeaveType }): React.JSX.Element {
           label={type.isActive ? ReferenceMessages.active : ReferenceMessages.inactive}
         />
       </TableCell>
-      <TableCell sx={{ whiteSpace: 'nowrap' }}>
+      <TableCell align="right">
         <RowActions {...props} />
       </TableCell>
     </TableRow>
@@ -88,7 +87,12 @@ export function LeaveTypesTable(props: TableProps): React.JSX.Element {
         <TableHead>
           <TableRow>
             {HEADINGS.map((heading) => (
-              <TableCell key={heading}>{heading}</TableCell>
+              <TableCell
+                key={heading}
+                align={heading === ReferenceMessages.actions ? 'right' : 'left'}
+              >
+                {heading}
+              </TableCell>
             ))}
           </TableRow>
         </TableHead>

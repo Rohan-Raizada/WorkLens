@@ -19,7 +19,7 @@ namespace WorkLens.Infrastructure.Tests;
 public class ProjectServiceTests(TestDatabase database) : IAsyncLifetime
 {
     private static readonly string[] Developer = [P.ProjectsView];
-    private static readonly string[] Manager = [P.ProjectsView, P.ProjectsManage, P.ProjectsMembersManage];
+    private static readonly string[] Manager = [P.ProjectsView, P.ProjectsManage, P.ProjectsOwn, P.ProjectsMembersManage];
     private static readonly string[] Admin = [.. Manager, P.ReportsViewAll];
 
     private readonly FakeLookup _lookup = new();

@@ -1,3 +1,4 @@
+import { chooseAction } from '@/test/rowMenu';
 import { screen, within } from '@testing-library/react';
 import { aUser, fakeApi, renderAppAt, sessionOf, type FakeRoutes } from '@/test/fakeApi';
 
@@ -47,18 +48,21 @@ const box = (name: string): HTMLElement => screen.getByRole('checkbox', { name: 
 describe('roles list', () => {
   it('lists roles and offers no delete for the protected one', async () => {
     api();
-    renderAppAt('/admin/roles');
+    const { user } = renderAppAt('/admin/roles');
 
     const system = await screen.findByRole('row', { name: /System Administrator/ });
-    expect(within(system).queryByRole('button', { name: /Delete/ })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Delete Team Lead' })).toBeInTheDocument();
+    await user.click(within(system).getByRole('button', { name: /Actions for/ }));
+    expect(screen.queryByRole('menuitem', { name: 'Delete' })).not.toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'Actions for Team Lead' }));
+    expect(screen.getByRole('menuitem', { name: 'Delete' })).toBeInTheDocument();
   });
 
   it('EMP-S125: explains why a role in use cannot be deleted', async () => {
     api({ 'DELETE /api/v1/roles/r1': { status: 409, body: { errorCode: 'ROLE_IN_USE' } } });
     const { user } = renderAppAt('/admin/roles');
 
-    await user.click(await screen.findByRole('button', { name: 'Delete Team Lead' }));
+    await chooseAction(user, 'Team Lead', 'Delete');
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/still has this role/i);

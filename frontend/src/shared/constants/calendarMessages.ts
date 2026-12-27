@@ -11,7 +11,7 @@ export const CalendarMessages = {
   kinds: { Public: 'Public', Company: 'Company' },
   note: 'Note',
   onWeekOff: 'Falls on a weekly off',
-  actions: 'Actions',
+  actions: 'Action',
   save: 'Save',
   delete: 'Delete',
   deleteDetail: 'It stops counting as a holiday.',

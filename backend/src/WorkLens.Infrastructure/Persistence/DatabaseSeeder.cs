@@ -24,6 +24,7 @@ public sealed class DatabaseSeeder(
         var administratorRole = await EnsureSystemAdministratorRoleAsync(permissionsByCode.Values, cancellationToken);
         await EnsureStarterRolesAsync(permissionsByCode, cancellationToken);
         await GrantHrApprovalsOnceAsync(permissionsByCode, cancellationToken);
+        await GrantManagerOwnershipOnceAsync(permissionsByCode, cancellationToken);
         await EnsureBootstrapAdministratorAsync(administratorRole, cancellationToken);
     }
 
@@ -73,6 +74,27 @@ public sealed class DatabaseSeeder(
             dbContext.RolePermissions.AddRange(missing.Select(id => new RolePermissionGrant { RoleId = role.Id, PermissionId = id }));
         }
 
+        dbContext.SystemSettings.Add(new SystemSetting { Key = marker, Value = "true" });
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>Manager and HR roles that still manage projects gain ownership, a newer permission, once.</summary>
+    private async Task GrantManagerOwnershipOnceAsync(Dictionary<string, PermissionEntry> permissions, CancellationToken cancellationToken)
+    {
+        const string marker = "seed.managerOwnership";
+        if (await dbContext.SystemSettings.AnyAsync(setting => setting.Key == marker, cancellationToken))
+        {
+            return;
+        }
+
+        var ownership = permissions[PermissionCatalog.ProjectsOwn].Id;
+        var roles = await dbContext.Roles
+            .Where(role => (role.Code == "manager" || role.Code == "admin-hr")
+                && dbContext.RolePermissions.Any(grant => grant.RoleId == role.Id && grant.PermissionId == permissions[PermissionCatalog.ProjectsManage].Id)
+                && !dbContext.RolePermissions.Any(grant => grant.RoleId == role.Id && grant.PermissionId == ownership))
+            .Select(role => role.Id)
+            .ToListAsync(cancellationToken);
+        dbContext.RolePermissions.AddRange(roles.Select(id => new RolePermissionGrant { RoleId = id, PermissionId = ownership }));
         dbContext.SystemSettings.Add(new SystemSetting { Key = marker, Value = "true" });
         await dbContext.SaveChangesAsync(cancellationToken);
     }

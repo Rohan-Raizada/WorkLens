@@ -4,7 +4,7 @@ export const ReferenceMessages = {
   codeHelp: 'Capitals, digits and underscores. Cannot change later.',
   name: 'Name',
   status: 'Status',
-  actions: 'Actions',
+  actions: 'Action',
   active: 'Active',
   inactive: 'Inactive',
   yes: 'Yes',

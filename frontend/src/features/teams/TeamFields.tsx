@@ -8,23 +8,21 @@ interface FieldsProps {
   onChange: (values: TeamInput) => void;
 }
 
-/** The lead choice, saying so when choosing somebody would move them. */
-function LeadField(props: FieldsProps & { teamId: string | undefined }): React.JSX.Element {
-  const { values, candidates, onChange, teamId } = props;
-  const chosen = candidates.find((person) => person.id === values.leadId);
-  const team = chosen?.teamId === teamId ? null : (chosen?.teamName ?? null);
+/** Leads and above can be chosen; whoever leads now stays in the list. */
+function LeadField(props: FieldsProps): React.JSX.Element {
+  const { values, candidates, onChange } = props;
+  const leads = candidates.filter((person) => person.canLead || person.id === values.leadId);
   return (
     <TextField
       select
       label={TeamMessages.lead}
       value={values.leadId ?? ''}
-      helperText={team === null ? '' : TeamMessages.willMove(chosen?.displayName ?? '', team)}
       onChange={(event) => {
         onChange({ ...values, leadId: event.target.value || null });
       }}
     >
       <MenuItem value="">{TeamMessages.noLead}</MenuItem>
-      {candidates.map((person) => (
+      {leads.map((person) => (
         <MenuItem key={person.id} value={person.id}>
           {person.displayName}
         </MenuItem>
@@ -33,7 +31,7 @@ function LeadField(props: FieldsProps & { teamId: string | undefined }): React.J
   );
 }
 
-export function TeamFields(props: FieldsProps & { teamId: string | undefined }): React.JSX.Element {
+export function TeamFields(props: FieldsProps): React.JSX.Element {
   const { values, onChange } = props;
   return (
     <Stack spacing={2} sx={{ pt: 1 }}>

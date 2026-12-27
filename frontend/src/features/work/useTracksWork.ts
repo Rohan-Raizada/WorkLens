@@ -1,7 +1,14 @@
 import { useApi } from './data';
 
+interface WorkProfile {
+  tracksWork: boolean;
+  keepsAllFeatures: boolean;
+}
+
+export const useWorkProfile = (): WorkProfile | undefined =>
+  useApi<WorkProfile>('/overview/work').data;
+
 /** False for HR and system administrators, who do not log time of their own. */
 export function useTracksWork(): boolean {
-  const profile = useApi<{ tracksWork: boolean }>('/overview/work');
-  return profile.data?.tracksWork !== false;
+  return useWorkProfile()?.tracksWork !== false;
 }
