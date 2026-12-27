@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
 using WorkLens.Application.Authentication;
+using WorkLens.Domain.Constants;
 using WorkLens.Infrastructure.Persistence;
 
 namespace WorkLens.Infrastructure.Authentication;
@@ -62,7 +63,7 @@ public sealed class PermissionLookup(
         {
             IsActive = employee.IsActive,
             PermissionVersion = employee.PermissionVersion,
-            Permissions = new HashSet<string>(permissionCodes, StringComparer.Ordinal),
+            Permissions = new HashSet<string>(permissionCodes.Concat(PermissionCatalog.AlwaysGranted), StringComparer.Ordinal),
         };
     }
 

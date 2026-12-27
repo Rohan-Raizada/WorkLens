@@ -1,7 +1,6 @@
-import { Block, CheckCircle, Edit } from '@mui/icons-material';
+import { RowMenu } from '@/shared/components/RowMenu';
 import {
   Chip,
-  IconButton,
   Paper,
   Table,
   TableBody,
@@ -9,7 +8,6 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  Tooltip,
 } from '@mui/material';
 import type { ActivityType } from '@/features/activityTypes/activityTypesApi';
 import { ActivityTypeMessages } from '@/shared/constants/activityTypeMessages';
@@ -20,42 +18,26 @@ interface TableProps {
   onToggle: (type: ActivityType) => void;
 }
 
-function Action(props: {
-  label: string;
-  icon: React.JSX.Element;
-  onClick: () => void;
-}): React.JSX.Element {
-  return (
-    <Tooltip title={props.label}>
-      <IconButton aria-label={props.label} onClick={props.onClick}>
-        {props.icon}
-      </IconButton>
-    </Tooltip>
-  );
-}
-
 function RowActions(props: TableProps & { type: ActivityType }): React.JSX.Element {
   const { type } = props;
-  const label = type.isActive
-    ? ActivityTypeMessages.deactivateFor(type.name)
-    : ActivityTypeMessages.activateFor(type.name);
   return (
-    <>
-      <Action
-        label={ActivityTypeMessages.editFor(type.name)}
-        icon={<Edit />}
-        onClick={() => {
-          props.onEdit(type);
-        }}
-      />
-      <Action
-        label={label}
-        icon={type.isActive ? <Block /> : <CheckCircle />}
-        onClick={() => {
-          props.onToggle(type);
-        }}
-      />
-    </>
+    <RowMenu
+      name={type.name}
+      choices={[
+        {
+          label: 'Edit',
+          onClick: () => {
+            props.onEdit(type);
+          },
+        },
+        {
+          label: type.isActive ? 'Deactivate' : 'Activate',
+          onClick: () => {
+            props.onToggle(type);
+          },
+        },
+      ]}
+    />
   );
 }
 

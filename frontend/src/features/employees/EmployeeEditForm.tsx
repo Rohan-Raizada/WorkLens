@@ -1,4 +1,4 @@
-import { Box, Button, Stack, TextField } from '@mui/material';
+import { Box, Button, Paper, Stack, TextField } from '@mui/material';
 import { useMutation, useQueryClient, type UseMutationResult } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -12,6 +12,7 @@ import { SaveError } from '@/features/employees/SaveError';
 import { AppRoutes } from '@/shared/constants/appRoutes';
 import { EmployeeMessages } from '@/shared/constants/employeeMessages';
 import { Messages } from '@/shared/constants/messages';
+import { formCard } from '@/shared/theme/theme';
 
 interface FieldsProps {
   values: EmployeeChanges;
@@ -90,9 +91,10 @@ export function EmployeeEditForm(props: {
 }): React.JSX.Element {
   const { values, change, save } = useEdit(props.person);
   return (
-    <Stack
+    <Paper
+      variant="outlined"
+      sx={{ ...formCard, display: 'grid', gap: 3 }}
       component="form"
-      spacing={3}
       onSubmit={(event: React.SyntheticEvent) => {
         event.preventDefault();
         save.mutate();
@@ -107,6 +109,6 @@ export function EmployeeEditForm(props: {
         }}
       />
       <FormActions isPending={save.isPending} />
-    </Stack>
+    </Paper>
   );
 }

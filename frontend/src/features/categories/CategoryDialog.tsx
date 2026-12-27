@@ -13,7 +13,6 @@ import { errorMessageFor, Messages } from '@/shared/constants/messages';
 
 interface DialogProps {
   category: Category | null;
-  nextOrder: number;
   onClose: () => void;
 }
 
@@ -23,12 +22,12 @@ interface CategoryForm {
   save: UseMutationResult<void, Error, void>;
 }
 
-function useCategoryForm({ category, nextOrder, onClose }: DialogProps): CategoryForm {
+function useCategoryForm({ category, onClose }: DialogProps): CategoryForm {
   const [values, setValues] = useState<CategoryInput>(() => ({
     code: category?.code ?? '',
     name: category?.name ?? '',
     description: category?.description ?? '',
-    sortOrder: category?.sortOrder ?? nextOrder,
+    sortOrder: category?.sortOrder ?? 0,
   }));
   const queries = useQueryClient();
   const save = useMutation({

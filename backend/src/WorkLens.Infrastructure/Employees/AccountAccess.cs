@@ -75,6 +75,20 @@ public sealed class AccountAccess(
         }
 
         await EnsureNotAboveCallerAsync(callerId, roles.SelectMany(codes => codes), cancellationToken);
+        await EnsureRolesFreeAsync(roleIds, cancellationToken);
+    }
+
+    /// <summary>A role only one person can hold is refused while an active person holds it.</summary>
+    public async Task EnsureRolesFreeAsync(IReadOnlyList<Guid> roleIds, CancellationToken cancellationToken)
+    {
+        var isTaken = await dbContext.Roles.AnyAsync(
+            role => roleIds.Contains(role.Id) && role.IsSingleHolder
+                && dbContext.EmployeeRoles.Any(held => held.RoleId == role.Id && held.Employee.IsActive),
+            cancellationToken);
+        if (isTaken)
+        {
+            throw new DomainException(ErrorCodes.EmpRoleTaken);
+        }
     }
 
     /// <summary>Takes the write lock and returns the account, if the caller may change it.</summary>

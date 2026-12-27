@@ -39,6 +39,11 @@ public sealed class WorkLogService(WorkLensDbContext db, ProjectAccess projects,
         var minutes = WorkRules.Required(input.Minutes, "minutes");
         var projectId = WorkRules.Required(input.ProjectId, "projectId");
         var activityId = WorkRules.Required(input.ActivityTypeId, "activityTypeId");
+        if (!await WorkTracking.AppliesAsync(db, callerId, cancellationToken))
+        {
+            throw DomainException.ForField(ErrorCodes.ValidationFailed, "workDate", ["NOT_TRACKED"]);
+        }
+
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         await projects.LockWritesAsync(cancellationToken);
         await projects.FindAsync(await projects.CallerAsync(callerId, cancellationToken), projectId, cancellationToken);

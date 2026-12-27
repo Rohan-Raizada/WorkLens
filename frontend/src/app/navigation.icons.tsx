@@ -25,5 +25,4 @@ export const navigationIcons: Partial<Record<AppRoute, typeof Icons.HomeOutlined
   [AppRoutes.Holidays]: Icons.CelebrationOutlined,
   [AppRoutes.AuditLog]: Icons.HistoryOutlined,
   [AppRoutes.Notifications]: Icons.NotificationsOutlined,
-  [AppRoutes.EmployeeImport]: Icons.UploadFileOutlined,
 };

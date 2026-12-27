@@ -23,6 +23,8 @@ public sealed class DatabaseSeeder(
         var permissionsByCode = await SyncPermissionsAsync(cancellationToken);
         var administratorRole = await EnsureSystemAdministratorRoleAsync(permissionsByCode.Values, cancellationToken);
         await EnsureStarterRolesAsync(permissionsByCode, cancellationToken);
+        await GrantHrApprovalsOnceAsync(permissionsByCode, cancellationToken);
+        await GrantManagerOwnershipOnceAsync(permissionsByCode, cancellationToken);
         await EnsureBootstrapAdministratorAsync(administratorRole, cancellationToken);
     }
 
@@ -47,6 +49,53 @@ public sealed class DatabaseSeeder(
                 code => new RolePermissionGrant { RoleId = role.Id, PermissionId = permissions[code].Id }));
         }
 
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Admin/HR roles created before HR could approve leave and timesheets get those two permissions once;
+    /// an administrator may take them away again.
+    /// </summary>
+    private async Task GrantHrApprovalsOnceAsync(Dictionary<string, PermissionEntry> permissions, CancellationToken cancellationToken)
+    {
+        const string marker = "seed.hrApprovals";
+        if (await dbContext.SystemSettings.AnyAsync(setting => setting.Key == marker, cancellationToken))
+        {
+            return;
+        }
+
+        var role = await dbContext.Roles.Include(existing => existing.RolePermissions)
+            .FirstOrDefaultAsync(existing => existing.Code == "admin-hr", cancellationToken);
+        if (role is not null)
+        {
+            var held = role.RolePermissions.Select(grant => grant.PermissionId).ToHashSet();
+            var missing = new[] { PermissionCatalog.LeavesApprove, PermissionCatalog.TimesheetsApprove }
+                .Select(code => permissions[code].Id).Where(id => !held.Contains(id));
+            dbContext.RolePermissions.AddRange(missing.Select(id => new RolePermissionGrant { RoleId = role.Id, PermissionId = id }));
+        }
+
+        dbContext.SystemSettings.Add(new SystemSetting { Key = marker, Value = "true" });
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>Manager and HR roles that still manage projects gain ownership, a newer permission, once.</summary>
+    private async Task GrantManagerOwnershipOnceAsync(Dictionary<string, PermissionEntry> permissions, CancellationToken cancellationToken)
+    {
+        const string marker = "seed.managerOwnership";
+        if (await dbContext.SystemSettings.AnyAsync(setting => setting.Key == marker, cancellationToken))
+        {
+            return;
+        }
+
+        var ownership = permissions[PermissionCatalog.ProjectsOwn].Id;
+        var roles = await dbContext.Roles
+            .Where(role => (role.Code == "manager" || role.Code == "admin-hr")
+                && dbContext.RolePermissions.Any(grant => grant.RoleId == role.Id && grant.PermissionId == permissions[PermissionCatalog.ProjectsManage].Id)
+                && !dbContext.RolePermissions.Any(grant => grant.RoleId == role.Id && grant.PermissionId == ownership))
+            .Select(role => role.Id)
+            .ToListAsync(cancellationToken);
+        dbContext.RolePermissions.AddRange(roles.Select(id => new RolePermissionGrant { RoleId = id, PermissionId = ownership }));
+        dbContext.SystemSettings.Add(new SystemSetting { Key = marker, Value = "true" });
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 

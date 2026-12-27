@@ -18,9 +18,7 @@ import { ProfilePage } from '@/features/profile/ProfilePage';
 import { AppRoutes } from '@/shared/constants/appRoutes';
 import { Permissions as P } from '@/shared/constants/permissions';
 
-const myDay = (
-  <Gate any={[P.WorklogsCreate]}>{(can) => <MyDayPage canCreateTask={can(P.TasksManage)} />}</Gate>
-);
+const myDay = gated([P.WorklogsCreate, P.SettingsManage], <MyDayPage />);
 
 const dailyRoutes = (): React.JSX.Element => (
   <>
@@ -36,7 +34,7 @@ const leave = (
 );
 
 const timesheets = (
-  <Gate any={[P.TimesheetsSubmit]}>
+  <Gate any={[P.TimesheetsSubmit, P.TimesheetsApprove]}>
     {(can) => (
       <TimesheetsPage canApprove={can(P.TimesheetsApprove)} canUnlock={can(P.TimesheetsUnlock)} />
     )}

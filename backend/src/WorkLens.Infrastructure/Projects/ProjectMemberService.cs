@@ -28,19 +28,28 @@ public sealed class ProjectMemberService(
             join person in dbContext.Employees on member.EmployeeId equals person.Id
             where member.ProjectId == projectId && member.LeftOn == null
             orderby person.DisplayName
-            select new { person.Id, person.DisplayName, member.JoinedOn })
+            select new
+            {
+                person.Id,
+                person.DisplayName,
+                member.JoinedOn,
+                Roles = person.EmployeeRoles.Select(held => held.Role.Name).ToList(),
+            })
             .ToListAsync(cancellationToken);
         return [.. members.Select(entry =>
-            new ProjectMemberSummary(entry.Id, entry.DisplayName, entry.Id == project.OwnerId, entry.JoinedOn))];
+            new ProjectMemberSummary(
+                entry.Id, entry.DisplayName, entry.Id == project.OwnerId, entry.JoinedOn,
+                string.Join(", ", entry.Roles.Order(StringComparer.Ordinal))))];
     }
 
     public async Task<IReadOnlyList<PersonOption>> PeopleAsync(CancellationToken cancellationToken = default)
     {
         var owners = dbContext.EmployeeRoles
-            .Where(role => role.Role.RolePermissions.Any(grant => grant.Permission.Code == P.ProjectsManage))
+            .Where(role => !role.Role.IsSystemProtected && role.Role.Code != "admin-hr" && role.Role.RolePermissions.Any(grant => grant.Permission.Code == P.ProjectsOwn))
             .Select(role => role.EmployeeId);
         var people = await dbContext.Employees
-            .Where(person => person.IsActive)
+            .Where(person => person.IsActive
+                && (!person.EmployeeRoles.Any() || person.EmployeeRoles.Any(held => !held.Role.IsSystemProtected)))
             .OrderBy(person => person.DisplayName)
             .Select(person => new { person.Id, person.DisplayName, CanOwn = owners.Contains(person.Id) })
             .ToListAsync(cancellationToken);
@@ -113,7 +122,7 @@ public sealed class ProjectMemberService(
             throw new DomainException(ErrorCodes.PrjOwnerNotAllowed);
         }
 
-        await access.EnsureCanOwnAsync(ownerId, cancellationToken);
+        await access.EnsureCanBeChosenAsync(ownerId, cancellationToken);
         project.OwnerId = ownerId;
         await dbContext.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);

@@ -26,7 +26,7 @@ public static class RoleRules
         CheckLength(NameField, name.Length, MinNameLength, MaxNameLength);
         CheckLength(DescriptionField, description.Length, 0, MaxDescriptionLength);
         CheckPermissions(permissions);
-        return new RoleInput(name, description, permissions);
+        return new RoleInput(name, description, permissions, input.IsSingleHolder);
     }
 
     private static void CheckLength(string field, int length, int minimum, int maximum)

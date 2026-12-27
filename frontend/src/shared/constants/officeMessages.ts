@@ -9,7 +9,7 @@ export const OfficeMessages = {
   timeZoneLocked: 'Fixed because people belong to this office.',
   staff: 'Employees',
   status: 'Status',
-  actions: 'Actions',
+  actions: 'Action',
   active: 'Active',
   inactive: 'Inactive',
   save: 'Save',

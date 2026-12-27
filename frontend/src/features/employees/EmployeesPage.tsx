@@ -1,4 +1,4 @@
-import { PersonAdd } from '@mui/icons-material';
+import { PersonAdd, UploadFile } from '@mui/icons-material';
 import { Alert, Button, Stack, TablePagination, Typography } from '@mui/material';
 import { keepPreviousData, useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -50,7 +50,14 @@ function Heading({ canManage }: { canManage: boolean }): React.JSX.Element {
       <Typography variant="h4" component="h1">
         {EmployeeMessages.title}
       </Typography>
-      {canManage && <NewButton />}
+      {canManage && (
+        <Stack direction="row" spacing={1}>
+          <Button component={Link} to={AppRoutes.EmployeeImport} startIcon={<UploadFile />}>
+            Import CSV
+          </Button>
+          <NewButton />
+        </Stack>
+      )}
     </Stack>
   );
 }

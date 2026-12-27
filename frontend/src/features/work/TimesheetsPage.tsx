@@ -5,11 +5,14 @@ import { hours, today, useApi } from './data';
 import { Input } from './Input';
 import { ActButton, Loaded, Page } from './kit';
 import { TimesheetQueue, type Sheet } from './TimesheetQueue';
+import { useTracksWork } from './useTracksWork';
+import { ViewOnlyNote } from './ViewOnlyNote';
 
 const dateField = { name: 'date', label: 'Any day in the week', type: 'date' as const };
 
-function Week({ sheet, date }: { sheet: Sheet; date: string }): React.JSX.Element {
-  const canSubmit = sheet.status === 'DRAFT' || sheet.status === 'REJECTED';
+function Week(props: { sheet: Sheet; date: string; readOnly: boolean }): React.JSX.Element {
+  const { sheet, date, readOnly } = props;
+  const canSubmit = !readOnly && (sheet.status === 'DRAFT' || sheet.status === 'REJECTED');
   return (
     <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
       <Typography>
@@ -17,7 +20,9 @@ function Week({ sheet, date }: { sheet: Sheet; date: string }): React.JSX.Elemen
       </Typography>
       <Chip label={sheet.status} />
       {sheet.comment !== null && <Typography color="text.secondary">{sheet.comment}</Typography>}
-      {sheet.status === 'APPROVED' && sheet.id !== null && <RequestCorrection sheetId={sheet.id} />}
+      {!readOnly && sheet.status === 'APPROVED' && sheet.id !== null && (
+        <RequestCorrection sheetId={sheet.id} />
+      )}
       {canSubmit && (
         <ActButton
           label="Submit for approval"
@@ -35,14 +40,18 @@ interface Rights {
 
 export function TimesheetsPage({ canApprove, canUnlock }: Rights): React.JSX.Element {
   const [date, setDate] = useState(today());
+  const tracksWork = useTracksWork();
   const week = useApi<Sheet>(`/timesheets?date=${date}`, date !== '');
   return (
     <Page title="Timesheets">
+      <ViewOnlyNote />
       <Stack direction="row">
         <Input field={dateField} value={date} onChange={setDate} />
       </Stack>
-      <Loaded query={week}>{(sheet) => <Week sheet={sheet} date={date} />}</Loaded>
-      <Corrections isTeam={false} />
+      <Loaded query={week}>
+        {(sheet) => <Week sheet={sheet} date={date} readOnly={!tracksWork} />}
+      </Loaded>
+      {tracksWork && <Corrections isTeam={false} />}
       {canUnlock && <Corrections isTeam />}
       {canApprove && (
         <>

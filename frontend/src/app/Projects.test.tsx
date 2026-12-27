@@ -1,3 +1,4 @@
+import { chooseAction } from '@/test/rowMenu';
 import { screen, within } from '@testing-library/react';
 import { aUser, fakeApi, renderAppAt, sessionOf, type FakeRoutes } from '@/test/fakeApi';
 
@@ -100,7 +101,7 @@ describe('projects', () => {
     const calls = api({ 'DELETE /api/v1/projects/p1/members/2': { status: 204 } });
     const { user } = renderAppAt('/projects/p1');
 
-    await user.click(await screen.findByRole('button', { name: 'Remove Asha Rao' }));
+    await chooseAction(user, 'Asha Rao', 'Remove');
     expect(calls).not.toContain('DELETE /api/v1/projects/p1/members/2');
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Remove' }));
 

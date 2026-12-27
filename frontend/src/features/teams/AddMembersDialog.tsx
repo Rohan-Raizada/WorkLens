@@ -1,4 +1,4 @@
-import { Alert, Autocomplete, Stack, TextField } from '@mui/material';
+import { Autocomplete, Stack, TextField } from '@mui/material';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { addMembers, listCandidates, type TeamCandidate } from '@/features/teams/teamsApi';
@@ -11,7 +11,9 @@ function Picker(props: {
   onChange: (chosen: TeamCandidate[]) => void;
 }): React.JSX.Element {
   const candidates = useQuery({ queryKey: ['teamCandidates'], queryFn: listCandidates });
-  const outside = (candidates.data ?? []).filter((person) => person.teamId !== props.teamId);
+  const outside = (candidates.data ?? []).filter(
+    (person) => !person.teamIds.includes(props.teamId),
+  );
   return (
     <Stack spacing={2} sx={{ pt: 1 }}>
       <Autocomplete
@@ -25,13 +27,6 @@ function Picker(props: {
         }}
         renderInput={(params) => <TextField {...params} label={TeamMessages.employees} />}
       />
-      {props.chosen
-        .filter((person) => person.teamName !== null)
-        .map((person) => (
-          <Alert key={person.id} severity="warning">
-            {TeamMessages.willMove(person.displayName, person.teamName ?? '')}
-          </Alert>
-        ))}
     </Stack>
   );
 }

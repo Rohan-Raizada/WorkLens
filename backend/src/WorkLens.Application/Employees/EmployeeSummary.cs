@@ -15,7 +15,10 @@ public sealed record EmployeeSummary
 
     public required bool IsActive { get; init; }
 
-    public string? TeamName { get; init; }
+    public IReadOnlyList<string> TeamNames { get; init; } = [];
+
+    /// <summary>Every team the person is in, as one line.</summary>
+    public string? TeamName => TeamNames.Count == 0 ? null : string.Join(", ", TeamNames);
 
     public string? ManagerName { get; init; }
 

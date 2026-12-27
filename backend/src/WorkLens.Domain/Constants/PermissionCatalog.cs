@@ -15,6 +15,7 @@ public static class PermissionCatalog
 
     public const string ProjectsView = "projects.view";
     public const string ProjectsManage = "projects.manage";
+    public const string ProjectsOwn = "projects.own";
     public const string ProjectsMembersManage = "projects.members.manage";
 
     public const string TasksView = "tasks.view";
@@ -44,6 +45,7 @@ public static class PermissionCatalog
     public const string LeavesApply = "leaves.apply";
     public const string LeavesApprove = "leaves.approve";
     public const string LeavesBalanceView = "leaves.balance.view";
+    public const string LeavesUncounted = "leaves.uncounted";
 
     public const string BlockersRaise = "blockers.raise";
     public const string BlockersView = "blockers.view";
@@ -65,6 +67,16 @@ public static class PermissionCatalog
     public const string NotificationsManage = "notifications.manage";
     public const string OperationsOutboxManage = "ops.outbox.manage";
 
+    /// <summary>Every signed-in employee has these, whatever their roles say.</summary>
+    public static IReadOnlyList<string> AlwaysGranted { get; } = [ProfileEdit, EventsView, NotificationsView, ReportsExport];
+
+    /// <summary>
+    /// Whether a role can turn this on or off. The others are always granted, or nothing checks them yet.
+    /// </summary>
+    public static bool IsChoosable(string code) => !AlwaysGranted.Contains(code, StringComparer.Ordinal)
+        && code is not (EmployeesExport or TemplatesManage or LeavesBalanceView or TimesheetsCorrectionRequest
+            or TimesheetsCorrectionDecide or NotificationsManage or OperationsOutboxManage);
+
     public static IReadOnlyList<PermissionDefinition> All { get; } =
     [
         new(EmployeesView, "Employees", "View employees within scope."),
@@ -76,6 +88,7 @@ public static class PermissionCatalog
 
         new(ProjectsView, "Projects", "View projects within scope."),
         new(ProjectsManage, "Projects", "Create, edit, and update project status."),
+        new(ProjectsOwn, "Projects", "Can be chosen as a project's owner."),
         new(ProjectsMembersManage, "Projects", "Add and remove project members."),
 
         new(TasksView, "Tasks", "View tasks within scope."),
@@ -105,6 +118,7 @@ public static class PermissionCatalog
         new(LeavesApply, "Leave", "Submit personal leave requests."),
         new(LeavesApprove, "Leave", "Approve or reject team leave requests."),
         new(LeavesBalanceView, "Leave", "View leave balances within scope."),
+        new(LeavesUncounted, "Leave", "Own leave is not counted against a balance, and comp-off does not apply."),
 
         new(BlockersRaise, "Blockers", "Raise blockers on tasks or work."),
         new(BlockersView, "Blockers", "View blockers within scope."),

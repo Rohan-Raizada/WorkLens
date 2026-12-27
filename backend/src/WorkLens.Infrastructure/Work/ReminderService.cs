@@ -49,6 +49,11 @@ public sealed class ReminderService(WorkLensDbContext db, WorkingDays days, ISet
         var people = await db.Employees.Where(person => person.IsActive).Select(person => person.Id).ToListAsync(cancellationToken);
         foreach (var person in people)
         {
+            if (!await WorkTracking.AppliesAsync(db, person, cancellationToken))
+            {
+                continue;
+            }
+
             var expected = await days.ExpectedAsync(person, today.AddDays(-LookBackDays), today.AddDays(-1), cancellationToken);
             var last = expected.Where(day => day.Value > 0).Select(day => (DateOnly?)day.Key).Max();
             if (last is not { } date || await db.Set<WorkLog>().AnyAsync(log => log.EmployeeId == person && log.WorkDate == date, cancellationToken))

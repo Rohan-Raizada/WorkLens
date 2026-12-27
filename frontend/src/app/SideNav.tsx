@@ -69,7 +69,7 @@ function GroupLabel({ name, isCompact }: { name: string; isCompact: boolean }): 
 }
 
 export function SideNav({ permissions, ...entryProps }: NavProps): React.JSX.Element {
-  const hidden = useHiddenRoutes();
+  const hidden = useHiddenRoutes(permissions);
   const items = visibleItems(permissions).filter((item) => !hidden.includes(item.route));
   const { isCompact = false } = entryProps;
   return (

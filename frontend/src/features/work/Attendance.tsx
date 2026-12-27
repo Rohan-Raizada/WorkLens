@@ -1,7 +1,8 @@
+import { ActionMenu } from './ActionMenu';
 import { Button } from '@mui/material';
 import { useApi } from './data';
 import { DataTable, type Column } from './DataTable';
-import { ActButton, Loaded } from './kit';
+import { Loaded } from './kit';
 
 interface Attendee {
   employeeId: string;
@@ -17,12 +18,17 @@ const columns: Column<Attendee>[] = [
 export function Attendance(props: { eventId: string; onClose: () => void }): React.JSX.Element {
   const people = useApi<Attendee[]>(`/events/${props.eventId}/attendees`);
   const mark = (row: Attendee): React.ReactNode => (
-    <ActButton
-      label={row.attended ? 'Mark absent' : 'Mark present'}
-      call={{
-        path: `/events/${props.eventId}/attendees/${row.employeeId}?attended=${String(!row.attended)}`,
-        method: 'POST',
-      }}
+    <ActionMenu
+      name={row.name}
+      actions={[
+        {
+          label: row.attended ? 'Mark absent' : 'Mark present',
+          call: {
+            path: `/events/${props.eventId}/attendees/${row.employeeId}?attended=${String(!row.attended)}`,
+            method: 'POST',
+          },
+        },
+      ]}
     />
   );
   return (

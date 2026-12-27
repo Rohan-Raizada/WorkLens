@@ -1,3 +1,4 @@
+import { chooseAction } from '@/test/rowMenu';
 import { screen, within } from '@testing-library/react';
 import { aUser, fakeApi, renderAppAt, sessionOf, type FakeRoutes } from '@/test/fakeApi';
 
@@ -54,7 +55,7 @@ describe('offices', () => {
     api();
     const { user } = renderAppAt('/admin/offices');
 
-    await user.click(await screen.findByRole('button', { name: 'Edit Pune' }));
+    await chooseAction(user, 'Pune', 'Edit');
 
     expect(screen.getByLabelText(/^time zone/i)).toBeDisabled();
     expect(screen.getByLabelText(/^code/i)).toBeDisabled();
@@ -66,7 +67,7 @@ describe('offices', () => {
     });
     const { user } = renderAppAt('/admin/offices');
 
-    await user.click(await screen.findByRole('button', { name: 'Deactivate Pune' }));
+    await chooseAction(user, 'Pune', 'Deactivate');
     await user.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: 'Deactivate' }),
     );

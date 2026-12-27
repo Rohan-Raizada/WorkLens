@@ -1,3 +1,4 @@
+import { CheckCircleOutlined, RemoveCircleOutlined } from '@mui/icons-material';
 import { Box, Checkbox, FormControlLabel, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 import { neededBy, togglePermission } from '@/features/roles/permissionSelection';
@@ -12,13 +13,13 @@ export interface MatrixProps {
   onChange: (selected: string[]) => void;
 }
 
-/** Why a box cannot be changed, or an empty string when it can. */
-function lockReason(item: PermissionItem, matrix: MatrixProps): string {
+/** Whether ticking or unticking would do anything. */
+function isChangeable(item: PermissionItem, matrix: MatrixProps): boolean {
   const catalog = matrix.groups.flatMap((group) => group.permissions);
-  const dependants = neededBy(item.code, matrix.selected, catalog);
-  if (dependants.length > 0) return RoleMessages.neededBy(dependants.join(', '));
-  const isUnheld = [item.code, ...item.requires].some((code) => !matrix.held.includes(code));
-  return isUnheld && !matrix.selected.includes(item.code) ? RoleMessages.notHeld : '';
+  // Another selected permission relies on it, so it stays on.
+  if (neededBy(item.code, matrix.selected, catalog).length > 0) return false;
+  const isHeld = [item.code, ...item.requires].every((code) => matrix.held.includes(code));
+  return isHeld || matrix.selected.includes(item.code);
 }
 
 function PermissionRow({
@@ -28,26 +29,37 @@ function PermissionRow({
   item: PermissionItem;
   matrix: MatrixProps;
 }): React.JSX.Element {
+  const label = <Typography variant="body2">{item.description}</Typography>;
+  const granted = matrix.selected.includes(item.code);
+  if (matrix.readOnly) return <FixedPermission granted={granted} label={label} />;
   const catalog = matrix.groups.flatMap((group) => group.permissions);
-  const reason = matrix.readOnly ? '' : lockReason(item, matrix);
-  const label = (
-    <Box>
-      <Typography variant="body2">{item.description}</Typography>
-      <Typography variant="caption" color="text.secondary">
-        {reason === '' ? item.code : `${item.code} · ${reason}`}
-      </Typography>
-    </Box>
-  );
   const toggle = (): void => {
     matrix.onChange(togglePermission(matrix.selected, item.code, catalog));
   };
-  const control = <Checkbox checked={matrix.selected.includes(item.code)} onChange={toggle} />;
-  const disabled = matrix.readOnly || reason !== '';
-  return <FormControlLabel control={control} label={label} disabled={disabled} />;
+  const control = <Checkbox checked={granted} onChange={toggle} />;
+  return <FormControlLabel control={control} label={label} />;
+}
+
+/** On a role that cannot be edited, each permission is only shown. */
+function FixedPermission({
+  granted,
+  label,
+}: {
+  granted: boolean;
+  label: React.JSX.Element;
+}): React.JSX.Element {
+  const state = granted ? RoleMessages.granted : RoleMessages.notGranted;
+  const Icon = granted ? CheckCircleOutlined : RemoveCircleOutlined;
+  return (
+    <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', py: 0.5 }}>
+      <Icon titleAccess={state} fontSize="small" color={granted ? 'success' : 'disabled'} />
+      {label}
+    </Box>
+  );
 }
 
 const matches = (item: PermissionItem, search: string): boolean =>
-  `${item.code} ${item.description}`.toLowerCase().includes(search.trim().toLowerCase());
+  item.description.toLowerCase().includes(search.trim().toLowerCase());
 
 function Group({
   group,
@@ -79,10 +91,20 @@ function Group({
   );
 }
 
+/** Only what can be changed is offered; a read-only role lists everything. */
+function offeredGroups(matrix: MatrixProps): PermissionGroup[] {
+  return matrix.groups.map((group) => ({
+    ...group,
+    permissions: group.permissions.filter((item) => matrix.readOnly || isChangeable(item, matrix)),
+  }));
+}
+
 export function PermissionMatrix(props: MatrixProps): React.JSX.Element {
   const [search, setSearch] = useState('');
-  const total = props.groups.reduce((count, group) => count + group.permissions.length, 0);
-  const shown = props.groups
+  const offered = offeredGroups(props);
+  const choices = offered.flatMap((group) => group.permissions);
+  const chosen = choices.filter((item) => props.selected.includes(item.code)).length;
+  const shown = offered
     .map((group) => ({
       ...group,
       permissions: group.permissions.filter((item) => matches(item, search)),
@@ -99,7 +121,7 @@ export function PermissionMatrix(props: MatrixProps): React.JSX.Element {
         }}
       />
       <Typography variant="body2" role="status">
-        {RoleMessages.selectedCount(props.selected.length, total)}
+        {RoleMessages.selectedCount(chosen, choices.length)}
       </Typography>
       {shown.map((group) => (
         <Group key={group.module} group={group} matrix={props} />

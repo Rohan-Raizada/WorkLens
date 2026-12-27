@@ -33,7 +33,7 @@ export function Input(props: {
       onChange={(event) => {
         props.onChange(event.target.value);
       }}
-      sx={{ minWidth: 180 }}
+      sx={{ minWidth: 180, ...(type === 'multiline' && { gridColumn: '1 / -1' }) }}
     >
       {type === 'select' && <MenuItem value="">—</MenuItem>}
       {field.options?.map((option) => (

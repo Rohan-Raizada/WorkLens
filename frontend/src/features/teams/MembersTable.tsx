@@ -1,4 +1,4 @@
-import { PersonRemove } from '@mui/icons-material';
+import { RowMenu } from '@/shared/components/RowMenu';
 import {
   Paper,
   Table,
@@ -9,10 +9,15 @@ import {
   TableRow,
 } from '@mui/material';
 import type { TeamMember } from '@/features/teams/teamsApi';
-import { RowAction } from '@/shared/components/RowAction';
 import { TeamMessages } from '@/shared/constants/teamMessages';
 
-const HEADINGS = [TeamMessages.name, TeamMessages.email, TeamMessages.joined, TeamMessages.actions];
+const HEADINGS = [
+  TeamMessages.name,
+  TeamMessages.role,
+  TeamMessages.email,
+  TeamMessages.joined,
+  TeamMessages.actions,
+];
 
 function MemberRow(props: {
   member: TeamMember;
@@ -22,15 +27,21 @@ function MemberRow(props: {
   return (
     <TableRow hover>
       <TableCell>{member.displayName}</TableCell>
+      <TableCell>{member.role}</TableCell>
       <TableCell>{member.email}</TableCell>
       <TableCell>{member.joiningDate}</TableCell>
-      <TableCell>
-        <RowAction
-          label={TeamMessages.removeFor(member.displayName)}
-          icon={<PersonRemove />}
-          onClick={() => {
-            props.onRemove(member);
-          }}
+      <TableCell align="right">
+        <RowMenu
+          name={member.displayName}
+          choices={[
+            {
+              label: 'Remove',
+              tone: 'error.main',
+              onClick: () => {
+                props.onRemove(member);
+              },
+            },
+          ]}
         />
       </TableCell>
     </TableRow>
@@ -47,7 +58,9 @@ export function MembersTable(props: {
         <TableHead>
           <TableRow>
             {HEADINGS.map((heading) => (
-              <TableCell key={heading}>{heading}</TableCell>
+              <TableCell key={heading} align={heading === TeamMessages.actions ? 'right' : 'left'}>
+                {heading}
+              </TableCell>
             ))}
           </TableRow>
         </TableHead>

@@ -1,8 +1,9 @@
+import { ActionMenu } from './ActionMenu';
 import { Chip } from '@mui/material';
 import { useApi } from './data';
 import { DataTable, type Column } from './DataTable';
 import { Decide } from './Decide';
-import { ActButton, Loaded } from './kit';
+import { Loaded } from './kit';
 
 interface Leave {
   id: string;
@@ -44,7 +45,9 @@ const teamAction = (row: Leave): React.ReactNode =>
 
 const ownAction = (row: Leave): React.ReactNode =>
   (row.status === 'PENDING' || row.status === 'APPROVED') && (
-    <ActButton label="Cancel" call={{ path: `/leave/${row.id}/cancel`, method: 'POST' }} />
+    <ActionMenu
+      actions={[{ label: 'Cancel', call: { path: `/leave/${row.id}/cancel`, method: 'POST' } }]}
+    />
   );
 
 export function Requests({ team }: { team: boolean }): React.JSX.Element {
@@ -57,6 +60,7 @@ export function Requests({ team }: { team: boolean }): React.JSX.Element {
           rows={rows}
           columns={team ? leaveColumns : leaveColumns.slice(1)}
           actions={team ? teamAction : ownAction}
+          {...(team ? { emptyText: 'No leave requests from your team.' } : {})}
         />
       )}
     </Loaded>
@@ -83,7 +87,9 @@ export function CompOffs({ team }: { team: boolean }): React.JSX.Element {
           label={team ? 'Team comp-off' : 'My comp-off'}
           rows={rows}
           columns={compOffColumns}
-          {...(team ? { actions: compOffAction } : {})}
+          {...(team
+            ? { actions: compOffAction, emptyText: 'No comp-off requests from your team.' }
+            : {})}
         />
       )}
     </Loaded>

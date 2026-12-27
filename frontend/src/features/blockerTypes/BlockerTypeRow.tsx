@@ -1,4 +1,5 @@
-import { ArrowDownward, ArrowUpward, Block, CheckCircle, Edit } from '@mui/icons-material';
+import { RowMenu } from '@/shared/components/RowMenu';
+import { ArrowDownward, ArrowUpward } from '@mui/icons-material';
 import { Chip, TableCell, TableRow } from '@mui/material';
 import type { BlockerType } from '@/features/blockerTypes/blockerTypesApi';
 import { RowAction } from '@/shared/components/RowAction';
@@ -37,24 +38,24 @@ function MoveActions({ type, isFirst, isLast, onMove }: RowProps): React.JSX.Ele
 }
 
 function EditActions({ type, onEdit, onToggle }: RowProps): React.JSX.Element {
-  const toggle = type.isActive ? 'deactivateFor' : 'activateFor';
   return (
-    <>
-      <RowAction
-        label={ReferenceMessages.editFor(type.name)}
-        icon={<Edit />}
-        onClick={() => {
-          onEdit(type);
-        }}
-      />
-      <RowAction
-        label={ReferenceMessages[toggle](type.name)}
-        icon={type.isActive ? <Block /> : <CheckCircle />}
-        onClick={() => {
-          onToggle(type);
-        }}
-      />
-    </>
+    <RowMenu
+      name={type.name}
+      choices={[
+        {
+          label: 'Edit',
+          onClick: () => {
+            onEdit(type);
+          },
+        },
+        {
+          label: type.isActive ? 'Deactivate' : 'Activate',
+          onClick: () => {
+            onToggle(type);
+          },
+        },
+      ]}
+    />
   );
 }
 
@@ -73,7 +74,7 @@ export function BlockerTypeRow(props: RowProps): React.JSX.Element {
       <TableCell sx={{ whiteSpace: 'nowrap' }}>
         <MoveActions {...props} />
       </TableCell>
-      <TableCell sx={{ whiteSpace: 'nowrap' }}>
+      <TableCell align="right">
         <EditActions {...props} />
       </TableCell>
     </TableRow>

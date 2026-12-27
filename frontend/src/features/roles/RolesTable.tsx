@@ -1,7 +1,6 @@
-import { ContentCopy, DeleteOutlined, EditOutlined, VisibilityOutlined } from '@mui/icons-material';
+import { RowMenu, type RowChoice } from '@/shared/components/RowMenu';
 import {
   Chip,
-  IconButton,
   Paper,
   Table,
   TableBody,
@@ -9,10 +8,8 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  Tooltip,
   Typography,
 } from '@mui/material';
-import { Link } from 'react-router';
 import type { RoleSummary } from '@/features/roles/rolesApi';
 import { roleCopyRoute, roleRoute } from '@/shared/constants/appRoutes';
 import { RoleMessages } from '@/shared/constants/roleMessages';
@@ -22,44 +19,23 @@ interface RowProps {
   onDelete: (role: RoleSummary) => void;
 }
 
-function OpenAndCopy({ role }: { role: RoleSummary }): React.JSX.Element {
-  const openLabel = role.isSystem ? RoleMessages.view(role.name) : RoleMessages.edit(role.name);
-  return (
-    <>
-      <Tooltip title={openLabel}>
-        <IconButton component={Link} to={roleRoute(role.id)} aria-label={openLabel}>
-          {role.isSystem ? <VisibilityOutlined /> : <EditOutlined />}
-        </IconButton>
-      </Tooltip>
-      <Tooltip title={RoleMessages.clone(role.name)}>
-        <IconButton
-          component={Link}
-          to={roleCopyRoute(role.id)}
-          aria-label={RoleMessages.clone(role.name)}
-        >
-          <ContentCopy />
-        </IconButton>
-      </Tooltip>
-    </>
-  );
-}
-
 function RoleActions({ role, onDelete }: RowProps): React.JSX.Element {
+  const choices: RowChoice[] = [
+    { label: role.isSystem ? 'View' : 'Edit', to: roleRoute(role.id) },
+    { label: 'Clone', to: roleCopyRoute(role.id) },
+  ];
+  if (!role.isSystem) {
+    choices.push({
+      label: 'Delete',
+      tone: 'error.main',
+      onClick: () => {
+        onDelete(role);
+      },
+    });
+  }
   return (
-    <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-      <OpenAndCopy role={role} />
-      {!role.isSystem && (
-        <Tooltip title={RoleMessages.remove(role.name)}>
-          <IconButton
-            aria-label={RoleMessages.remove(role.name)}
-            onClick={() => {
-              onDelete(role);
-            }}
-          >
-            <DeleteOutlined />
-          </IconButton>
-        </Tooltip>
-      )}
+    <TableCell align="right">
+      <RowMenu name={role.name} choices={choices} />
     </TableCell>
   );
 }

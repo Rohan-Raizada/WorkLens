@@ -14,7 +14,7 @@ const team = {
   version: 'v1',
 };
 
-const candidates = [{ id: 'e1', displayName: 'Dev Patel', teamId: 't2', teamName: 'QA' }];
+const candidates = [{ id: 'e1', displayName: 'Dev Patel', teamIds: ['t2'], canLead: false }];
 
 const api = (routes: FakeRoutes = {}): string[] =>
   fakeApi({
@@ -27,7 +27,7 @@ const api = (routes: FakeRoutes = {}): string[] =>
   });
 
 describe('teams', () => {
-  it('EMP-S77: warns that a member of another team will be moved', async () => {
+  it('EMP-S77: offers a member of another team, who keeps that team', async () => {
     api();
     const { user } = renderAppAt('/teams/t1');
 
@@ -36,7 +36,8 @@ describe('teams', () => {
     await user.click(await within(dialog).findByRole('combobox', { name: /employees/i }));
     await user.click(screen.getByRole('option', { name: 'Dev Patel' }));
 
-    expect(within(dialog).getByText('Dev Patel is in QA and will be moved.')).toBeInTheDocument();
+    expect(within(dialog).getByText('Dev Patel')).toBeInTheDocument();
+    expect(within(dialog).queryByText(/will be moved/)).not.toBeInTheDocument();
   });
 
   it('EMP-S78: refuses somebody who may not manage teams', async () => {

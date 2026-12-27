@@ -1,4 +1,4 @@
-import { Delete, Edit } from '@mui/icons-material';
+import { RowMenu } from '@/shared/components/RowMenu';
 import {
   Paper,
   Table,
@@ -9,7 +9,6 @@ import {
   TableRow,
 } from '@mui/material';
 import type { Holiday } from '@/features/holidays/holidaysApi';
-import { RowAction } from '@/shared/components/RowAction';
 import { CalendarMessages } from '@/shared/constants/calendarMessages';
 import { dayName, isWeekOff, type WeekOffRule } from '@/shared/weekOffs';
 
@@ -29,6 +28,30 @@ const HEADINGS = [
   CalendarMessages.actions,
 ];
 
+function HolidayMenu(props: TableProps & { holiday: Holiday }): React.JSX.Element {
+  const { holiday } = props;
+  return (
+    <RowMenu
+      name={holiday.name}
+      choices={[
+        {
+          label: 'Edit',
+          onClick: () => {
+            props.onEdit(holiday);
+          },
+        },
+        {
+          label: 'Delete',
+          tone: 'error.main',
+          onClick: () => {
+            props.onDelete(holiday);
+          },
+        },
+      ]}
+    />
+  );
+}
+
 function HolidayRow(props: TableProps & { holiday: Holiday }): React.JSX.Element {
   const { holiday } = props;
   const off = isWeekOff(props.rulesOn(holiday.date), holiday.date);
@@ -39,21 +62,8 @@ function HolidayRow(props: TableProps & { holiday: Holiday }): React.JSX.Element
       <TableCell>{holiday.name}</TableCell>
       <TableCell>{CalendarMessages.kinds[holiday.kind]}</TableCell>
       <TableCell>{off ? CalendarMessages.onWeekOff : ''}</TableCell>
-      <TableCell sx={{ whiteSpace: 'nowrap' }}>
-        <RowAction
-          label={CalendarMessages.editFor(holiday.name)}
-          icon={<Edit />}
-          onClick={() => {
-            props.onEdit(holiday);
-          }}
-        />
-        <RowAction
-          label={CalendarMessages.deleteFor(holiday.name)}
-          icon={<Delete />}
-          onClick={() => {
-            props.onDelete(holiday);
-          }}
-        />
+      <TableCell align="right">
+        <HolidayMenu {...props} />
       </TableCell>
     </TableRow>
   );
@@ -66,7 +76,12 @@ export function HolidaysTable(props: TableProps): React.JSX.Element {
         <TableHead>
           <TableRow>
             {HEADINGS.map((heading) => (
-              <TableCell key={heading}>{heading}</TableCell>
+              <TableCell
+                key={heading}
+                align={heading === CalendarMessages.actions ? 'right' : 'left'}
+              >
+                {heading}
+              </TableCell>
             ))}
           </TableRow>
         </TableHead>

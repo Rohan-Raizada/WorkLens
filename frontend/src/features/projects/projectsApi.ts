@@ -46,6 +46,7 @@ export interface Member {
   name: string;
   isOwner: boolean;
   joinedOn: string;
+  role: string;
 }
 
 export interface Person {

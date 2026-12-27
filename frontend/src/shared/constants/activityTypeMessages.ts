@@ -24,7 +24,7 @@ export const ActivityTypeMessages = {
   yes: 'Yes',
   no: 'No',
   status: 'Status',
-  actions: 'Actions',
+  actions: 'Action',
   active: 'Active',
   inactive: 'Inactive',
   save: 'Save',

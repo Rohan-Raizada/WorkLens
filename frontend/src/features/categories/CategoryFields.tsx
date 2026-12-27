@@ -30,19 +30,6 @@ function CodeField({ values, isExisting, change }: FieldsProps): React.JSX.Eleme
   );
 }
 
-function OrderField({ values, change }: FieldsProps): React.JSX.Element {
-  return (
-    <TextField
-      label={CategoryMessages.order}
-      type="number"
-      value={values.sortOrder}
-      onChange={(event) => {
-        change({ sortOrder: Number(event.target.value) });
-      }}
-    />
-  );
-}
-
 export function CategoryFields(props: FieldsProps): React.JSX.Element {
   const { values, change } = props;
   return (
@@ -63,7 +50,6 @@ export function CategoryFields(props: FieldsProps): React.JSX.Element {
           change({ description: event.target.value });
         }}
       />
-      <OrderField {...props} />
     </Stack>
   );
 }

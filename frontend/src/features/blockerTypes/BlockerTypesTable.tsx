@@ -69,7 +69,12 @@ export function BlockerTypesTable(props: TableProps): React.JSX.Element {
         <TableHead>
           <TableRow>
             {HEADINGS.map((heading) => (
-              <TableCell key={heading}>{heading}</TableCell>
+              <TableCell
+                key={heading}
+                align={heading === ReferenceMessages.actions ? 'right' : 'left'}
+              >
+                {heading}
+              </TableCell>
             ))}
           </TableRow>
         </TableHead>

@@ -16,4 +16,7 @@ public sealed record RoleSummary
     public required int EmployeeCount { get; init; }
 
     public required bool IsSystem { get; init; }
+
+    /// <summary>The person filling a one-person role; empty when it is free or open to several.</summary>
+    public string? HolderName { get; init; }
 }

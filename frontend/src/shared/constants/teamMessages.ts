@@ -9,7 +9,7 @@ export const TeamMessages = {
   noLead: 'No lead',
   members: 'Members',
   status: 'Status',
-  actions: 'Actions',
+  actions: 'Action',
   active: 'Active',
   inactive: 'Inactive',
   search: 'Search',
@@ -30,5 +30,5 @@ export const TeamMessages = {
   deactivateFor: (name: string): string => `Deactivate ${name}`,
   activateFor: (name: string): string => `Activate ${name}`,
   removeFor: (name: string): string => `Remove ${name}`,
-  willMove: (name: string, team: string): string => `${name} is in ${team} and will be moved.`,
+  role: 'Role',
 } as const;

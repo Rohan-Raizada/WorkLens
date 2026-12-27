@@ -76,6 +76,8 @@ public static class ErrorCatalog
             new() { Code = ErrorCodes.EmpNotInactive, HttpStatus = StatusConflict, Title = "Account is active", TypeSlug = "emp-not-inactive", Detail = "Only an inactive account can be reactivated." },
             new() { Code = ErrorCodes.EmpNotActive, HttpStatus = StatusConflict, Title = "Account is inactive", TypeSlug = "emp-not-active", Detail = "Reactivate the account first." },
             new() { Code = ErrorCodes.EmpRolesRequired, HttpStatus = StatusBadRequest, Title = "Roles are required", TypeSlug = "emp-roles-required", Detail = "At least one role is required." },
+            new() { Code = ErrorCodes.EmpOneRole, HttpStatus = StatusBadRequest, Title = "One role only", TypeSlug = "emp-one-role", Detail = "An employee has exactly one role." },
+            new() { Code = ErrorCodes.EmpRoleTaken, HttpStatus = StatusConflict, Title = "Role already filled", TypeSlug = "emp-role-taken", Detail = "Only one person can hold that role, and somebody already does." },
             new() { Code = ErrorCodes.EmpCannotChangeOwnRoles, HttpStatus = StatusConflict, Title = "Not your own roles", TypeSlug = "emp-cannot-change-own-roles", Detail = "You cannot change your own roles." },
             new() { Code = ErrorCodes.EmpManagerInvalid, HttpStatus = StatusBadRequest, Title = "Manager is invalid", TypeSlug = "emp-manager-invalid", Detail = "Choose another active employee." },
             new() { Code = ErrorCodes.EmpManagerCycle, HttpStatus = StatusConflict, Title = "Reporting loop", TypeSlug = "emp-manager-cycle", Detail = "This would create a reporting loop." },

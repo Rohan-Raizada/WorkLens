@@ -32,11 +32,13 @@ function Actions(props: FormDialogProps): React.JSX.Element {
 /** A dialog with a form, a save button and the save error. */
 export function FormDialog(props: FormDialogProps): React.JSX.Element {
   return (
-    <Dialog open onClose={props.onClose} fullWidth maxWidth="xs">
+    <Dialog open onClose={props.onClose} fullWidth maxWidth="sm">
       <DialogTitle>{props.title}</DialogTitle>
       <DialogContent>
         {props.error !== null && (
-          <Alert severity="error">{errorMessageFor(errorCodeOf(props.error))}</Alert>
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {errorMessageFor(errorCodeOf(props.error))}
+          </Alert>
         )}
         {props.children}
       </DialogContent>

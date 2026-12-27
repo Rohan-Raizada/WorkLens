@@ -118,7 +118,9 @@ public sealed class TaskService(WorkLensDbContext db, ProjectAccess projects) : 
         var items = kind switch
         {
             "projects" => db.Projects.Where(project => visible.Contains(project.Id)).Select(project => new { project.Id, project.Name }),
-            "members" => db.Employees.Where(employee => employee.IsActive && db.ProjectMembers.Any(member => member.EmployeeId == employee.Id && member.ProjectId == projectId && member.LeftOn == null))
+            "members" => db.Employees.Where(employee => employee.IsActive
+                    && (!employee.EmployeeRoles.Any() || employee.EmployeeRoles.Any(held => !held.Role.IsSystemProtected))
+                    && db.ProjectMembers.Any(member => member.EmployeeId == employee.Id && member.ProjectId == projectId && member.LeftOn == null))
                 .Select(employee => new { employee.Id, Name = employee.DisplayName }),
             "teams" => db.Teams.Where(team => team.IsActive).Select(team => new { team.Id, team.Name }),
             "people" => db.Employees.Where(employee => employee.IsActive).Select(employee => new { employee.Id, Name = employee.DisplayName }),

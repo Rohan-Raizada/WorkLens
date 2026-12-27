@@ -1,10 +1,14 @@
+import { ActionMenu } from './ActionMenu';
 import { Alert, Button, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
-import { hours, today, useApi, useLookup } from './data';
+import { useSearchParams } from 'react-router';
+import { hours, today, useApi } from './data';
 import { DataTable, type Column } from './DataTable';
 import { Input } from './Input';
-import { ActButton, AskButton, Loaded, Page, toBody } from './kit';
+import { Loaded, Page } from './kit';
 import { LogDialog, type Log } from './LogDialog';
+import { useTracksWork } from './useTracksWork';
+import { ViewOnlyNote } from './ViewOnlyNote';
 import type { LogRange } from './logs';
 import { WeekGrid } from './WeekGrid';
 
@@ -29,17 +33,17 @@ function Day(props: { range: LogRange; onEdit: (log: Log) => void }): React.JSX.
 
 function LogActions(props: { log: Log; onEdit: (log: Log) => void }): React.JSX.Element {
   return (
-    <>
-      <Button
-        size="small"
-        onClick={() => {
-          props.onEdit(props.log);
-        }}
-      >
-        Edit
-      </Button>
-      <ActButton label="Delete" call={{ path: `/worklogs/${props.log.id}`, method: 'DELETE' }} />
-    </>
+    <ActionMenu
+      actions={[
+        {
+          label: 'Edit',
+          run: () => {
+            props.onEdit(props.log);
+          },
+        },
+        { label: 'Delete', call: { path: `/worklogs/${props.log.id}`, method: 'DELETE' } },
+      ]}
+    />
   );
 }
 
@@ -69,33 +73,20 @@ function DatePick(props: { value: string; onChange: (value: string) => void }): 
   );
 }
 
-function QuickTask(): React.JSX.Element {
-  const projects = useLookup('projects');
-  return (
-    <AskButton
-      label="New task"
-      fields={[
-        { name: 'projectId', label: 'Project', type: 'select', options: projects, required: true },
-        { name: 'title', label: 'Title', required: true },
-      ]}
-      call={(values) => ({ path: '/tasks', method: 'POST', body: toBody(values) })}
-    />
-  );
-}
-
 function Toolbar(props: {
   isWeek: boolean;
   onToggle: () => void;
   onAdd: () => void;
-  canCreateTask: boolean;
 }): React.JSX.Element {
+  const tracksWork = useTracksWork();
   return (
     <>
-      {props.canCreateTask && <QuickTask />}
       <Button onClick={props.onToggle}>{props.isWeek ? 'Day view' : 'Week view'}</Button>
-      <Button variant="contained" onClick={props.onAdd}>
-        Log work
-      </Button>
+      {tracksWork && (
+        <Button variant="contained" onClick={props.onAdd}>
+          Log work
+        </Button>
+      )}
     </>
   );
 }
@@ -125,14 +116,19 @@ function Entries(props: {
   return <DayView date={props.date} onEdit={props.onEdit} />;
 }
 
-export function MyDayPage({ canCreateTask }: { canCreateTask: boolean }): React.JSX.Element {
-  const [date, setDate] = useState(today());
+/** The dashboard links straight to a day that still needs time. */
+function useLinkedDate(): [string, (date: string) => void] {
+  const [search] = useSearchParams();
+  return useState(search.get('date') ?? today());
+}
+
+export function MyDayPage(): React.JSX.Element {
+  const [date, setDate] = useLinkedDate();
   const [isWeek, setIsWeek] = useState(false);
   const [editing, setEditing] = useState<Log | 'new' | null>(null);
   const toolbar = (
     <Toolbar
       isWeek={isWeek}
-      canCreateTask={canCreateTask}
       onToggle={() => {
         setIsWeek(!isWeek);
       }}
@@ -143,6 +139,7 @@ export function MyDayPage({ canCreateTask }: { canCreateTask: boolean }): React.
   );
   return (
     <Page title="My Day" actions={toolbar}>
+      <ViewOnlyNote />
       <DatePick value={date} onChange={setDate} />
       <Entries date={date} isWeek={isWeek} onEdit={setEditing} />
       <Editor

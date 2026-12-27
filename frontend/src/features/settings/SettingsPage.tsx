@@ -1,5 +1,6 @@
 import { Alert, Button, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
+import { FeatureSwitches } from '@/features/settings/FeatureSwitches';
 import { listSettings, type Setting } from '@/features/settings/settingsApi';
 import { SettingsGroups } from '@/features/settings/SettingsGroups';
 import { useSettingsForm, type SettingsForm } from '@/features/settings/useSettingsForm';
@@ -50,6 +51,7 @@ function SettingsEditor({ saved }: { saved: Setting[] }): React.JSX.Element {
       <Heading form={form} />
       <Outcome form={form} />
       <SettingsGroups values={form.values} errors={form.errors} onChange={form.change} />
+      <FeatureSwitches />
     </Stack>
   );
 }

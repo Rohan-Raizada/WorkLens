@@ -9,7 +9,7 @@ export const CategoryMessages = {
   name: 'Name',
   description: 'Description',
   status: 'Status',
-  actions: 'Actions',
+  actions: 'Action',
   active: 'Active',
   inactive: 'Inactive',
   save: 'Save',

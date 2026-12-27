@@ -48,7 +48,6 @@ const builtRoutes: readonly string[] = [
   AppRoutes.Reports,
   AppRoutes.Notifications,
   AppRoutes.AuditLog,
-  AppRoutes.EmployeeImport,
   AppRoutes.SetupChecklist,
 ];
 const unbuiltPages = navigationItems.filter((item) => !builtRoutes.includes(item.route));

@@ -1,9 +1,10 @@
-import { Alert, Button, TextField } from '@mui/material';
+import { Alert, Button, Paper, Stack, TextField } from '@mui/material';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { apiRequest } from '@/shared/api/apiClient';
 import { errorCodeOf } from '@/shared/api/ApiError';
 import { errorMessageFor } from '@/shared/constants/messages';
+import { formCard } from '@/shared/theme/theme';
 import { DataTable, type Column } from './DataTable';
 import { Page } from './kit';
 
@@ -68,17 +69,19 @@ export function ImportPage(): React.JSX.Element {
   });
   return (
     <Page title="Import employees">
-      <Source text={text} onChange={setText} />
-      <Button
-        variant="contained"
-        sx={{ alignSelf: 'flex-start' }}
-        loading={run.isPending}
-        onClick={() => {
-          run.mutate();
-        }}
-      >
-        Import
-      </Button>
+      <Paper variant="outlined" component={Stack} spacing={2} sx={formCard}>
+        <Source text={text} onChange={setText} />
+        <Button
+          variant="contained"
+          sx={{ alignSelf: 'flex-start' }}
+          loading={run.isPending}
+          onClick={() => {
+            run.mutate();
+          }}
+        >
+          Import
+        </Button>
+      </Paper>
       {run.error !== null && (
         <Alert severity="error">{errorMessageFor(errorCodeOf(run.error))}</Alert>
       )}

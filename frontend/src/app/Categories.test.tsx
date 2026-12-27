@@ -1,3 +1,4 @@
+import { chooseAction } from '@/test/rowMenu';
 import { screen, within } from '@testing-library/react';
 import { aUser, fakeApi, renderAppAt, sessionOf, type FakeRoutes } from '@/test/fakeApi';
 
@@ -54,7 +55,7 @@ describe('work categories', () => {
     const sent = vi.spyOn(globalThis, 'fetch');
     const { user } = renderAppAt('/admin/categories');
 
-    await user.click(await screen.findByRole('button', { name: 'Edit Development' }));
+    await chooseAction(user, 'Development', 'Edit');
     const dialog = screen.getByRole('dialog');
     expect(within(dialog).getByLabelText(/^code/i)).toBeDisabled();
     await user.click(within(dialog).getByRole('button', { name: 'Save' }));
@@ -69,7 +70,7 @@ describe('work categories', () => {
     });
     const { user } = renderAppAt('/admin/categories');
 
-    await user.click(await screen.findByRole('button', { name: 'Deactivate Development' }));
+    await chooseAction(user, 'Development', 'Deactivate');
     expect(calls).not.toContain('POST /api/v1/categories/c1/deactivate');
     await user.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: 'Deactivate' }),

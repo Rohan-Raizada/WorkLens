@@ -1,3 +1,4 @@
+import { chooseAction } from '@/test/rowMenu';
 import { screen, within } from '@testing-library/react';
 import { aUser, fakeApi, renderAppAt, sessionOf, type FakeRoutes } from '@/test/fakeApi';
 
@@ -34,7 +35,7 @@ async function fillForm(user: ReturnType<typeof renderAppAt>['user']): Promise<v
   await user.type(await screen.findByLabelText(/^first name/i), 'Asha');
   await user.type(screen.getByLabelText(/^last name/i), 'Rao');
   await user.type(screen.getByLabelText(/^email/i), 'asha@worklens.test');
-  await user.click(screen.getByRole('checkbox', { name: /Developer/ }));
+  await user.click(screen.getByRole('radio', { name: /Developer/ }));
   await user.click(screen.getByRole('button', { name: 'Create account' }));
 }
 
@@ -86,7 +87,7 @@ describe('employees', () => {
     api({ 'POST /api/v1/employees/e1/reset-password': { status: 200, body: credential } });
     const { user } = renderAppAt('/employees');
 
-    await user.click(await screen.findByRole('button', { name: 'Reset password for Asha Rao' }));
+    await chooseAction(user, 'Asha Rao', 'Reset password');
     await user.click(screen.getByRole('button', { name: 'Reset password' }));
 
     expect(await screen.findByText(shownOnce)).toBeInTheDocument();

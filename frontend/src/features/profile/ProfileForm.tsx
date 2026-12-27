@@ -1,10 +1,11 @@
-import { Alert, Button, Stack, TextField } from '@mui/material';
+import { Alert, Button, Paper, Stack, TextField } from '@mui/material';
 import { useMutation, useQueryClient, type UseMutationResult } from '@tanstack/react-query';
 import { useState } from 'react';
 import { saveProfile, type Profile } from '@/features/profile/profileApi';
 import { errorCodeOf } from '@/shared/api/ApiError';
 import { errorMessageFor } from '@/shared/constants/messages';
 import { ProfileMessages } from '@/shared/constants/profileMessages';
+import { formCard } from '@/shared/theme/theme';
 
 interface Values {
   preferredName: string;
@@ -51,7 +52,7 @@ export function ProfileForm({ profile }: { profile: Profile }): React.JSX.Elemen
   });
   const save = useSaveProfile(profile, values);
   return (
-    <Stack spacing={2} sx={{ maxWidth: 420 }}>
+    <Paper variant="outlined" component={Stack} spacing={2} sx={{ ...formCard, maxWidth: 480 }}>
       {save.isError && <Alert severity="error">{errorMessageFor(errorCodeOf(save.error))}</Alert>}
       {save.isSuccess && <Alert severity="success">{ProfileMessages.saved}</Alert>}
       <Fields values={values} onChange={setValues} />
@@ -65,6 +66,6 @@ export function ProfileForm({ profile }: { profile: Profile }): React.JSX.Elemen
       >
         {ProfileMessages.save}
       </Button>
-    </Stack>
+    </Paper>
   );
 }

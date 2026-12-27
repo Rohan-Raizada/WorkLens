@@ -1,3 +1,4 @@
+import { chooseAction } from '@/test/rowMenu';
 import { screen, within } from '@testing-library/react';
 import { aUser, fakeApi, renderAppAt, sessionOf, type FakeRoutes } from '@/test/fakeApi';
 
@@ -55,7 +56,7 @@ describe('holidays', () => {
     const calls = api({ 'DELETE /api/v1/holidays/h1': { status: 204 } });
     const { user } = renderAppAt('/admin/holidays');
 
-    await user.click(await screen.findByRole('button', { name: 'Delete Christmas' }));
+    await chooseAction(user, 'Christmas', 'Delete');
     expect(calls).not.toContain('DELETE /api/v1/holidays/h1');
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete' }));
 
@@ -68,7 +69,7 @@ describe('week-offs', () => {
     api();
     const { user } = renderAppAt('/admin/offices');
 
-    await user.click(await screen.findByRole('button', { name: 'Week-offs for Pune' }));
+    await chooseAction(user, 'Pune', 'Week-offs');
     const dialog = await screen.findByRole('dialog');
     const from = within(dialog).getByLabelText(/effective from/i);
     await user.clear(from);

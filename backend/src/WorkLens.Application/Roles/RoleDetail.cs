@@ -13,6 +13,8 @@ public sealed record RoleDetail
 
     public required bool IsSystem { get; init; }
 
+    public required bool IsSingleHolder { get; init; }
+
     public required int EmployeeCount { get; init; }
 
     public required IReadOnlyList<string> PermissionCodes { get; init; }

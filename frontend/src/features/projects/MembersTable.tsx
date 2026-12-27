@@ -1,7 +1,6 @@
-import { PersonRemove, Star } from '@mui/icons-material';
+import { RowMenu, type RowChoice } from '@/shared/components/RowMenu';
 import {
   Chip,
-  IconButton,
   Paper,
   Table,
   TableBody,
@@ -9,7 +8,6 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  Tooltip,
 } from '@mui/material';
 import type { MemberAction } from '@/features/projects/MemberActionDialog';
 import type { Member } from '@/features/projects/projectsApi';
@@ -22,43 +20,26 @@ interface TableProps {
   onAction: (action: MemberAction) => void;
 }
 
-function Action(props: {
-  label: string;
-  icon: React.JSX.Element;
-  onClick: () => void;
-}): React.JSX.Element {
-  return (
-    <Tooltip title={props.label}>
-      <IconButton aria-label={props.label} onClick={props.onClick}>
-        {props.icon}
-      </IconButton>
-    </Tooltip>
-  );
-}
-
 function RowActions(props: TableProps & { member: Member }): React.JSX.Element | null {
   const { member, onAction } = props;
   if (!props.canManage || member.isOwner) return null;
-  return (
-    <>
-      {props.ownerIds.has(member.employeeId) && (
-        <Action
-          label={ProjectMessages.makeOwnerFor(member.name)}
-          icon={<Star />}
-          onClick={() => {
-            onAction({ kind: 'makeOwner', member });
-          }}
-        />
-      )}
-      <Action
-        label={ProjectMessages.removeFor(member.name)}
-        icon={<PersonRemove />}
-        onClick={() => {
-          onAction({ kind: 'remove', member });
-        }}
-      />
-    </>
-  );
+  const choices: RowChoice[] = [];
+  if (props.ownerIds.has(member.employeeId)) {
+    choices.push({
+      label: 'Make owner',
+      onClick: () => {
+        onAction({ kind: 'makeOwner', member });
+      },
+    });
+  }
+  choices.push({
+    label: 'Remove',
+    tone: 'error.main',
+    onClick: () => {
+      onAction({ kind: 'remove', member });
+    },
+  });
+  return <RowMenu name={member.name} choices={choices} />;
 }
 
 function MemberRow(props: TableProps & { member: Member }): React.JSX.Element {
@@ -68,6 +49,7 @@ function MemberRow(props: TableProps & { member: Member }): React.JSX.Element {
       <TableCell>
         {member.name} {member.isOwner && <Chip size="small" label={ProjectMessages.owner} />}
       </TableCell>
+      <TableCell>{member.role}</TableCell>
       <TableCell>{member.joinedOn}</TableCell>
       <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
         <RowActions {...props} />
@@ -83,6 +65,7 @@ export function MembersTable(props: TableProps): React.JSX.Element {
         <TableHead>
           <TableRow>
             <TableCell>{ProjectMessages.name}</TableCell>
+            <TableCell>{ProjectMessages.role}</TableCell>
             <TableCell>{ProjectMessages.joined}</TableCell>
             <TableCell align="right">{ProjectMessages.actions}</TableCell>
           </TableRow>

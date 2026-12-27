@@ -1,4 +1,4 @@
-import { Alert, Button, Stack, Typography } from '@mui/material';
+import { Alert, Box, Button, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 import { errorCodeOf } from '@/shared/api/ApiError';
 import { FormDialog } from '@/shared/components/FormDialog';
@@ -31,7 +31,9 @@ function DialogFields(props: {
   onChange: (values: Values) => void;
 }): React.JSX.Element {
   return (
-    <Stack spacing={2} sx={{ pt: 1 }}>
+    <Box
+      sx={{ display: 'grid', gap: 2, gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}
+    >
       {props.fields.map((field) => (
         <Input
           key={field.name}
@@ -42,7 +44,7 @@ function DialogFields(props: {
           }}
         />
       ))}
-    </Stack>
+    </Box>
   );
 }
 

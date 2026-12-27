@@ -40,6 +40,8 @@ public static class ErrorCodes
     public const string EmpNotInactive = "EMP_NOT_INACTIVE";
     public const string EmpNotActive = "EMP_NOT_ACTIVE";
     public const string EmpRolesRequired = "EMP_ROLES_REQUIRED";
+    public const string EmpOneRole = "EMP_ONE_ROLE";
+    public const string EmpRoleTaken = "EMP_ROLE_TAKEN";
     public const string EmpCannotChangeOwnRoles = "EMP_CANNOT_CHANGE_OWN_ROLES";
     public const string EmpManagerInvalid = "EMP_MANAGER_INVALID";
     public const string EmpManagerCycle = "EMP_MANAGER_CYCLE";

@@ -27,8 +27,16 @@ public sealed class LeaveService(WorkLensDbContext db, IEmployeeScope scope, Wor
         ];
     }
 
+    public async Task<LeavePolicy> PolicyAsync(Guid callerId, CancellationToken cancellationToken = default) =>
+        new(await LeaveCounting.IsCountedAsync(db, callerId, cancellationToken));
+
     public async Task<IReadOnlyList<LeaveBalance>> BalancesAsync(Guid employeeId, int year, CancellationToken cancellationToken = default)
     {
+        if (!await LeaveCounting.IsCountedAsync(db, employeeId, cancellationToken))
+        {
+            return [];
+        }
+
         var types = await db.LeaveTypes.AsNoTracking().Where(type => type.IsActive && type.DeductsFromBalance).OrderBy(type => type.Name).ToListAsync(cancellationToken);
         var entitlements = await db.LeaveTypeEntitlements.AsNoTracking().Where(entry => entry.FromYear <= year).ToListAsync(cancellationToken);
         var first = new DateOnly(year, 1, 1);
@@ -66,7 +74,13 @@ public sealed class LeaveService(WorkLensDbContext db, IEmployeeScope scope, Wor
 
         var count = await CountAsync(callerId, from, to, half, cancellationToken);
         await EnsureNoOverlapAsync(callerId, from, to, cancellationToken);
-        if (type.DeductsFromBalance && !type.AllowNegativeBalance)
+        var counted = await LeaveCounting.IsCountedAsync(db, callerId, cancellationToken);
+        if (!counted && type.Behavior == LeaveBehavior.CompOff)
+        {
+            throw DomainException.ForField(ErrorCodes.ValidationFailed, "leaveTypeId", ["NOT_ELIGIBLE"]);
+        }
+
+        if (counted && type.DeductsFromBalance && !type.AllowNegativeBalance)
         {
             var balance = (await BalancesAsync(callerId, from.Year, cancellationToken)).FirstOrDefault(entry => entry.LeaveTypeId == typeId);
             if (balance is null || balance.Available < count)
@@ -154,6 +168,11 @@ public sealed class LeaveService(WorkLensDbContext db, IEmployeeScope scope, Wor
     {
         var worked = WorkRules.Required(input.WorkedDate, "workedDate");
         var amount = input.Days is 0.5m or 1m ? input.Days.Value : throw DomainException.ForField(ErrorCodes.ValidationFailed, "days", ["RANGE"]);
+        if (!await LeaveCounting.IsCountedAsync(db, callerId, cancellationToken))
+        {
+            throw DomainException.ForField(ErrorCodes.ValidationFailed, "workedDate", ["NOT_ELIGIBLE"]);
+        }
+
         var person = await db.Employees.AsNoTracking().SingleAsync(employee => employee.Id == callerId, cancellationToken);
         var off = await days.OffDatesAsync(person.OfficeId, worked, worked, cancellationToken);
         var taken = await db.Set<CompOffCredit>().AnyAsync(entry => entry.EmployeeId == callerId && entry.WorkedDate == worked && entry.Status != "REJECTED", cancellationToken);
@@ -226,12 +245,8 @@ public sealed class LeaveService(WorkLensDbContext db, IEmployeeScope scope, Wor
         }
     }
 
-    private async Task<List<Guid>> TeamAsync(Guid callerId, CancellationToken cancellationToken)
-    {
-        var visible = await scope.VisibleIdsAsync(callerId, cancellationToken)
-            ?? await db.Employees.Select(employee => employee.Id).ToListAsync(cancellationToken);
-        return [.. visible.Where(id => id != callerId)];
-    }
+    private async Task<List<Guid>> TeamAsync(Guid callerId, CancellationToken cancellationToken) =>
+        [.. await scope.ApprovableIdsAsync(callerId, cancellationToken)];
 
     private async Task EnsureCanDecideAsync(Guid callerId, Guid employeeId, string status, CancellationToken cancellationToken)
     {

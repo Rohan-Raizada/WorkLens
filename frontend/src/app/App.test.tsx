@@ -126,6 +126,25 @@ describe('menu', () => {
     expect(screen.getByRole('button', { name: 'Meera Nair' })).toBeInTheDocument();
   });
 
+  it.each([
+    { who: 'keeps a switched-off feature for the system administrator', keepsAll: true },
+    { who: 'hides a switched-off feature from everyone else', keepsAll: false },
+  ])('$who', async ({ keepsAll }) => {
+    fakeApi({
+      ...sessionOf(aUser({ permissions: ['tasks.view'] })),
+      'GET /api/v1/overview/switches': { status: 200, body: [{ key: 'tasks', enabled: false }] },
+      'GET /api/v1/overview/work': {
+        status: 200,
+        body: { tracksWork: false, keepsAllFeatures: keepsAll },
+      },
+    });
+    renderAppAt('/');
+
+    await waitFor(async () => {
+      await expect(menu()).resolves.toEqual(keepsAll ? ['Home', 'Tasks'] : ['Home']);
+    });
+  });
+
   it('signs out from the user menu', async () => {
     const calls = fakeApi(sessionOf(aUser()));
     const { user } = renderAppAt('/');
@@ -183,14 +202,14 @@ describe('changing the password', () => {
 });
 
 describe('home and feedback', () => {
-  it('offers a shortcut for each permitted screen', async () => {
+  it('leaves moving between screens to the menu', async () => {
     fakeApi(sessionOf(aUser({ permissions: ['tasks.view'] })));
     renderAppAt('/');
 
-    const shortcuts = await screen.findByRole('region', { name: 'Jump to' });
+    await screen.findByRole('navigation', { name: 'Main' });
 
-    expect(within(shortcuts).getAllByRole('link')).toHaveLength(1);
-    expect(within(shortcuts).getByRole('link', { name: /tasks/i })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Jump to' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /tasks/i })).toHaveLength(1);
   });
 
   it('ticks password rules off while the new password is typed', async () => {

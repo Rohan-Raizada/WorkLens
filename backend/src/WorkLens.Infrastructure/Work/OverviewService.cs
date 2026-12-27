@@ -25,19 +25,32 @@ public sealed class OverviewService(WorkLensDbContext db, IEmployeeScope scope, 
         var visible = await scope.VisibleIdsAsync(callerId, cancellationToken)
             ?? await db.Employees.Select(employee => employee.Id).ToListAsync(cancellationToken);
         var team = visible.Where(id => id != callerId).ToList();
-        var cards = new List<DashboardCard>
+        var cards = new List<DashboardCard>();
+        if (await WorkTracking.AppliesAsync(db, callerId, cancellationToken))
         {
-            Card("My open tasks", await db.Set<WorkTask>().CountAsync(task => task.AssigneeId == callerId && task.Status != "COMPLETED" && task.Status != "CANCELLED", cancellationToken), "/tasks"),
-            new("Logged today", Hours(todayMinutes), "/logs"),
-            new("Logged this week", $"{Hours(week.TotalMinutes)} of {Hours(week.ExpectedMinutes)}", "/timesheets"),
-            Card("My open blockers", await db.Set<Blocker>().CountAsync(blocker => blocker.RaisedById == callerId && blocker.Status == "OPEN", cancellationToken), "/blockers"),
-            Card("Unread notifications", await db.Set<Notification>().CountAsync(entry => entry.EmployeeId == callerId && entry.ReadUtc == null, cancellationToken), "/notifications"),
-        };
+            cards.Add(Card("My open tasks", await db.Set<WorkTask>().CountAsync(task => task.AssigneeId == callerId && task.Status != "COMPLETED" && task.Status != "CANCELLED", cancellationToken), "/tasks"));
+            cards.Add(new("Logged today", Hours(todayMinutes), "/logs"));
+            cards.Add(new("Logged this week", $"{Hours(week.TotalMinutes)} of {Hours(week.ExpectedMinutes)}", "/timesheets"));
+        }
+
+        // A blocker tile appears only when there is one; unread notifications already show on the bell.
+        var mine = await db.Set<Blocker>().CountAsync(blocker => blocker.RaisedById == callerId && blocker.Status == "OPEN", cancellationToken);
+        if (mine > 0)
+        {
+            cards.Add(Card("My open blockers", mine, "/blockers"));
+        }
+
         if (team.Count > 0)
         {
-            cards.Add(Card("Team blockers", await db.Set<Blocker>().CountAsync(blocker => team.Contains(blocker.RaisedById) && blocker.Status == "OPEN", cancellationToken), "/blockers"));
-            cards.Add(Card("Leave to decide", await db.Set<LeaveRequest>().CountAsync(entry => team.Contains(entry.EmployeeId) && entry.Status == "PENDING", cancellationToken), "/leave"));
-            cards.Add(Card("Timesheets to approve", await db.Set<Timesheet>().CountAsync(sheet => team.Contains(sheet.EmployeeId) && sheet.Status == "SUBMITTED", cancellationToken), "/timesheets"));
+            var approvals = await scope.ApprovableIdsAsync(callerId, cancellationToken);
+            var blocked = await db.Set<Blocker>().CountAsync(blocker => team.Contains(blocker.RaisedById) && blocker.Status == "OPEN", cancellationToken);
+            if (blocked > 0)
+            {
+                cards.Add(Card("Team blockers", blocked, "/blockers"));
+            }
+
+            cards.Add(Card("Leave to decide", await db.Set<LeaveRequest>().CountAsync(entry => approvals.Contains(entry.EmployeeId) && entry.Status == "PENDING", cancellationToken), "/leave"));
+            cards.Add(Card("Timesheets to approve", await db.Set<Timesheet>().CountAsync(sheet => approvals.Contains(sheet.EmployeeId) && sheet.Status == "SUBMITTED", cancellationToken), "/timesheets"));
         }
 
         return cards;
@@ -56,6 +69,11 @@ public sealed class OverviewService(WorkLensDbContext db, IEmployeeScope scope, 
         return new AuditPage(total,
             [.. rows.Select(entry => new AuditRow(entry.Id, entry.OccurredUtc, entry.ActorUserId is { } actor ? names.GetValueOrDefault(actor, string.Empty) : "System", entry.EntityName, entry.EntityId, entry.Action, entry.OldValuesJson, entry.NewValuesJson))]);
     }
+
+    public async Task<WorkProfile> WorkProfileAsync(Guid callerId, CancellationToken cancellationToken = default) =>
+        new(
+            await WorkTracking.AppliesAsync(db, callerId, cancellationToken),
+            await db.EmployeeRoles.AnyAsync(grant => grant.EmployeeId == callerId && grant.Role.IsSystemProtected, cancellationToken));
 
     public async Task<IReadOnlyList<SetupStep>> SetupAsync(CancellationToken cancellationToken = default) =>
     [

@@ -24,13 +24,14 @@ export interface TeamMember {
   displayName: string;
   email: string;
   joiningDate: string;
+  role: string;
 }
 
 export interface TeamCandidate {
   id: string;
   displayName: string;
-  teamId: string | null;
-  teamName: string | null;
+  teamIds: string[];
+  canLead: boolean;
 }
 
 const teamPath = (id: string): string => `${ApiRoutes.Teams}/${encodeURIComponent(id)}`;

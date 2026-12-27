@@ -315,7 +315,7 @@ flowchart TD
 
 ## EMP-04 Assign role(s) and reporting manager
 
-**1. Purpose.** Give an employee one or more roles (which carry permissions) and set the reporting line, safely and auditably.
+**1. Purpose.** Give an employee a role (which carries permissions) and set the reporting line, safely and auditably.
 
 **2. Actors and permissions.** `employees.manage` (scope all). Roles themselves are created and edited in EMP-08 (`roles.manage`); this tab only assigns existing roles.
 
@@ -351,7 +351,7 @@ flowchart TD
 ```
 
 **5. Business rules and validations**
-1. A user may hold multiple roles; effective permissions are the union, computed server-side by `IPermissionResolver` and cached keyed by permission version (cache TTL 60 s).
+1. A user holds exactly one role; a second one is refused (`EMP_ONE_ROLE`). Permissions are computed server-side and cached keyed by permission version (cache TTL 60 s). A role can be marked "only one person" (CEO, CTO, Vice President); it is refused while an active person holds it (`EMP_ROLE_TAKEN`), also on reactivation.
 2. At least one role is required (`EMP_ROLES_REQUIRED`); role ids must exist (`EMP_ROLE_INVALID`); duplicates in the request are ignored.
 3. The last ACTIVE employee holding `employees.manage` cannot lose it by role removal (`EMP_LAST_ADMIN`).
 4. `managerId` may be null (no manager). Otherwise: ACTIVE, not self (`EMP_MANAGER_INVALID`), and assigning must not create a cycle anywhere up the chain (`EMP_MANAGER_CYCLE`), checked by walking up to the root with a visited set (max depth 20).
@@ -375,7 +375,7 @@ flowchart TD
 
 | ID | Given / When / Then | Layer |
 |---|---|---|
-| EMP-S48 | Given an employee with one role, when adding a second, then effective permissions are the union and the audit has before and after | Integration |
+| EMP-S48 | Given an employee with one role, when another is chosen, then it replaces the first; two at once give EMP_ONE_ROLE | Integration |
 | EMP-S49 | Given an empty role list, when saving, then 400 EMP_ROLES_REQUIRED | Unit |
 | EMP-S50 | Given a duplicate role ids list, when saving, then stored once | Unit |
 | EMP-S51 | Given two admins A and B who are the only active holders of employees.manage, when each concurrently removes the other's admin role, then exactly one succeeds and the other gets EMP_LAST_ADMIN (check runs under a serialisable/locked read) | Unit |
@@ -389,6 +389,7 @@ flowchart TD
 | EMP-S59 | Given a stale ETag, when saving roles, then CONCURRENCY_CONFLICT and no partial change | Integration |
 | EMP-S60 | Given the chosen manager lacks leaves.approve, when selected, then the UI shows the warning but allows save | Component |
 | EMP-S61 | Given a read-only viewer with employees.view, when opening the tab, then roles are listed without inputs | Component |
+| EMP-S163 | Given a one-person role already held by an active employee, when giving it to another, then 409 EMP_ROLE_TAKEN | Integration |
 | EMP-S62 | Given a 20-deep manager chain, when assigning at the top, then cycle detection terminates and gives the correct result | Unit |
 
 ---
@@ -431,7 +432,7 @@ flowchart TD
   E["Add members"] --> F["POST /teams/{id}/members employeeIds"]
   F --> G{"All active, count <= 100?"}
   G -- no --> G1["400 with codes"]
-  G -- yes --> H["Move any who belong to another team, audit each move"]
+  G -- yes --> H["Add each one, keeping their other teams"]
   I["Deactivate team"] --> J{"Has members?"}
   J -- yes --> J1["409 TEAM_HAS_MEMBERS"]
   J -- no --> K["IsActive false, soft state, audit"]
@@ -440,7 +441,7 @@ flowchart TD
 **5. Business rules and validations**
 1. Name required, trimmed, 2-80 chars, unique among non-deleted teams case-insensitively (`TEAM_NAME_DUPLICATE`). Description 0-300.
 2. Lead optional; if present must be an ACTIVE employee (`TEAM_LEAD_INVALID`) and is auto-added as a member. The lead need not be the members' reporting manager; team-scope logic uses both (authentication-and-session.md conventions).
-3. One primary team per employee. Adding someone who belongs to another team moves them (response lists `moved: [{ employeeId, fromTeamId }]`); the UI confirms this beforehand.
+3. An employee can be in several teams; adding someone keeps their other teams.
 4. Add members: 1..100 ids per request; ids must be ACTIVE employees (`TEAM_MEMBER_INVALID`); already-member ids are skipped, not errors.
 5. Removing a member sets their `teamId` to null. Removing the lead as a member also clears the lead (`TEAM_LEAD_CLEARED` warning in response).
 6. A team with members cannot be deactivated (`TEAM_HAS_MEMBERS`). Deactivated teams are hidden from pickers; they can be reactivated (`PUT /teams/{id}` with `isActive=true`). Teams are never hard-deleted.
@@ -459,7 +460,7 @@ flowchart TD
 | POST | /api/v1/teams | `teams.manage` | `{ name, description?, leadId? }` | 201 team | TEAM_NAME_DUPLICATE, TEAM_LEAD_INVALID, VALIDATION_FAILED |
 | PUT | /api/v1/teams/{id} | `teams.manage` | `{ name, description, leadId, isActive }`, `If-Match` | 200 team | TEAM_NAME_DUPLICATE, TEAM_LEAD_INVALID, TEAM_HAS_MEMBERS, CONCURRENCY_CONFLICT |
 | GET | /api/v1/teams/{id}/members | `employees.view` | paging | paged employees | RESOURCE_NOT_FOUND |
-| POST | /api/v1/teams/{id}/members | `teams.manage` | `{ employeeIds[] }` | 200 `{ added[], moved[], skipped[] }` | TEAM_MEMBER_INVALID, VALIDATION_FAILED |
+| POST | /api/v1/teams/{id}/members | `teams.manage` | `{ employeeIds[] }` | 200 `{ added[], skipped[] }` | TEAM_MEMBER_INVALID, VALIDATION_FAILED |
 | DELETE | /api/v1/teams/{id}/members/{employeeId} | `teams.manage` | none | 204 + warnings header | RESOURCE_NOT_FOUND |
 
 **8. Scenarios**
@@ -471,7 +472,7 @@ flowchart TD
 | EMP-S65 | Given name lengths 1, 2, 80, 81, when creating, then only 2 and 80 pass | Unit |
 | EMP-S66 | Given an inactive employee as lead, when saving, then TEAM_LEAD_INVALID | Unit |
 | EMP-S67 | Given 101 employee ids, when adding, then VALIDATION_FAILED; 100 passes | Unit |
-| EMP-S68 | Given an employee in another team, when added, then they move, `moved` lists the origin team, and audit records both teams | Integration |
+| EMP-S68 | Given an employee in another team, when added, then they are in both teams and keep any lead role | Integration |
 | EMP-S69 | Given an id already in the team, when added, then it appears in `skipped` and no error | Unit |
 | EMP-S70 | Given the lead is removed as a member, when removing, then lead is cleared and warning TEAM_LEAD_CLEARED returned | Integration |
 | EMP-S71 | Given a team with members, when deactivating, then 409 TEAM_HAS_MEMBERS; after members are removed it succeeds | Integration |
@@ -480,7 +481,7 @@ flowchart TD
 | EMP-S74 | Given two admins edit the same team, when the second uses a stale ETag, then CONCURRENCY_CONFLICT | Integration |
 | EMP-S75 | Given a team is renamed, when historical reports render, then they show the current name while IDs stay stable | Integration |
 | EMP-S76 | Given members added, when the manager scope is evaluated next, then the lead sees the new members in EMP-01 | Integration |
-| EMP-S77 | Given the add dialog selects someone from another team, when rendered, then the "will be moved" note appears | Component |
+| EMP-S77 | Given the add dialog selects someone from another team, when rendered, then they can be added and no move warning appears | Component |
 | EMP-S78 | Given a non-admin, when opening /teams, then the 403 page | Component |
 
 ---
@@ -782,7 +783,7 @@ flowchart TD
 | EMP-S115 | Given an unknown permission code, when saving, then ROLE_PERMISSION_INVALID naming the code | Unit |
 | EMP-S116 | Given projects.manage without projects.view, when saving, then 422 ROLE_PERMISSION_DEPENDENCY_MISSING listing projects.view | Unit |
 | EMP-S117 | Given the editor, when ticking tasks.manage, then tasks.view is ticked automatically; when trying to untick tasks.view while tasks.manage is ticked, then it is blocked with an explanation | Component |
-| EMP-S118 | Given a caller who does not hold reports.view.all, when adding it to a role, then 403 ROLE_CANNOT_GRANT_UNHELD and the box is locked in the UI | Integration |
+| EMP-S118 | Given a caller who does not hold reports.view.all, when adding it to a role, then 403 ROLE_CANNOT_GRANT_UNHELD and the UI does not offer it | Integration |
 | EMP-S119 | Given a System Administrator holder, when granting any permission, then it is allowed | Integration |
 | EMP-S120 | Given the System Administrator role, when updating, renaming or deleting it, then ROLE_SYSTEM_PROTECTED, and the editor opens read-only | Integration |
 | EMP-S121 | Given a release adds a new permission code, when the app starts, then System Administrator gains it, custom roles do not, and the change is logged | Integration |

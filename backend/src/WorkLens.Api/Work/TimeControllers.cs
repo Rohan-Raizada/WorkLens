@@ -20,6 +20,9 @@ public sealed class LeaveController(ILeaveService leave, ICurrentUserContext use
     [HttpGet("team"), HasPermission(P.LeavesApprove)]
     public async Task<IActionResult> TeamAsync(CancellationToken cancellationToken) => Ok(await leave.ListAsync(CallerId, team: true, cancellationToken));
 
+    [HttpGet("policy"), HasPermission(P.LeavesApply)]
+    public async Task<IActionResult> PolicyAsync(CancellationToken cancellationToken) => Ok(await leave.PolicyAsync(CallerId, cancellationToken));
+
     [HttpGet("balances"), HasPermission(P.LeavesApply)]
     public async Task<IActionResult> BalancesAsync([FromQuery] int? year, CancellationToken cancellationToken) => Ok(await leave.BalancesAsync(CallerId, year ?? DateTime.Now.Year, cancellationToken));
 
@@ -181,6 +184,9 @@ public sealed class OverviewController(IOverviewService overview, ICurrentUserCo
 {
     [HttpGet("dashboard"), Authorize]
     public async Task<IActionResult> DashboardAsync(CancellationToken cancellationToken) => Ok(await overview.DashboardAsync(CallerId, cancellationToken));
+
+    [HttpGet("work"), Authorize]
+    public async Task<IActionResult> WorkProfileAsync(CancellationToken cancellationToken) => Ok(await overview.WorkProfileAsync(CallerId, cancellationToken));
 
     [HttpGet("audit"), HasPermission(P.AuditView)]
     public async Task<IActionResult> AuditAsync([FromQuery] int? page, [FromQuery] string? entity, CancellationToken cancellationToken) =>

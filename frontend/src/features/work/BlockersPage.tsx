@@ -1,9 +1,18 @@
-import { Button, Chip } from '@mui/material';
+import { ActionMenu, type Action } from './ActionMenu';
+import {
+  Button,
+  Chip,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Typography,
+} from '@mui/material';
 import { useState } from 'react';
 import { useApi, useLookup, type Option } from './data';
 import { DataTable, type Column } from './DataTable';
 import type { Field } from './Input';
-import { AskButton, EntityDialog, Loaded, Page, toBody } from './kit';
+import { EntityDialog, Loaded, Page, toBody } from './kit';
 
 interface Blocker {
   id: string;
@@ -63,17 +72,52 @@ const columns: Column<Blocker>[] = [
       <Chip size="small" color={row.status === 'OPEN' ? 'warning' : 'success'} label={row.status} />
     ),
   ],
-  ['Resolution', (row) => row.resolution],
 ];
 
-const resolveAction = (row: Blocker): React.ReactNode =>
-  row.status === 'OPEN' && (
-    <AskButton
-      label="Resolve"
-      fields={[{ name: 'text', label: 'How was it resolved?', type: 'multiline', required: true }]}
-      call={(values) => ({ path: `/blockers/${row.id}/resolve`, method: 'POST', body: values })}
-    />
+function Resolution({
+  blocker,
+  onClose,
+}: {
+  blocker: Blocker;
+  onClose: () => void;
+}): React.JSX.Element {
+  return (
+    <Dialog open onClose={onClose} fullWidth maxWidth="sm">
+      <DialogTitle>{`Resolution for ${blocker.taskKey}`}</DialogTitle>
+      <DialogContent>
+        <Typography sx={{ pt: 2 }}>{blocker.resolution}</Typography>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>Close</Button>
+      </DialogActions>
+    </Dialog>
   );
+}
+
+const resolveFields = [
+  { name: 'text', label: 'How was it resolved?', type: 'multiline', required: true } as const,
+];
+
+function actionsFor(row: Blocker): Action[] {
+  if (row.status === 'OPEN') {
+    const path = `/blockers/${row.id}/resolve`;
+    return [
+      {
+        label: 'Resolve',
+        fields: resolveFields,
+        ask: (values) => ({ path, method: 'POST', body: values }),
+      },
+    ];
+  }
+  if (row.resolution === null) return [];
+  return [
+    { label: 'View resolution', open: (close) => <Resolution blocker={row} onClose={close} /> },
+  ];
+}
+
+const rowAction = (row: Blocker): React.ReactNode => (
+  <ActionMenu name={row.taskKey} actions={actionsFor(row)} />
+);
 
 export function BlockersPage(): React.JSX.Element {
   const [isRaising, setIsRaising] = useState(false);
@@ -91,9 +135,7 @@ export function BlockersPage(): React.JSX.Element {
   return (
     <Page title="Blockers" actions={add}>
       <Loaded query={blockers}>
-        {(rows) => (
-          <DataTable label="Blockers" rows={rows} columns={columns} actions={resolveAction} />
-        )}
+        {(rows) => <DataTable label="Blockers" rows={rows} columns={columns} actions={rowAction} />}
       </Loaded>
       {isRaising && (
         <RaiseDialog

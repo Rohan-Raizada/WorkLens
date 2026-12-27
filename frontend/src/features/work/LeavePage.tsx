@@ -1,4 +1,4 @@
-import { Chip, Stack, Typography } from '@mui/material';
+import { Alert, Chip, Stack, Typography } from '@mui/material';
 import { useApi } from './data';
 import { Page } from './kit';
 import { ApplyLeave, RequestCompOff } from './LeaveActions';
@@ -49,22 +49,41 @@ function TeamSections(): React.JSX.Element {
   );
 }
 
+/** Leads and above have no balances or comp-off of their own. */
+function MyLeave({ counted }: { counted: boolean }): React.JSX.Element {
+  return (
+    <>
+      {counted ? (
+        <Balances />
+      ) : (
+        <Alert severity="info">
+          Your leave is not counted against a balance. Your manager still approves it.
+        </Alert>
+      )}
+      <Section title="My requests">
+        <Requests team={false} />
+      </Section>
+      {counted && (
+        <Section title="My comp-off">
+          <CompOffs team={false} />
+        </Section>
+      )}
+    </>
+  );
+}
+
 export function LeavePage({ canApprove }: { canApprove: boolean }): React.JSX.Element {
+  const policy = useApi<{ counted: boolean }>('/leave/policy');
+  const counted = policy.data?.counted !== false;
   const actions = (
     <>
-      <RequestCompOff />
+      {counted && <RequestCompOff />}
       <ApplyLeave />
     </>
   );
   return (
     <Page title="Leave" actions={actions}>
-      <Balances />
-      <Section title="My requests">
-        <Requests team={false} />
-      </Section>
-      <Section title="My comp-off">
-        <CompOffs team={false} />
-      </Section>
+      <MyLeave counted={counted} />
       {canApprove && <TeamSections />}
     </Page>
   );
