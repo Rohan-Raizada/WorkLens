@@ -77,10 +77,6 @@ public sealed class CorrectionService(WorkLensDbContext db, IEmployeeScope scope
         await transaction.CommitAsync(cancellationToken);
     }
 
-    private async Task<List<Guid>> TeamAsync(Guid callerId, CancellationToken cancellationToken)
-    {
-        var visible = await scope.VisibleIdsAsync(callerId, cancellationToken)
-            ?? await db.Employees.Select(employee => employee.Id).ToListAsync(cancellationToken);
-        return [.. visible.Where(id => id != callerId)];
-    }
+    private async Task<List<Guid>> TeamAsync(Guid callerId, CancellationToken cancellationToken) =>
+        [.. await scope.ApprovableIdsAsync(callerId, cancellationToken)];
 }

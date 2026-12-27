@@ -1,4 +1,12 @@
-import { Button, Chip } from '@mui/material';
+import {
+  Button,
+  Chip,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Typography,
+} from '@mui/material';
 import { useState } from 'react';
 import { useApi, useLookup, type Option } from './data';
 import { DataTable, type Column } from './DataTable';
@@ -63,16 +71,45 @@ const columns: Column<Blocker>[] = [
       <Chip size="small" color={row.status === 'OPEN' ? 'warning' : 'success'} label={row.status} />
     ),
   ],
-  ['Resolution', (row) => row.resolution],
 ];
 
-const resolveAction = (row: Blocker): React.ReactNode =>
-  row.status === 'OPEN' && (
+function ViewResolution({ blocker }: { blocker: Blocker }): React.JSX.Element {
+  const [isOpen, setIsOpen] = useState(false);
+  const close = (): void => {
+    setIsOpen(false);
+  };
+  return (
+    <>
+      <Button
+        size="small"
+        onClick={() => {
+          setIsOpen(true);
+        }}
+      >
+        View resolution
+      </Button>
+      <Dialog open={isOpen} onClose={close} fullWidth maxWidth="sm">
+        <DialogTitle>{`Resolution for ${blocker.taskKey}`}</DialogTitle>
+        <DialogContent>
+          <Typography sx={{ pt: 2 }}>{blocker.resolution}</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={close}>Close</Button>
+        </DialogActions>
+      </Dialog>
+    </>
+  );
+}
+
+const rowAction = (row: Blocker): React.ReactNode =>
+  row.status === 'OPEN' ? (
     <AskButton
       label="Resolve"
       fields={[{ name: 'text', label: 'How was it resolved?', type: 'multiline', required: true }]}
       call={(values) => ({ path: `/blockers/${row.id}/resolve`, method: 'POST', body: values })}
     />
+  ) : (
+    row.resolution !== null && <ViewResolution blocker={row} />
   );
 
 export function BlockersPage(): React.JSX.Element {
@@ -91,9 +128,7 @@ export function BlockersPage(): React.JSX.Element {
   return (
     <Page title="Blockers" actions={add}>
       <Loaded query={blockers}>
-        {(rows) => (
-          <DataTable label="Blockers" rows={rows} columns={columns} actions={resolveAction} />
-        )}
+        {(rows) => <DataTable label="Blockers" rows={rows} columns={columns} actions={rowAction} />}
       </Loaded>
       {isRaising && (
         <RaiseDialog

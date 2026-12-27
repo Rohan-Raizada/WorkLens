@@ -183,14 +183,14 @@ describe('changing the password', () => {
 });
 
 describe('home and feedback', () => {
-  it('offers a shortcut for each permitted screen', async () => {
+  it('leaves moving between screens to the menu', async () => {
     fakeApi(sessionOf(aUser({ permissions: ['tasks.view'] })));
     renderAppAt('/');
 
-    const shortcuts = await screen.findByRole('region', { name: 'Jump to' });
+    await screen.findByRole('navigation', { name: 'Main' });
 
-    expect(within(shortcuts).getAllByRole('link')).toHaveLength(1);
-    expect(within(shortcuts).getByRole('link', { name: /tasks/i })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Jump to' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /tasks/i })).toHaveLength(1);
   });
 
   it('ticks password rules off while the new password is typed', async () => {

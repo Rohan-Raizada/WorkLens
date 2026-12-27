@@ -20,8 +20,8 @@ export const RoleMessages = {
   deleteDetail: 'This cannot be undone.',
   systemReadOnly: 'This role always has every permission and cannot be changed. You can copy it.',
   searchPermissions: 'Search permissions',
-  notHeld: 'You do not hold this permission',
-  neededBy: (codes: string): string => `Needed by ${codes}`,
+  granted: 'Included',
+  notGranted: 'Not included',
   selectedCount: (count: number, total: number): string =>
     `${count.toString()} of ${total.toString()} selected`,
   affects: (count: number): string =>

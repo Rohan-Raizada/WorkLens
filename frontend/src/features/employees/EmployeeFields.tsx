@@ -1,11 +1,23 @@
-import { Box, Checkbox, FormControlLabel, FormGroup, TextField, Typography } from '@mui/material';
-import { useEffect, useRef } from 'react';
+import { BadgeOutlined, MailOutlined } from '@mui/icons-material';
+import { Box, Checkbox, InputAdornment, TextField, Typography } from '@mui/material';
+import { useEffect, useId, useRef } from 'react';
 import type { RoleOption } from '@/features/employees/employeesApi';
 import type { EmployeeFormState } from '@/features/employees/useEmployeeForm';
 import { errorCodeOf } from '@/shared/api/ApiError';
 import { EmployeeMessages } from '@/shared/constants/employeeMessages';
 import { ErrorCodes } from '@/shared/constants/errorCodes';
 import { errorMessageFor } from '@/shared/constants/messages';
+
+export const fieldGrid = {
+  display: 'grid',
+  gap: 2,
+  gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+  alignItems: 'start',
+} as const;
+
+const startIcon = (icon: React.ReactNode): { input: { startAdornment: React.ReactNode } } => ({
+  input: { startAdornment: <InputAdornment position="start">{icon}</InputAdornment> },
+});
 
 interface FieldProps {
   form: EmployeeFormState;
@@ -14,13 +26,16 @@ interface FieldProps {
   type?: string;
 }
 
-function Field({ form, name, label, type = 'text' }: FieldProps): React.JSX.Element {
+export function Field(props: FieldProps): React.JSX.Element {
+  const { form, name, label, type = 'text' } = props;
   return (
     <TextField
       label={label}
       type={type}
       required
+
       value={form.values[name]}
+      {...(type === 'text' && { slotProps: startIcon(<BadgeOutlined fontSize="small" />) })}
       onChange={(event) => {
         form.change({ [name]: event.target.value });
       }}
@@ -46,6 +61,8 @@ function EmailField({ form }: { form: EmployeeFormState }): React.JSX.Element {
       value={form.values.email}
       error={isTaken}
       helperText={isTaken ? errorMessageFor(code) : EmployeeMessages.emailHelp}
+      slotProps={startIcon(<MailOutlined fontSize="small" />)}
+      sx={{ gridColumn: '1 / -1' }}
       onChange={(event) => {
         form.change({ email: event.target.value });
       }}
@@ -55,31 +72,57 @@ function EmailField({ form }: { form: EmployeeFormState }): React.JSX.Element {
 
 export function PersonFields({ form }: { form: EmployeeFormState }): React.JSX.Element {
   return (
-    <Box
-      sx={{ display: 'grid', gap: 2, gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}
-    >
+    <Box sx={fieldGrid}>
       <Field form={form} name="firstName" label={EmployeeMessages.firstName} />
       <Field form={form} name="lastName" label={EmployeeMessages.lastName} />
       <EmailField form={form} />
-      <Field form={form} name="joiningDate" label={EmployeeMessages.joiningDate} type="date" />
     </Box>
   );
 }
 
-function RoleBox(props: {
+const cardStyle = (isChecked: boolean): object => ({
+  display: 'flex',
+  gap: 1,
+  p: 1.5,
+  border: 1,
+  borderRadius: 2,
+  cursor: 'pointer',
+  borderColor: isChecked ? 'primary.main' : 'divider',
+  bgcolor: isChecked ? 'action.selected' : 'transparent',
+  transition: 'border-color 150ms, background-color 150ms',
+  '&:hover': { borderColor: 'primary.main' },
+});
+
+/** The whole card ticks the box; the role name stays the box's accessible name. */
+function RoleCard(props: {
   role: RoleOption;
   isChecked: boolean;
   onToggle: (id: string) => void;
 }): React.JSX.Element {
   const { role, isChecked, onToggle } = props;
-  const toggle = (): void => {
-    onToggle(role.id);
-  };
-  const box = <Checkbox checked={isChecked} onChange={toggle} />;
-  return <FormControlLabel control={box} label={role.name} />;
+  const detailId = useId();
+  const detail = EmployeeMessages.roleHelp[role.name] ?? EmployeeMessages.customRole;
+  return (
+    <Box component="label" sx={cardStyle(isChecked)}>
+      <Checkbox
+        checked={isChecked}
+        sx={{ p: 0, alignSelf: 'flex-start' }}
+        slotProps={{ input: { 'aria-label': role.name, 'aria-describedby': detailId } }}
+        onChange={() => {
+          onToggle(role.id);
+        }}
+      />
+      <Box>
+        <Typography variant="subtitle2">{role.name}</Typography>
+        <Typography id={detailId} variant="caption" color="text.secondary">
+          {detail}
+        </Typography>
+      </Box>
+    </Box>
+  );
 }
 
-const fieldsetStyle = { border: 1, borderColor: 'divider', borderRadius: 2, p: 2, m: 0 } as const;
+const fieldsetStyle = { border: 0, p: 0, m: 0, minWidth: 0 } as const;
 
 export function RolePicker(props: {
   selected: string[];
@@ -93,19 +136,19 @@ export function RolePicker(props: {
   };
   return (
     <Box component="fieldset" sx={fieldsetStyle}>
-      <Typography component="legend" variant="subtitle2" sx={{ px: 1 }}>
+      <Typography component="legend" variant="subtitle2" sx={{ mb: 1 }}>
         {EmployeeMessages.rolesRequired}
       </Typography>
-      <FormGroup row>
+      <Box sx={fieldGrid}>
         {props.roles.map((role) => (
-          <RoleBox
+          <RoleCard
             key={role.id}
             role={role}
             isChecked={selected.includes(role.id)}
             onToggle={toggle}
           />
         ))}
-      </FormGroup>
+      </Box>
     </Box>
   );
 }

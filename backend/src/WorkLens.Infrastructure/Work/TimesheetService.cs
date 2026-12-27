@@ -34,6 +34,11 @@ public sealed class TimesheetService(WorkLensDbContext db, IEmployeeScope scope,
     public async Task SubmitAsync(Guid callerId, DateOnly date, CancellationToken cancellationToken = default)
     {
         var start = WeekStart(date);
+        if (!await WorkTracking.AppliesAsync(db, callerId, cancellationToken))
+        {
+            throw DomainException.ForField(ErrorCodes.ValidationFailed, "week", ["NOT_TRACKED"]);
+        }
+
         var total = await TotalAsync(callerId, start, cancellationToken);
         // A week with nothing expected, such as one spent on leave, is submitted empty.
         if (start > WorkRules.Today(clock)
@@ -91,12 +96,8 @@ public sealed class TimesheetService(WorkLensDbContext db, IEmployeeScope scope,
         return sheet.Status == status ? sheet : throw new DomainException(ErrorCodes.InvalidState);
     }
 
-    private async Task<List<Guid>> TeamAsync(Guid callerId, CancellationToken cancellationToken)
-    {
-        var visible = await scope.VisibleIdsAsync(callerId, cancellationToken)
-            ?? await db.Employees.Select(employee => employee.Id).ToListAsync(cancellationToken);
-        return [.. visible.Where(id => id != callerId)];
-    }
+    private async Task<List<Guid>> TeamAsync(Guid callerId, CancellationToken cancellationToken) =>
+        [.. await scope.ApprovableIdsAsync(callerId, cancellationToken)];
 
     private async Task<int> TotalAsync(Guid employeeId, DateOnly start, CancellationToken cancellationToken)
     {

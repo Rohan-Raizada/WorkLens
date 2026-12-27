@@ -1,4 +1,5 @@
 import { alpha, createTheme, type Theme } from '@mui/material/styles';
+import { formComponents } from '@/shared/theme/formStyles';
 
 /** The single source of colour, type, shape and motion. Components use these tokens only. */
 export const theme = createTheme({
@@ -29,6 +30,13 @@ export const theme = createTheme({
     button: { fontWeight: 600, textTransform: 'none' },
   },
   components: {
+    ...formComponents,
+    MuiTableCell: {
+      styleOverrides: {
+        root: { paddingBlock: 12 },
+        head: { fontWeight: 700, whiteSpace: 'nowrap' },
+      },
+    },
     MuiCssBaseline: {
       styleOverrides: {
         '@media (prefers-reduced-motion: reduce)': {
@@ -52,3 +60,6 @@ export const brandGradient = 'linear-gradient(140deg, #312e81 0%, #4f46e5 55%, #
 
 export const softShadow = (t: Theme): string =>
   `0 12px 32px ${alpha(t.palette.common.black, 0.08)}`;
+
+/** The card a full-page form sits in. */
+export const formCard = { p: 3, borderRadius: 3, boxShadow: softShadow } as const;

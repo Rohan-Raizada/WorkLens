@@ -38,6 +38,7 @@ public sealed class WorkScenarioTests(TestDatabase database) : IAsyncLifetime, I
         _db = _scope.ServiceProvider.GetRequiredService<WorkLensDbContext>();
         await CleanAsync();
         _admin = await _db.Employees.Where(person => person.Email == TestDatabase.AdminEmail).Select(person => person.Id).SingleAsync();
+        await TimeTrackingAdmin.StartAsync(_db, _admin);
         var person = new Employee { EmployeeCode = "SCN1", Email = Email, DisplayName = "Scenario Person", PasswordHash = "x", JoinDate = new DateOnly(2020, 1, 1) };
         var project = new Project { Code = "SCN", Name = "Scenarios", Type = default, OwnerId = _admin, StartDate = new DateOnly(2020, 1, 1) };
         var activity = new ActivityType { Code = "SCNWORK", Name = "Scenario work", Bucket = default };
@@ -50,6 +51,7 @@ public sealed class WorkScenarioTests(TestDatabase database) : IAsyncLifetime, I
 
     public async Task DisposeAsync()
     {
+        await TimeTrackingAdmin.StopAsync(_db, _admin);
         await CleanAsync();
         await _scope.DisposeAsync();
     }

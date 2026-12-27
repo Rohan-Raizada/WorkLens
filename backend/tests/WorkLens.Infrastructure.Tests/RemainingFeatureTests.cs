@@ -31,10 +31,12 @@ public sealed class RemainingFeatureTests(TestDatabase database) : IAsyncLifetim
         _scope = database.CreateScope();
         _db = _scope.ServiceProvider.GetRequiredService<WorkLensDbContext>();
         _admin = await _db.Employees.Where(person => person.Email == TestDatabase.AdminEmail).Select(person => person.Id).SingleAsync();
+        await TimeTrackingAdmin.StartAsync(_db, _admin);
     }
 
     public async Task DisposeAsync()
     {
+        await TimeTrackingAdmin.StopAsync(_db, _admin);
         await _db.Set<WorkLog>().ExecuteDeleteAsync();
         await _db.Set<EventRegistration>().ExecuteDeleteAsync();
         await _db.Set<CompanyEvent>().ExecuteDeleteAsync();

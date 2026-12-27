@@ -207,12 +207,13 @@ Authorisation is by **permission**. The list of permissions is fixed in code (en
 | `events.attendance.mark` | self | | yes | | self/all |
 | `holidays.manage` | | | yes | | all |
 | `leaves.apply` | yes | yes | yes | | self |
-| `leaves.approve` | | team | | | team |
+| `leaves.approve` | | team | no approver | | team; Admin/HR only where nobody up the line can |
+| `leaves.uncounted` | | | | | self; for lead roles: no leave balance and no comp-off. Not given to any starter role |
 | `blockers.raise` | yes | yes | yes | | self |
 | `blockers.view` | scoped | team | all | all | scoped |
 | `blockers.resolve` | own | team | | | own/team |
 | `timesheets.submit` | yes | yes | yes | | self |
-| `timesheets.approve` | | team | | | team |
+| `timesheets.approve` | | team | no approver | | team; Admin/HR only where nobody up the line can |
 | `timesheets.unlock` | | team | | | team |
 | `reports.view.self` | yes | yes | yes | | self |
 | `reports.view.team` | | yes | | | team |

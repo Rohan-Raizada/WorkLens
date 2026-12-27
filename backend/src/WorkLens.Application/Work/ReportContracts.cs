@@ -22,8 +22,13 @@ public interface IReportService
     Task<ReportTable> RunAsync(Guid callerId, string kind, DateOnly from, DateOnly to, CancellationToken cancellationToken = default);
 }
 
+/// <summary>Whether the caller logs their own time.</summary>
+public sealed record WorkProfile(bool TracksWork);
+
 public interface IOverviewService
 {
+    Task<WorkProfile> WorkProfileAsync(Guid callerId, CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<DashboardCard>> DashboardAsync(Guid callerId, CancellationToken cancellationToken = default);
     Task<AuditPage> AuditAsync(int page, string? entity, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<SetupStep>> SetupAsync(CancellationToken cancellationToken = default);

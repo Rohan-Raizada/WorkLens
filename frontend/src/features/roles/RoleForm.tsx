@@ -1,4 +1,4 @@
-import { Alert, Box, Button, Stack, TextField } from '@mui/material';
+import { Alert, Button, Paper, Stack, TextField } from '@mui/material';
 import { Link } from 'react-router';
 import { PermissionMatrix } from '@/features/roles/PermissionMatrix';
 import type { PermissionGroup, RoleInput, RoleTarget } from '@/features/roles/rolesApi';
@@ -12,6 +12,7 @@ import { AppRoutes } from '@/shared/constants/appRoutes';
 import { ErrorCodes } from '@/shared/constants/errorCodes';
 import { errorMessageFor, Messages } from '@/shared/constants/messages';
 import { RoleMessages } from '@/shared/constants/roleMessages';
+import { formCard } from '@/shared/theme/theme';
 
 export interface RoleFormProps {
   initial: RoleInput;
@@ -104,6 +105,8 @@ function Actions({
   );
 }
 
+const layout = { ...formCard, display: 'grid', gap: 2 } as const;
+
 export function RoleForm(props: RoleFormProps): React.JSX.Element {
   const form = useRoleForm(props.initial, props.target, props.held);
   const submit = (event: React.SyntheticEvent): void => {
@@ -111,7 +114,7 @@ export function RoleForm(props: RoleFormProps): React.JSX.Element {
     form.submit();
   };
   return (
-    <Box component="form" noValidate onSubmit={submit} sx={{ display: 'grid', gap: 2 }}>
+    <Paper variant="outlined" component="form" noValidate onSubmit={submit} sx={layout}>
       {props.readOnly && <Alert severity="info">{RoleMessages.systemReadOnly}</Alert>}
       {!props.readOnly && props.holders > 0 && (
         <Alert severity="info">{RoleMessages.affects(props.holders)}</Alert>
@@ -128,6 +131,6 @@ export function RoleForm(props: RoleFormProps): React.JSX.Element {
         }}
       />
       <Actions form={form} readOnly={props.readOnly} />
-    </Box>
+    </Paper>
   );
 }

@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using WorkLens.Domain.Entities;
 using WorkLens.Infrastructure.Persistence;
+using WorkLens.Infrastructure.Persistence.Demo;
 
 namespace WorkLens.Infrastructure.Email;
 
@@ -17,6 +18,12 @@ public sealed class EmailOutbox(WorkLensDbContext db, IOptions<EmailOptions> opt
     /// <summary>Adds a mail to the current unit of work; the caller saves.</summary>
     public void Add(string toAddress, string subject, string body)
     {
+        // Test accounts have no mailbox, and each send would use up a mail server's quota.
+        if (toAddress.EndsWith(DemoAccounts.Domain, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
         var now = clock.GetUtcNow().UtcDateTime;
         var line = subject.ReplaceLineEndings(" ");
         db.Set<EmailMessage>().Add(new EmailMessage { ToAddress = toAddress, Subject = line.Length > 250 ? line[..250] : line, Body = body, CreatedUtc = now, NextAttemptUtc = now });

@@ -26,7 +26,8 @@ const reportPermissions = [P.ReportsViewSelf, P.ReportsViewTeam, P.ReportsViewAl
 
 export const navigationItems: readonly NavigationItem[] = [
   { label: 'Home', route: AppRoutes.Dashboard },
-  { label: 'My Day', route: AppRoutes.MyDay, any: [P.WorklogsCreate] },
+  // Administrators (settings.manage) may look at it without logging time.
+  { label: 'My Day', route: AppRoutes.MyDay, any: [P.WorklogsCreate, P.SettingsManage] },
   { label: 'Tasks', route: AppRoutes.Tasks, any: [P.TasksView] },
   { label: 'Projects', route: AppRoutes.Projects, any: [P.ProjectsView] },
   { label: 'Blockers', route: AppRoutes.Blockers, any: [P.BlockersView, P.BlockersRaise] },
@@ -38,12 +39,6 @@ export const navigationItems: readonly NavigationItem[] = [
   { label: 'Leave', route: AppRoutes.Leave, any: [P.LeavesApply, P.LeavesApprove] },
   { label: 'Events', route: AppRoutes.Events, any: [P.EventsView] },
   { label: 'Reports', route: AppRoutes.Reports, any: reportPermissions },
-  {
-    label: 'Import CSV',
-    route: AppRoutes.EmployeeImport,
-    any: [P.EmployeesManage],
-    group: 'People',
-  },
   {
     label: 'Employees',
     route: AppRoutes.Employees,

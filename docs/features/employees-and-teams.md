@@ -782,7 +782,7 @@ flowchart TD
 | EMP-S115 | Given an unknown permission code, when saving, then ROLE_PERMISSION_INVALID naming the code | Unit |
 | EMP-S116 | Given projects.manage without projects.view, when saving, then 422 ROLE_PERMISSION_DEPENDENCY_MISSING listing projects.view | Unit |
 | EMP-S117 | Given the editor, when ticking tasks.manage, then tasks.view is ticked automatically; when trying to untick tasks.view while tasks.manage is ticked, then it is blocked with an explanation | Component |
-| EMP-S118 | Given a caller who does not hold reports.view.all, when adding it to a role, then 403 ROLE_CANNOT_GRANT_UNHELD and the box is locked in the UI | Integration |
+| EMP-S118 | Given a caller who does not hold reports.view.all, when adding it to a role, then 403 ROLE_CANNOT_GRANT_UNHELD and the UI does not offer it | Integration |
 | EMP-S119 | Given a System Administrator holder, when granting any permission, then it is allowed | Integration |
 | EMP-S120 | Given the System Administrator role, when updating, renaming or deleting it, then ROLE_SYSTEM_PROTECTED, and the editor opens read-only | Integration |
 | EMP-S121 | Given a release adds a new permission code, when the app starts, then System Administrator gains it, custom roles do not, and the change is logged | Integration |

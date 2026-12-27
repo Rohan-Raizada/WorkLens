@@ -42,7 +42,7 @@ const api = (routes: FakeRoutes = {}): string[] =>
     ...routes,
   });
 
-const box = (code: string): HTMLElement => screen.getByRole('checkbox', { name: new RegExp(code) });
+const box = (name: string): HTMLElement => screen.getByRole('checkbox', { name: new RegExp(name) });
 
 describe('roles list', () => {
   it('lists roles and offers no delete for the protected one', async () => {
@@ -73,13 +73,14 @@ describe('roles list', () => {
 });
 
 describe('role editor', () => {
-  it('EMP-S118: locks a permission the administrator does not hold', async () => {
+  it('EMP-S118: does not offer a permission the administrator does not hold', async () => {
     api();
     renderAppAt('/admin/roles/new');
 
     expect(await screen.findByRole('heading', { name: 'New role' })).toBeInTheDocument();
-    expect(box('audit.view')).toBeDisabled();
-    expect(box('tasks.view')).toBeEnabled();
+    expect(screen.queryByRole('checkbox', { name: /audit log/ })).not.toBeInTheDocument();
+    expect(screen.queryByText(/audit log/)).not.toBeInTheDocument();
+    expect(box('View tasks')).toBeEnabled();
   });
 
   it('EMP-S138: says how many people a save will affect', async () => {
@@ -94,7 +95,7 @@ describe('role editor', () => {
     const { user } = renderAppAt('/admin/roles/new');
 
     await user.type(await screen.findByLabelText(/^name/i), 'Team Lead');
-    await user.click(box('tasks.view'));
+    await user.click(box('View tasks'));
     await user.click(screen.getByRole('button', { name: 'Save role' }));
 
     expect(await screen.findByRole('heading', { name: 'Roles' })).toBeInTheDocument();

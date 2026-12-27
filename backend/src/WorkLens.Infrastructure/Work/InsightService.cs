@@ -26,6 +26,11 @@ public sealed class InsightService(WorkLensDbContext db, IEmployeeScope scope, P
         var team = new List<TeamMemberDay>();
         foreach (var person in members)
         {
+            if (!await WorkTracking.AppliesAsync(db, person.Id, cancellationToken))
+            {
+                continue;
+            }
+
             var week = await WeekAsync(person.Id, monday, today, cancellationToken);
             var open = await db.Set<WorkTask>().CountAsync(task => task.AssigneeId == person.Id && task.Status != "COMPLETED" && task.Status != "CANCELLED", cancellationToken);
             var blockers = await db.Set<Blocker>().CountAsync(blocker => blocker.RaisedById == person.Id && blocker.Status == "OPEN", cancellationToken);
@@ -34,7 +39,7 @@ public sealed class InsightService(WorkLensDbContext db, IEmployeeScope scope, P
 
         return new DashboardDetails(
             [.. tasks.Select(task => new DueTask(task.Id, task.Key, task.Title, task.Status, task.DueDate, task.DueDate < today))],
-            mine.Missing,
+            await WorkTracking.AppliesAsync(db, callerId, cancellationToken) ? mine.Missing : [],
             team);
     }
 

@@ -34,6 +34,7 @@ public static class StarterRoles
             P.CategoriesManage, P.ActivityTypesManage, P.SettingsManage, P.OfficesManage,
             P.LeaveTypesManage, P.BlockerTypesManage, P.HolidaysManage,
             P.EventsManage, P.EventsAttendanceMark, P.ReportsViewTeam, P.ReportsViewAll, P.AuditView,
+            P.LeavesApprove, P.TimesheetsApprove,
         ]),
         new("reviewer", "Reviewer", "Read-only access to reports and records.",
         [

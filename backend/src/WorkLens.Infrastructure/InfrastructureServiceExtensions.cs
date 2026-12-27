@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using WorkLens.Application.Security;
 using WorkLens.Infrastructure.Persistence;
+using WorkLens.Infrastructure.Persistence.Demo;
 using WorkLens.Infrastructure.Security;
 
 namespace WorkLens.Infrastructure;
@@ -24,6 +25,7 @@ public static class InfrastructureServiceExtensions
         services.Configure<DatabaseSeedOptions>(seedOptions => BindSeedOptions(configuration, seedOptions));
         services.AddScoped<AuditSaveChangesInterceptor>();
         services.AddScoped<DatabaseSeeder>();
+        services.AddScoped<DemoDataSeeder>();
 
         services.AddDbContext<WorkLensDbContext>((serviceProvider, options) =>
         {
@@ -51,6 +53,8 @@ public static class InfrastructureServiceExtensions
         var section = configuration.GetSection(DatabaseSeedOptions.SectionName);
         seedOptions.AdminEmail = section[nameof(DatabaseSeedOptions.AdminEmail)];
         seedOptions.AdminPassword = section[nameof(DatabaseSeedOptions.AdminPassword)];
+        seedOptions.DemoData = bool.TryParse(section[nameof(DatabaseSeedOptions.DemoData)], out var demo) && demo;
+        seedOptions.DemoPassword = section[nameof(DatabaseSeedOptions.DemoPassword)];
 
         var displayName = section[nameof(DatabaseSeedOptions.AdminDisplayName)];
         if (!string.IsNullOrWhiteSpace(displayName))

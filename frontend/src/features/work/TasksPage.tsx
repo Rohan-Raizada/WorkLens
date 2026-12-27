@@ -22,10 +22,6 @@ const columns: Column<Task>[] = [
   ['Status', (task) => <Chip size="small" label={statusLabel(task.status)} />],
   ['Priority', (task) => task.priority],
   ['Assignee', (task) => task.assigneeName ?? '—'],
-  [
-    'Actual / estimate',
-    (task) => `${String(task.actualHours)} / ${String(task.estimateHours ?? '—')}`,
-  ],
   ['Due', (task) => task.dueDate ?? '—'],
 ];
 

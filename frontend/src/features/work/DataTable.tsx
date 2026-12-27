@@ -7,9 +7,9 @@ import {
   TableHead,
   TablePagination,
   TableRow,
-  Typography,
 } from '@mui/material';
 import { useState } from 'react';
+import { EmptyState } from '@/shared/components/EmptyState';
 import { usePrinting } from './usePrinting';
 
 export type Column<T> = [string, (row: T) => React.ReactNode];
@@ -65,7 +65,7 @@ export function DataTable<T>(props: Props<T>): React.JSX.Element {
   const page = Math.min(wanted, Math.max(0, Math.ceil(props.rows.length / PAGE_SIZE) - 1));
   const shown = useShown(props.rows, page);
   if (props.rows.length === 0) {
-    return <Typography color="text.secondary">Nothing here yet.</Typography>;
+    return <EmptyState text="Nothing here yet." />;
   }
   return (
     <TableContainer component={Paper} variant="outlined">

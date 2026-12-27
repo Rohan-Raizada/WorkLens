@@ -48,7 +48,6 @@ export const Messages = {
   goodMorning: 'Good morning',
   goodAfternoon: 'Good afternoon',
   goodEvening: 'Good evening',
-  jumpTo: 'Jump to',
   noShortcuts: 'Your role has no screens yet. Ask your administrator for access.',
   passwordStrength: 'Password strength',
   ruleMet: 'Met',

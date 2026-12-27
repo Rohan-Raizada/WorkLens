@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using WorkLens.Infrastructure;
 using WorkLens.Infrastructure.Persistence;
+using WorkLens.Infrastructure.Persistence.Demo;
 
 namespace WorkLens.Api.Configuration;
 
@@ -23,5 +24,6 @@ public static class DevelopmentDatabase
         await using var scope = app.Services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<WorkLensDbContext>().Database.MigrateAsync();
         await scope.ServiceProvider.GetRequiredService<DatabaseSeeder>().SeedAsync();
+        await scope.ServiceProvider.GetRequiredService<DemoDataSeeder>().SeedAsync();
     }
 }

@@ -12,6 +12,7 @@ public sealed class PermissionsController : ControllerBase
     [HttpGet]
     [HasPermission(PermissionCatalog.RolesManage)]
     public IActionResult List() => Ok(PermissionCatalog.All
+        .Where(permission => PermissionCatalog.IsChoosable(permission.Code))
         .GroupBy(permission => permission.GroupName, StringComparer.Ordinal)
         .Select(group => new
         {

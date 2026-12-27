@@ -9,6 +9,9 @@ public sealed record LeaveView(Guid Id, Guid EmployeeId, string EmployeeName, st
 
 public sealed record LeaveBalance(Guid LeaveTypeId, string TypeName, decimal Allowed, decimal Used, decimal Available);
 
+/// <summary>Whether the caller's leave is counted against balances and earns comp-off.</summary>
+public sealed record LeavePolicy(bool Counted);
+
 public sealed record CompOffInput(DateOnly? WorkedDate, decimal? Days, string? Reason);
 
 public sealed record CompOffView(Guid Id, string EmployeeName, DateOnly WorkedDate, decimal Days, string Reason, string Status);
@@ -29,6 +32,7 @@ public interface ILeaveService
 {
     Task<IReadOnlyList<LeaveView>> ListAsync(Guid callerId, bool team, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<LeaveBalance>> BalancesAsync(Guid employeeId, int year, CancellationToken cancellationToken = default);
+    Task<LeavePolicy> PolicyAsync(Guid callerId, CancellationToken cancellationToken = default);
     Task ApplyAsync(Guid callerId, LeaveInput input, CancellationToken cancellationToken = default);
     Task DecideAsync(Guid callerId, Guid leaveId, DecisionInput input, CancellationToken cancellationToken = default);
     Task CancelAsync(Guid callerId, Guid leaveId, CancellationToken cancellationToken = default);
