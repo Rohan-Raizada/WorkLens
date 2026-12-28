@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { useLookup, type Call, type Option } from './data';
+import { useApi, useLookup, type Call, type Option } from './data';
 import type { Field } from './Input';
 import { EntityDialog, toBody, type Values } from './kit';
+import type { Task } from './tasks';
 
 export interface Log {
   id: string;
@@ -59,6 +60,17 @@ const saveCall = (log: Log | undefined, values: Values): Call =>
     ? { path: `/worklogs/${log.id}`, method: 'PUT', body: toBody(values) }
     : { path: '/worklogs', method: 'POST', body: toBody(values) };
 
+/** The person's own tasks in the project, plus the one already on the log being edited. */
+function useOwnTasks(projectId: string, log: Log | undefined): Option[] {
+  const mine = useApi<Task[]>(`/tasks?mine=true&projectId=${projectId}`, projectId !== '');
+  const options = (mine.data ?? [])
+    .filter((task) => task.status !== 'CANCELLED')
+    .map((task) => ({ value: task.id, label: `${task.key} ${task.title}` }));
+  const current = log?.projectId === projectId ? log.taskId : null;
+  if (current === null || options.some((option) => option.value === current)) return options;
+  return [...options, { value: current, label: log?.taskKey ?? '' }];
+}
+
 export function LogDialog(props: {
   date: string;
   log?: Log;
@@ -68,7 +80,7 @@ export function LogDialog(props: {
   const { log } = props;
   const [projectId, setProjectId] = useState(log?.projectId ?? props.preset?.['projectId'] ?? '');
   const projects = useLookup('projects');
-  const tasks = useLookup('tasks', projectId, projectId !== '');
+  const tasks = useOwnTasks(projectId, log);
   const activities = useLookup('activityTypes');
   return (
     <EntityDialog

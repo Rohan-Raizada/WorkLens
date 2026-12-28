@@ -372,6 +372,21 @@ public sealed class WorkScenarioTests(TestDatabase database) : IAsyncLifetime, I
         (await _db.Set<LeaveRequest>().AsNoTracking().SingleAsync()).Status.ShouldBe("APPROVED");
     }
 
+    [Fact]
+    public async Task Log_GivenSomeoneElsesTask_IsRefused()
+    {
+        var task = new WorkTask { Key = "OWN-1", ProjectId = _project, Number = 1, Title = "Theirs", Priority = "MEDIUM", Status = "TODO", AssigneeId = _person };
+        _db.Set<WorkTask>().Add(task);
+        await _db.SaveChangesAsync();
+        var today = DateOnly.FromDateTime(DateTime.Now);
+
+        var refused = await Should.ThrowAsync<DomainException>(
+            () => Logs().SaveAsync(_admin, null, new WorkLogInput(_project, task.Id, _activity, today, 30, null, ReasonFor(today))));
+
+        refused.ErrorCode.ShouldBe(ErrorCodes.ValidationFailed);
+        await _db.Set<WorkTask>().Where(item => item.Id == task.Id).ExecuteDeleteAsync();
+    }
+
     private async Task<Guid> PendingAsync(DateOnly date, bool halfDay)
     {
         var type = await TypeAsync(LeaveBehavior.Standard);

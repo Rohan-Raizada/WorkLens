@@ -80,9 +80,9 @@ public sealed class RemainingFeatureTests(TestDatabase database) : IAsyncLifetim
     {
         var id = await EventAsync(mandatory: true);
 
-        await Events().MarkAttendanceAsync(id, _admin, true);
+        await Events().MarkAttendanceAsync(_admin, id, _admin, true);
         var logged = await _db.Set<WorkLog>().SingleAsync(log => log.EventId == id && log.EmployeeId == _admin);
-        await Events().MarkAttendanceAsync(id, _admin, false);
+        await Events().MarkAttendanceAsync(_admin, id, _admin, false);
 
         logged.Minutes.ShouldBe(90);
         logged.ProjectId.ShouldBeNull();
@@ -90,10 +90,35 @@ public sealed class RemainingFeatureTests(TestDatabase database) : IAsyncLifetim
     }
 
     [Fact]
+    public async Task Attendance_GivenAnEventNotYetStarted_IsRefused()
+    {
+        var starts = DateTime.Now.AddDays(1);
+        await Events().SaveAsync(_admin, null, new EventInput("Later", null, starts, starts.AddHours(1), null, null));
+        var id = await _db.Set<CompanyEvent>().Select(entry => entry.Id).SingleAsync();
+
+        var refused = await Should.ThrowAsync<DomainException>(() => Events().MarkAttendanceAsync(_admin, id, _admin, true));
+
+        refused.ErrorCode.ShouldBe(ErrorCodes.InvalidState);
+    }
+
+    [Fact]
+    public async Task Attendance_GivenSomeoneWhoIsNotAnOrganiser_AllowsOnlyTheirOwn()
+    {
+        var id = await EventAsync(mandatory: false);
+        var other = Guid.NewGuid();
+
+        var another = await Should.ThrowAsync<DomainException>(() => Events().MarkAttendanceAsync(other, id, _admin, true));
+        var own = await Should.ThrowAsync<DomainException>(() => Events().MarkAttendanceAsync(other, id, other, true));
+
+        another.ErrorCode.ShouldBe(ErrorCodes.Forbidden);
+        own.ErrorCode.ShouldBe(ErrorCodes.ResourceNotFound);
+    }
+
+    [Fact]
     public async Task Cancel_GivenAttendedEvent_RemovesItsLogs()
     {
         var id = await EventAsync(mandatory: true);
-        await Events().MarkAttendanceAsync(id, _admin, true);
+        await Events().MarkAttendanceAsync(_admin, id, _admin, true);
 
         await Events().CancelAsync(_admin, id);
 
@@ -170,7 +195,7 @@ public sealed class RemainingFeatureTests(TestDatabase database) : IAsyncLifetim
             activity = type.Id;
         }
 
-        var starts = DateTime.Today.AddHours(10);
+        var starts = DateTime.Today;
         await Events().SaveAsync(_admin, null, new EventInput("All hands", null, starts, starts.AddMinutes(90), null, null, Mandatory: mandatory, ActivityTypeId: activity));
         return await _db.Set<CompanyEvent>().Select(entry => entry.Id).SingleAsync();
     }
@@ -181,7 +206,8 @@ public sealed class RemainingFeatureTests(TestDatabase database) : IAsyncLifetim
 
     private WorkLogRules Rules() => new(_db, Settings(), TimeProvider.System);
 
-    private EventService Events() => new(_db, Access(), Rules());
+    private EventService Events() =>
+        new(_db, Access(), Rules(), new PermissionLookup(_db, _cache, Options.Create(new AuthOptions())), TimeProvider.System);
 
     private EmailOutbox Outbox() => new(_db, Options.Create(new EmailOptions()), TimeProvider.System);
 
