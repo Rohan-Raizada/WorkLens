@@ -129,9 +129,10 @@ function actionsFor(row: Blocker): Action[] {
   ];
 }
 
-const rowAction = (row: Blocker): React.ReactNode => (
-  <ActionMenu name={row.taskKey} actions={actionsFor(row)} />
-);
+const rowAction = (row: Blocker): React.ReactNode => {
+  const actions = actionsFor(row);
+  return actions.length > 0 && <ActionMenu name={row.taskKey} actions={actions} />;
+};
 
 export function BlockersPage(): React.JSX.Element {
   const [isRaising, setIsRaising] = useState(false);

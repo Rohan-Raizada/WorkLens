@@ -46,9 +46,12 @@ function PersonName({ person }: { person: EmployeeSummary }): React.JSX.Element 
   );
 }
 
+const hasMenu = (props: TableProps, person: EmployeeSummary): boolean =>
+  props.canManage && person.isActive && person.id !== props.currentUserId;
+
 function PersonMenu(props: TableProps & { person: EmployeeSummary }): React.JSX.Element | null {
   const { person } = props;
-  if (!props.canManage || !person.isActive || person.id === props.currentUserId) return null;
+  if (!hasMenu(props, person)) return null;
   return (
     <RowMenu
       name={person.displayName}
@@ -84,9 +87,11 @@ function PersonRow(props: TableProps & { person: EmployeeSummary }): React.JSX.E
           ))}
         </Stack>
       </TableCell>
-      <TableCell align="right">
-        <PersonMenu {...props} />
-      </TableCell>
+      {props.people.some((other) => hasMenu(props, other)) && (
+        <TableCell align="right">
+          <PersonMenu {...props} />
+        </TableCell>
+      )}
     </TableRow>
   );
 }
@@ -117,7 +122,9 @@ function Headings(props: TableProps): React.JSX.Element {
       <SortableHead {...props} field="team" label={ProfileMessages.team} />
       <TableCell>{ProfileMessages.manager}</TableCell>
       <TableCell>{EmployeeMessages.roles}</TableCell>
-      <TableCell align="right">{EmployeeMessages.actions}</TableCell>
+      {props.people.some((person) => hasMenu(props, person)) && (
+        <TableCell align="right">{EmployeeMessages.actions}</TableCell>
+      )}
     </TableRow>
   );
 }
