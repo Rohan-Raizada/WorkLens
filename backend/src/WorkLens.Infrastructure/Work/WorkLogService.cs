@@ -46,7 +46,12 @@ public sealed class WorkLogService(WorkLensDbContext db, ProjectAccess projects,
 
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         await projects.LockWritesAsync(cancellationToken);
-        await projects.FindAsync(await projects.CallerAsync(callerId, cancellationToken), projectId, cancellationToken);
+        var project = await projects.FindAsync(await projects.CallerAsync(callerId, cancellationToken), projectId, cancellationToken);
+        if (project.Status is ProjectStatus.Completed or ProjectStatus.Archived)
+        {
+            throw new DomainException(ErrorCodes.InvalidState);
+        }
+
         await rules.EnsureEditableAsync(callerId, date, cancellationToken);
         await rules.EnsureFitsAsync(callerId, logId, date, minutes, cancellationToken);
         var holidayReason = await HolidayReasonAsync(callerId, date, input.HolidayReason, cancellationToken);
@@ -77,7 +82,7 @@ public sealed class WorkLogService(WorkLensDbContext db, ProjectAccess projects,
     {
         var log = await OwnAsync(callerId, logId, cancellationToken);
         await rules.EnsureEditableAsync(callerId, log.WorkDate, cancellationToken);
-        db.Set<WorkLog>().Remove(log);
+        log.MarkDeleted(callerId, DateTime.UtcNow);
         await db.SaveChangesAsync(cancellationToken);
     }
 

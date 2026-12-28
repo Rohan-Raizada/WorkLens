@@ -22,6 +22,7 @@ export const Permissions = {
   LeavesApprove: 'leaves.approve',
   BlockersRaise: 'blockers.raise',
   BlockersView: 'blockers.view',
+  BlockersResolve: 'blockers.resolve',
   TimesheetsSubmit: 'timesheets.submit',
   TimesheetsApprove: 'timesheets.approve',
   ReportsViewSelf: 'reports.view.self',

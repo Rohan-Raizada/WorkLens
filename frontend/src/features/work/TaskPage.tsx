@@ -119,7 +119,7 @@ function Comments({ task }: { task: Task }): React.JSX.Element {
   );
 }
 
-function Details({ task }: { task: Task }): React.JSX.Element {
+function Details({ task, canManage }: { task: Task; canManage: boolean }): React.JSX.Element {
   const [isEditing, setIsEditing] = useState(false);
   const edit = (
     <Button
@@ -131,7 +131,7 @@ function Details({ task }: { task: Task }): React.JSX.Element {
     </Button>
   );
   return (
-    <Page title={`${task.key} ${task.title}`} actions={edit}>
+    <Page title={`${task.key} ${task.title}`} actions={canManage && edit}>
       <Summary task={task} />
       <Comments task={task} />
       <TaskTrail task={task} />
@@ -147,8 +147,8 @@ function Details({ task }: { task: Task }): React.JSX.Element {
   );
 }
 
-export function TaskPage(): React.JSX.Element {
+export function TaskPage({ canManage }: { canManage: boolean }): React.JSX.Element {
   const { taskId = '' } = useParams();
   const task = useApi<Task>(`/tasks/${taskId}`);
-  return <Loaded query={task}>{(data) => <Details task={data} />}</Loaded>;
+  return <Loaded query={task}>{(data) => <Details task={data} canManage={canManage} />}</Loaded>;
 }

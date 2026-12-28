@@ -112,8 +112,9 @@ const resolveFields = [
   } as const,
 ];
 
-function actionsFor(row: Blocker): Action[] {
+function actionsFor(row: Blocker, canResolve: boolean): Action[] {
   if (row.status === 'OPEN') {
+    if (!canResolve) return [];
     const path = `/blockers/${row.id}/resolve`;
     return [
       {
@@ -129,29 +130,28 @@ function actionsFor(row: Blocker): Action[] {
   ];
 }
 
-const rowAction = (row: Blocker): React.ReactNode => {
-  const actions = actionsFor(row);
+const rowAction = (row: Blocker, canResolve: boolean): React.ReactNode => {
+  const actions = actionsFor(row, canResolve);
   return actions.length > 0 && <ActionMenu name={row.taskKey} actions={actions} />;
 };
 
-export function BlockersPage(): React.JSX.Element {
+interface Rights {
+  canRaise: boolean;
+  canResolve: boolean;
+}
+
+function RaiseButton(): React.JSX.Element {
   const [isRaising, setIsRaising] = useState(false);
-  const blockers = useApi<Blocker[]>('/blockers');
-  const add = (
-    <Button
-      variant="contained"
-      onClick={() => {
-        setIsRaising(true);
-      }}
-    >
-      Raise blocker
-    </Button>
-  );
   return (
-    <Page title="Blockers" actions={add}>
-      <Loaded query={blockers}>
-        {(rows) => <DataTable label="Blockers" rows={rows} columns={columns} actions={rowAction} />}
-      </Loaded>
+    <>
+      <Button
+        variant="contained"
+        onClick={() => {
+          setIsRaising(true);
+        }}
+      >
+        Raise blocker
+      </Button>
       {isRaising && (
         <RaiseDialog
           onClose={() => {
@@ -159,6 +159,24 @@ export function BlockersPage(): React.JSX.Element {
           }}
         />
       )}
+    </>
+  );
+}
+
+export function BlockersPage({ canRaise, canResolve }: Rights): React.JSX.Element {
+  const blockers = useApi<Blocker[]>('/blockers');
+  return (
+    <Page title="Blockers" actions={canRaise && <RaiseButton />}>
+      <Loaded query={blockers}>
+        {(rows) => (
+          <DataTable
+            label="Blockers"
+            rows={rows}
+            columns={columns}
+            actions={(row) => rowAction(row, canResolve)}
+          />
+        )}
+      </Loaded>
     </Page>
   );
 }

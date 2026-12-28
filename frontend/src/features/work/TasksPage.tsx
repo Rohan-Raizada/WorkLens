@@ -70,7 +70,7 @@ function TaskList(): React.JSX.Element {
   );
 }
 
-export function TasksPage(): React.JSX.Element {
+export function TasksPage({ canManage }: { canManage: boolean }): React.JSX.Element {
   const [isNew, setIsNew] = useState(false);
   const add = (
     <Button
@@ -83,7 +83,7 @@ export function TasksPage(): React.JSX.Element {
     </Button>
   );
   return (
-    <Page title="Tasks" actions={add}>
+    <Page title="Tasks" actions={canManage && add}>
       <TaskList />
       {isNew && (
         <TaskDialog

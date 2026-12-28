@@ -387,6 +387,56 @@ public sealed class WorkScenarioTests(TestDatabase database) : IAsyncLifetime, I
         await _db.Set<WorkTask>().Where(item => item.Id == task.Id).ExecuteDeleteAsync();
     }
 
+    [Fact]
+    public async Task Task_GivenAMemberWhoIsNotTheAssignee_CannotBeMovedOrHandedOn()
+    {
+        await JoinProjectAsync();
+        var task = new WorkTask { Key = "SCN-9", ProjectId = _project, Number = 9, Title = "Theirs", Priority = "MEDIUM", Status = "TODO", AssigneeId = _admin };
+        _db.Set<WorkTask>().Add(task);
+        await _db.SaveChangesAsync();
+
+        var moved = await Should.ThrowAsync<DomainException>(() => Tasks().MoveAsync(_person, task.Id, new TaskStatusInput("IN_PROGRESS", null)));
+        var taken = await Should.ThrowAsync<DomainException>(
+            () => Tasks().CreateAsync(_person, new TaskInput(_project, "For someone", null, null, null, null, _admin)));
+        var seen = await Tasks().GetAsync(_person, task.Id);
+
+        moved.ErrorCode.ShouldBe(ErrorCodes.Forbidden);
+        taken.ErrorCode.ShouldBe(ErrorCodes.Forbidden);
+        seen.AllowedStatuses.ShouldBeEmpty();
+        await _db.Set<WorkTask>().Where(item => item.Id == task.Id).ExecuteDeleteAsync();
+    }
+
+    [Fact]
+    public async Task Log_GivenACompletedProject_IsRefused()
+    {
+        (await _db.Projects.SingleAsync(project => project.Id == _project)).Status = ProjectStatus.Completed;
+        await _db.SaveChangesAsync();
+
+        var refused = await Should.ThrowAsync<DomainException>(() => SaveLogAsync(null, Today(), 30));
+
+        refused.ErrorCode.ShouldBe(ErrorCodes.InvalidState);
+    }
+
+    [Fact]
+    public async Task Log_WhenDeleted_IsKeptButNoLongerCounted()
+    {
+        await SaveLogAsync(null, Today(), 30);
+        var id = await _db.Set<WorkLog>().Where(log => log.EmployeeId == _admin).Select(log => log.Id).SingleAsync();
+
+        await Logs().DeleteAsync(_admin, id);
+
+        (await LoggedAsync()).ShouldBe(0);
+        (await _db.Set<WorkLog>().IgnoreQueryFilters().AnyAsync(log => log.Id == id && log.IsDeleted)).ShouldBeTrue();
+    }
+
+    private async Task JoinProjectAsync()
+    {
+        _db.Set<ProjectMember>().Add(new ProjectMember { ProjectId = _project, EmployeeId = _person, JoinedOn = new DateOnly(2020, 1, 1) });
+        await _db.SaveChangesAsync();
+    }
+
+    private TaskService Tasks() => new(_db, new ProjectAccess(_db, Permissions(), Access()), new SettingsService(_db, Access()));
+
     private async Task<Guid> PendingAsync(DateOnly date, bool halfDay)
     {
         var type = await TypeAsync(LeaveBehavior.Standard);
@@ -408,6 +458,8 @@ public sealed class WorkScenarioTests(TestDatabase database) : IAsyncLifetime, I
         await _db.Set<WorkLog>().ExecuteDeleteAsync();
         await _db.Set<LeaveRequest>().ExecuteDeleteAsync();
         await _db.Set<Notification>().ExecuteDeleteAsync();
+        await _db.Set<WorkTask>().IgnoreQueryFilters().Where(task => _db.Projects.Any(project => project.Id == task.ProjectId && project.Code == "SCN")).ExecuteDeleteAsync();
+        await _db.Set<ProjectMember>().IgnoreQueryFilters().Where(member => _db.Employees.Any(person => person.Id == member.EmployeeId && person.Email == Email)).ExecuteDeleteAsync();
         await _db.EmployeeManagerAssignments.IgnoreQueryFilters().Where(line => _db.Employees.Any(person => person.Id == line.EmployeeId && person.Email == Email)).ExecuteDeleteAsync();
         await _db.Employees.IgnoreQueryFilters().Where(person => person.Email == Email).ExecuteDeleteAsync();
         await _db.Projects.IgnoreQueryFilters().Where(project => project.Code == "SCN").ExecuteDeleteAsync();

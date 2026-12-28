@@ -39,6 +39,13 @@ const saveCall = (task: Task | undefined, values: Values): Call =>
     ? { path: `/tasks/${task.id}`, method: 'PUT', body: toBody(values) }
     : { path: '/tasks', method: 'POST', body: toBody(values) };
 
+/** Keeps the present assignee in the list, even for someone who may not choose other people. */
+function withCurrent(members: Option[], task: Task | undefined): Option[] {
+  const id = task?.assigneeId ?? null;
+  if (id === null || members.some((member) => member.value === id)) return members;
+  return [...members, { value: id, label: task?.assigneeName ?? '' }];
+}
+
 export function TaskDialog(props: { task?: Task; onClose: () => void }): React.JSX.Element {
   const { task } = props;
   const [projectId, setProjectId] = useState(task?.projectId ?? '');
@@ -47,7 +54,7 @@ export function TaskDialog(props: { task?: Task; onClose: () => void }): React.J
   return (
     <EntityDialog
       title={task ? `Edit ${task.key}` : 'New task'}
-      fields={fieldsFor(!task, projects, members)}
+      fields={fieldsFor(!task, projects, withCurrent(members, task))}
       initial={task ? valuesOf(task) : { priority: 'MEDIUM' }}
       onChange={(values) => {
         setProjectId(values['projectId'] ?? projectId);
