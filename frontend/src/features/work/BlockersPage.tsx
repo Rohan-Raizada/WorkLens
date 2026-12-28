@@ -33,7 +33,14 @@ function fieldsFor(tasks: Option[], types: Option[], people: Option[]): Field[] 
   return [
     { name: 'taskId', label: 'Task', type: 'select', options: tasks, required: true },
     { name: 'blockerTypeId', label: 'Type', type: 'select', options: types, required: true },
-    { name: 'description', label: 'What is blocking you?', type: 'multiline', required: true },
+    {
+      name: 'description',
+      minLength: 3,
+      maxLength: 2000,
+      label: 'What is blocking you?',
+      type: 'multiline',
+      required: true,
+    },
     {
       name: 'severity',
       label: 'Severity',
@@ -95,7 +102,14 @@ function Resolution({
 }
 
 const resolveFields = [
-  { name: 'text', label: 'How was it resolved?', type: 'multiline', required: true } as const,
+  {
+    name: 'text',
+    minLength: 3,
+    maxLength: 2000,
+    label: 'How was it resolved?',
+    type: 'multiline',
+    required: true,
+  } as const,
 ];
 
 function actionsFor(row: Blocker): Action[] {

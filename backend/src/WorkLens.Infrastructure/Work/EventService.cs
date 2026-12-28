@@ -54,8 +54,8 @@ public sealed class EventService(WorkLensDbContext db, AccountAccess writes, Wor
         entry.Title = title;
         entry.StartsAt = starts;
         entry.EndsAt = ends;
-        entry.Description = input.Description?.Trim();
-        entry.Location = input.Location?.Trim();
+        entry.Description = WorkRules.Optional(input.Description, "description", 2000);
+        entry.Location = WorkRules.Optional(input.Location, "location", 200);
         entry.Capacity = input.Capacity;
         entry.EventType = type;
         entry.Mandatory = input.Mandatory;

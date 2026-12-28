@@ -1,3 +1,5 @@
+import { Pager } from '@/shared/components/Pager';
+import { usePaged } from '@/shared/usePaged';
 import { RowMenu } from '@/shared/components/RowMenu';
 import {
   Paper,
@@ -70,6 +72,7 @@ function HolidayRow(props: TableProps & { holiday: Holiday }): React.JSX.Element
 }
 
 export function HolidaysTable(props: TableProps): React.JSX.Element {
+  const paged = usePaged(props.holidays);
   return (
     <TableContainer component={Paper} variant="outlined">
       <Table aria-label={CalendarMessages.holidays}>
@@ -86,11 +89,12 @@ export function HolidaysTable(props: TableProps): React.JSX.Element {
           </TableRow>
         </TableHead>
         <TableBody>
-          {props.holidays.map((holiday) => (
+          {paged.shown.map((holiday) => (
             <HolidayRow key={holiday.id} holiday={holiday} {...props} />
           ))}
         </TableBody>
       </Table>
+      <Pager {...paged.pager} />
     </TableContainer>
   );
 }

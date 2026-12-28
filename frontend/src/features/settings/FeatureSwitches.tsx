@@ -8,7 +8,7 @@ interface Feature {
 }
 
 function FeatureRow({ item }: { item: Feature }): React.JSX.Element {
-  const act = useAct();
+  const act = useAct({ showError: true });
   const toggle = (): void => {
     act.mutate({
       path: `/overview/switches/${item.key}`,

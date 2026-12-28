@@ -53,6 +53,7 @@ function Identity(props: FieldsProps & { isExisting: boolean }): React.JSX.Eleme
       />
       <TextField
         label={ReferenceMessages.name}
+        slotProps={{ htmlInput: { maxLength: 60 } }}
         required
         value={values.name}
         onChange={(event) => {

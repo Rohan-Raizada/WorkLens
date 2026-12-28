@@ -1,4 +1,5 @@
-import { Button, Stack, Typography } from '@mui/material';
+import { Pager } from '@/shared/components/Pager';
+import { Stack } from '@mui/material';
 import { useState } from 'react';
 import { describeChanges } from './auditChanges';
 import { useApi } from './data';
@@ -16,8 +17,6 @@ interface AuditRow {
   newValues: string | null;
 }
 
-const PAGE_SIZE = 50;
-
 const columns: Column<AuditRow>[] = [
   ['When', (row) => new Date(row.atUtc).toLocaleString()],
   ['Who', (row) => row.actor],
@@ -27,25 +26,22 @@ const columns: Column<AuditRow>[] = [
   ['After', (row) => describeChanges(row.newValues)],
 ];
 
-function Pager(props: {
+function Entries(props: {
+  data: { totalCount: number; items: AuditRow[] };
   page: number;
-  total: number;
   onPage: (page: number) => void;
 }): React.JSX.Element {
-  const { page, total } = props;
-  const go = (next: number) => () => {
-    props.onPage(next);
-  };
   return (
-    <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
-      <Button disabled={page === 1} onClick={go(page - 1)}>
-        Previous
-      </Button>
-      <Typography>{`Page ${String(page)} · ${String(total)} entries`}</Typography>
-      <Button disabled={page * PAGE_SIZE >= total} onClick={go(page + 1)}>
-        Next
-      </Button>
-    </Stack>
+    <>
+      <DataTable label="Audit log" rows={props.data.items} columns={columns} isPagedByServer />
+      <Pager
+        count={props.data.totalCount}
+        page={props.page - 1}
+        onChange={(index) => {
+          props.onPage(index + 1);
+        }}
+      />
+    </>
   );
 }
 
@@ -68,12 +64,7 @@ export function AuditPage(): React.JSX.Element {
         />
       </Stack>
       <Loaded query={audit}>
-        {(data) => (
-          <>
-            <DataTable label="Audit log" rows={data.items} columns={columns} />
-            <Pager page={filter.page} total={data.totalCount} onPage={onPage} />
-          </>
-        )}
+        {(data) => <Entries data={data} page={filter.page} onPage={onPage} />}
       </Loaded>
     </Page>
   );

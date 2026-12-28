@@ -1,3 +1,5 @@
+import { Pager } from '@/shared/components/Pager';
+import { usePaged } from '@/shared/usePaged';
 import { RowMenu } from '@/shared/components/RowMenu';
 import {
   Chip,
@@ -74,6 +76,7 @@ function TeamRow(props: TableProps & { team: Team }): React.JSX.Element {
 }
 
 export function TeamsTable(props: TableProps): React.JSX.Element {
+  const paged = usePaged(props.teams);
   return (
     <TableContainer component={Paper} variant="outlined">
       <Table aria-label={TeamMessages.teams}>
@@ -87,11 +90,12 @@ export function TeamsTable(props: TableProps): React.JSX.Element {
           </TableRow>
         </TableHead>
         <TableBody>
-          {props.teams.map((team) => (
+          {paged.shown.map((team) => (
             <TeamRow key={team.id} team={team} {...props} />
           ))}
         </TableBody>
       </Table>
+      <Pager {...paged.pager} />
     </TableContainer>
   );
 }

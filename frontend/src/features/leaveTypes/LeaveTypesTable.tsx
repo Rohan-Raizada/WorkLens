@@ -1,3 +1,5 @@
+import { Pager } from '@/shared/components/Pager';
+import { usePaged } from '@/shared/usePaged';
 import { RowMenu } from '@/shared/components/RowMenu';
 import {
   Chip,
@@ -81,6 +83,7 @@ function TypeRow(props: TableProps & { type: LeaveType }): React.JSX.Element {
 }
 
 export function LeaveTypesTable(props: TableProps): React.JSX.Element {
+  const paged = usePaged(props.types);
   return (
     <TableContainer component={Paper} variant="outlined">
       <Table aria-label={LeaveTypeMessages.title}>
@@ -97,11 +100,12 @@ export function LeaveTypesTable(props: TableProps): React.JSX.Element {
           </TableRow>
         </TableHead>
         <TableBody>
-          {props.types.map((type) => (
+          {paged.shown.map((type) => (
             <TypeRow key={type.id} type={type} {...props} />
           ))}
         </TableBody>
       </Table>
+      <Pager {...paged.pager} />
     </TableContainer>
   );
 }

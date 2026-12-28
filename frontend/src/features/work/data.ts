@@ -28,9 +28,13 @@ export const useLookup = (kind: string, projectId?: string, enabled = true): Opt
   return (items.data ?? []).map((item) => ({ value: item.id, label: item.name }));
 };
 
-export function useAct(): UseMutationResult<unknown, Error, Call> {
+export function useAct(meta?: {
+  silent?: boolean;
+  showError?: boolean;
+}): UseMutationResult<unknown, Error, Call> {
   const queries = useQueryClient();
   return useMutation({
+    ...(meta && { meta }),
     mutationFn: ({ path, ...options }: Call) => apiRequest<unknown>(path, options),
     onSuccess: () => queries.invalidateQueries(),
   });

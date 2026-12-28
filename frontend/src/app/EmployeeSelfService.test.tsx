@@ -29,20 +29,20 @@ describe('employee search', () => {
   it('EMP-S12: restores the filters held in the address', async () => {
     const calls = api({
       ...directory,
-      'GET /api/v1/employees?page=1&pageSize=25&q=asha&status=INACTIVE': nobody,
+      'GET /api/v1/employees?page=1&pageSize=10&q=asha&status=INACTIVE': nobody,
     });
 
     renderAppAt('/employees?q=asha&status=INACTIVE');
 
     expect(await screen.findByRole('textbox', { name: /search/i })).toHaveValue('asha');
-    expect(calls).toContain('GET /api/v1/employees?page=1&pageSize=25&q=asha&status=INACTIVE');
+    expect(calls).toContain('GET /api/v1/employees?page=1&pageSize=10&q=asha&status=INACTIVE');
   });
 
   it('EMP-S13: offers to clear filters when nothing matches', async () => {
     api({
       ...directory,
-      'GET /api/v1/employees?page=1&pageSize=25&q=zzz': nobody,
-      'GET /api/v1/employees?page=1&pageSize=25': nobody,
+      'GET /api/v1/employees?page=1&pageSize=10&q=zzz': nobody,
+      'GET /api/v1/employees?page=1&pageSize=10': nobody,
     });
     const { user } = renderAppAt('/employees?q=zzz');
 
@@ -66,7 +66,7 @@ describe('view-only access', () => {
     fakeApi({
       ...sessionOf(viewer),
       'GET /api/v1/teams?includeInactive=false': { status: 200, body: [] },
-      'GET /api/v1/employees?page=1&pageSize=25': {
+      'GET /api/v1/employees?page=1&pageSize=10': {
         status: 200,
         body: { items: [person], totalCount: 1 },
       },

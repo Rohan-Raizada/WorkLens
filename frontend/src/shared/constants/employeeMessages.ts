@@ -49,8 +49,6 @@ export const EmployeeMessages = {
   deactivateTitle: (name: string): string => `Deactivate ${name}?`,
   reactivateTitle: (name: string): string => `Reactivate ${name}?`,
   rolesAndManager: 'Role and manager',
-  saveRoles: 'Save role',
-  saveManager: 'Save manager',
   manager: 'Reporting manager',
   noManager: 'No manager',
   managerCannotApprove: 'This manager cannot approve leave.',

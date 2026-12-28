@@ -7,26 +7,37 @@ export interface Field {
   type?: 'password' | 'text' | 'number' | 'date' | 'datetime-local' | 'multiline' | 'select';
   options?: Option[];
   required?: boolean;
+  minLength?: number;
+  maxLength?: number;
+  min?: number;
+  max?: number;
+  whole?: boolean;
+  /** The field whose date this one must not precede. */
+  notBefore?: string;
 }
 
 /** How each kind of field configures the text box. */
-function kindOf(type: NonNullable<Field['type']>): object {
+function kindOf({ type = 'text', maxLength }: Field): object {
   if (type === 'select') return { select: true };
-  if (type === 'multiline') return { multiline: true, minRows: 3 };
+  const limit = maxLength === undefined ? {} : { htmlInput: { maxLength } };
+  if (type === 'multiline') return { multiline: true, minRows: 3, slotProps: limit };
   const isDate = type === 'date' || type === 'datetime-local';
-  return { type, slotProps: { inputLabel: isDate ? { shrink: true } : {} } };
+  return { type, slotProps: { ...limit, inputLabel: isDate ? { shrink: true } : {} } };
 }
 
 export function Input(props: {
   field: Field;
   value: string;
+  problem?: string | null;
   onChange: (value: string) => void;
 }): React.JSX.Element {
   const { field } = props;
   const type = field.type ?? 'text';
   return (
     <TextField
-      {...kindOf(type)}
+      {...kindOf(field)}
+      error={Boolean(props.problem)}
+      helperText={props.problem}
       label={field.label}
       required={field.required ?? false}
       value={props.value}

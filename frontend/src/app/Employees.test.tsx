@@ -19,7 +19,7 @@ const credential = { ...person, temporaryPassword: shownOnce };
 const api = (routes: FakeRoutes = {}): string[] =>
   fakeApi({
     ...sessionOf(hr),
-    'GET /api/v1/employees?page=1&pageSize=25': {
+    'GET /api/v1/employees?page=1&pageSize=10': {
       status: 200,
       body: { items: [person], totalCount: 1 },
     },

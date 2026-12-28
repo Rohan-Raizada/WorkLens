@@ -1,3 +1,5 @@
+import { Pager } from '@/shared/components/Pager';
+import { usePaged } from '@/shared/usePaged';
 import { RowMenu, type RowChoice } from '@/shared/components/RowMenu';
 import {
   Chip,
@@ -80,16 +82,18 @@ export function RolesTable({
   roles: RoleSummary[];
   onDelete: RowProps['onDelete'];
 }): React.JSX.Element {
+  const paged = usePaged(roles);
   return (
     <TableContainer component={Paper} variant="outlined">
       <Table aria-label={RoleMessages.title}>
         <Header />
         <TableBody>
-          {roles.map((role) => (
+          {paged.shown.map((role) => (
             <RoleRow key={role.id} role={role} onDelete={onDelete} />
           ))}
         </TableBody>
       </Table>
+      <Pager {...paged.pager} />
     </TableContainer>
   );
 }

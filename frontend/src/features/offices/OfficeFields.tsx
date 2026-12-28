@@ -39,6 +39,7 @@ export function OfficeFields(props: FieldsProps): React.JSX.Element {
     <Stack spacing={2} sx={{ pt: 1 }}>
       <TextField
         label={OfficeMessages.code}
+        slotProps={{ htmlInput: { maxLength: 20 } }}
         required
         disabled={props.isExisting}
         helperText={OfficeMessages.codeHelp}
@@ -49,6 +50,7 @@ export function OfficeFields(props: FieldsProps): React.JSX.Element {
       />
       <TextField
         label={OfficeMessages.name}
+        slotProps={{ htmlInput: { maxLength: 60 } }}
         required
         value={values.name}
         onChange={(event) => {

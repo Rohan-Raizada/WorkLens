@@ -30,9 +30,17 @@ function fieldsFor(projects: Option[], tasks: Option[], activities: Option[]): F
       options: activities,
       required: true,
     },
-    { name: 'minutes', label: 'Minutes', type: 'number', required: true },
-    { name: 'note', label: 'Note', type: 'multiline' },
-    { name: 'holidayReason', label: 'Reason (only on a holiday or weekly off)' },
+    {
+      name: 'minutes',
+      min: 1,
+      max: 1440,
+      whole: true,
+      label: 'Minutes',
+      type: 'number',
+      required: true,
+    },
+    { name: 'note', maxLength: 1000, label: 'Note', type: 'multiline' },
+    { name: 'holidayReason', maxLength: 500, label: 'Reason (only on a holiday or weekly off)' },
   ];
 }
 

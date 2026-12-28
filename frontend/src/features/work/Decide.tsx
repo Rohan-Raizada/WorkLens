@@ -1,6 +1,6 @@
 import { ActionMenu } from './ActionMenu';
 
-const reason = [{ name: 'comment', label: 'Reason', required: true } as const];
+const reason = [{ name: 'comment', maxLength: 500, label: 'Reason', required: true } as const];
 
 /** Approve at once, or reject with a reason. */
 export function Decide({ path }: { path: string }): React.JSX.Element {

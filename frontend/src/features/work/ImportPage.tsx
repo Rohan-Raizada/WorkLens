@@ -64,6 +64,7 @@ function Results({ rows }: { rows: ImportResult[] }): React.JSX.Element {
 export function ImportPage(): React.JSX.Element {
   const [text, setText] = useState('firstName,lastName,email,joiningDate,role,office\n');
   const run = useMutation({
+    meta: { silent: true },
     mutationFn: () =>
       apiRequest<ImportResult[]>('/employee-imports', { method: 'POST', body: { text } }),
   });

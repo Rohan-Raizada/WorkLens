@@ -15,6 +15,7 @@ function NameFields({ values, change, isExisting }: Props): React.JSX.Element {
     <>
       <TextField
         label={ProjectMessages.name}
+        slotProps={{ htmlInput: { maxLength: 100 } }}
         required
         value={values.name}
         onChange={(event) => {
@@ -40,6 +41,7 @@ function DetailFields({ values, change }: FieldsProps): React.JSX.Element {
     <>
       <TextField
         label={ProjectMessages.description}
+        slotProps={{ htmlInput: { maxLength: 2000 } }}
         multiline
         minRows={2}
         value={values.description ?? ''}

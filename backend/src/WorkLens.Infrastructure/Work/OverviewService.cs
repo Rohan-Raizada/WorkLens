@@ -10,7 +10,7 @@ namespace WorkLens.Infrastructure.Work;
 /// <summary>Dashboard cards, audit log, setup checklist and feature switches.</summary>
 public sealed class OverviewService(WorkLensDbContext db, IEmployeeScope scope, ITimesheetService timesheets, TimeProvider clock) : IOverviewService
 {
-    private const int AuditPageSize = 50;
+    private const int AuditPageSize = 10;
 
     private static readonly (string Key, string Label)[] Switches =
     [

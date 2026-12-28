@@ -6,6 +6,7 @@ import { FullPageSpinner, LoadFailed } from '@/shared/components/PageStates';
 import { errorMessageFor } from '@/shared/constants/messages';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useAct, type Call } from './data';
+import { problemOf } from './fieldRules';
 import { Input, type Field } from './Input';
 
 export type Values = Record<string, string>;
@@ -39,6 +40,7 @@ function DialogFields(props: {
           key={field.name}
           field={field}
           value={props.values[field.name] ?? ''}
+          problem={problemOf(field, props.values)}
           onChange={(value) => {
             props.onChange({ ...props.values, [field.name]: value });
           }}
@@ -64,7 +66,7 @@ export function EntityDialog(props: EntityDialogProps): React.JSX.Element {
     <FormDialog
       title={props.title}
       saveLabel="Save"
-      canSave={props.fields.every(isFilled)}
+      canSave={props.fields.every((field) => isFilled(field) && problemOf(field, values) === null)}
       isSaving={act.isPending}
       error={act.error}
       onClose={props.onClose}

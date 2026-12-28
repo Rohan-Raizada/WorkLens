@@ -2,7 +2,7 @@ import { apiRequest } from '@/shared/api/apiClient';
 import { ApiRoutes } from '@/shared/constants/apiRoutes';
 import type { ProjectMessages } from '@/shared/constants/projectMessages';
 
-export const PROJECT_PAGE_SIZE = 25;
+export const PROJECT_PAGE_SIZE = 10;
 
 export type ProjectType = keyof typeof ProjectMessages.types;
 export type ProjectStatus = keyof typeof ProjectMessages.statuses;

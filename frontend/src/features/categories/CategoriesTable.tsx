@@ -1,3 +1,5 @@
+import { Pager } from '@/shared/components/Pager';
+import { usePaged } from '@/shared/usePaged';
 import { RowMenu } from '@/shared/components/RowMenu';
 import {
   Chip,
@@ -61,6 +63,7 @@ function CategoryRow(props: TableProps & { category: Category }): React.JSX.Elem
 const HEADINGS = [CategoryMessages.code, CategoryMessages.name, CategoryMessages.status];
 
 export function CategoriesTable(props: TableProps): React.JSX.Element {
+  const paged = usePaged(props.categories);
   return (
     <TableContainer component={Paper} variant="outlined">
       <Table aria-label={CategoryMessages.title}>
@@ -73,11 +76,12 @@ export function CategoriesTable(props: TableProps): React.JSX.Element {
           </TableRow>
         </TableHead>
         <TableBody>
-          {props.categories.map((category) => (
+          {paged.shown.map((category) => (
             <CategoryRow key={category.id} category={category} {...props} />
           ))}
         </TableBody>
       </Table>
+      <Pager {...paged.pager} />
     </TableContainer>
   );
 }

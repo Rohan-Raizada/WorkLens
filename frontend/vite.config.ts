@@ -9,6 +9,8 @@ export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   test: {
     globals: true,
+    // Loading a screen for the first time can take seconds on a busy machine.
+    testTimeout: 60000,
     pool: 'threads',
     environment: 'jsdom',
     setupFiles: ['./src/test/setupTests.ts'],

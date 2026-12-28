@@ -16,11 +16,11 @@ function fieldsFor(isNew: boolean, projects: Option[], members: Option[]): Field
   };
   return [
     ...(isNew ? [project] : []),
-    { name: 'title', label: 'Title', required: true },
-    { name: 'description', label: 'Description', type: 'multiline' },
+    { name: 'title', minLength: 3, maxLength: 200, label: 'Title', required: true },
+    { name: 'description', maxLength: 5000, label: 'Description', type: 'multiline' },
     { name: 'priority', label: 'Priority', type: 'select', options: priorities },
     { name: 'assigneeId', label: 'Assignee', type: 'select', options: members },
-    { name: 'estimateHours', label: 'Estimate (hours)', type: 'number' },
+    { name: 'estimateHours', min: 0.25, max: 1000, label: 'Estimate (hours)', type: 'number' },
     { name: 'dueDate', label: 'Due date', type: 'date' },
   ];
 }

@@ -25,14 +25,17 @@ const valuesOf = (saved: Setting[], edits: SettingValues): SettingValues => ({
   ...edits,
 });
 
+/** The settings page says "saved" itself. */
+const OWN_MESSAGE = { silent: true };
+
 export function useSettingsForm(saved: Setting[]): SettingsForm {
   const [edits, setEdits] = useState<SettingValues>({});
   const queries = useQueryClient();
-  const changes = changesIn(saved, edits);
-  const values = valuesOf(saved, edits);
+  const [changes, values] = [changesIn(saved, edits), valuesOf(saved, edits)];
   const errors = fieldErrors(values);
   const isTooWeak = hasTooFewKinds(values);
   const save = useMutation({
+    meta: OWN_MESSAGE,
     mutationFn: async () => {
       queries.setQueryData(['settings'], await saveSettings(changes));
       setEdits({});

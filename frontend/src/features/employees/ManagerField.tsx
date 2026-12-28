@@ -1,14 +1,6 @@
 import { Alert, MenuItem, Stack, TextField } from '@mui/material';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
-import {
-  listManagerOptions,
-  setManager,
-  type EmployeeDetail,
-  type ManagerOption,
-} from '@/features/employees/employeesApi';
-import { SaveButton } from '@/features/employees/SaveButton';
-import { SaveError } from '@/features/employees/SaveError';
+import { useQuery } from '@tanstack/react-query';
+import { listManagerOptions, type ManagerOption } from '@/features/employees/employeesApi';
 import { EmployeeMessages } from '@/shared/constants/employeeMessages';
 
 interface FieldProps {
@@ -17,7 +9,7 @@ interface FieldProps {
   onChange: (id: string) => void;
 }
 
-function ManagerField({ value, options, onChange }: FieldProps): React.JSX.Element {
+function ManagerSelect({ value, options, onChange }: FieldProps): React.JSX.Element {
   // A value the list does not hold yet would be reported as out of range.
   const shown = options.some((option) => option.id === value) ? value : '';
   return (
@@ -48,33 +40,19 @@ function useManagerOptions(employeeId: string): ManagerOption[] {
   return options.data ?? [];
 }
 
-export function ManagerForm(props: {
-  person: EmployeeDetail;
-  onReload: () => void;
+export function ManagerField(props: {
+  employeeId: string;
+  value: string;
+  onChange: (id: string) => void;
 }): React.JSX.Element {
-  const { person } = props;
-  const [chosen, setChosen] = useState(person.managerId ?? '');
-  const options = useManagerOptions(person.id);
-  const queries = useQueryClient();
-  const save = useMutation({
-    mutationFn: () => setManager(person, chosen === '' ? null : chosen),
-    onSuccess: () => queries.invalidateQueries(),
-  });
-  const cannotApprove = options.find((option) => option.id === chosen)?.canApproveLeave;
+  const options = useManagerOptions(props.employeeId);
+  const cannotApprove = options.find((option) => option.id === props.value)?.canApproveLeave;
   return (
     <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
-      {save.isError && <SaveError error={save.error} onReload={props.onReload} />}
-      <ManagerField value={chosen} options={options} onChange={setChosen} />
+      <ManagerSelect value={props.value} options={options} onChange={props.onChange} />
       {cannotApprove === false && (
         <Alert severity="warning">{EmployeeMessages.managerCannotApprove}</Alert>
       )}
-      <SaveButton
-        label={EmployeeMessages.saveManager}
-        isPending={save.isPending}
-        onClick={() => {
-          save.mutate();
-        }}
-      />
     </Stack>
   );
 }

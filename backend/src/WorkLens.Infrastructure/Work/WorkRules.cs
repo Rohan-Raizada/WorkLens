@@ -20,6 +20,10 @@ internal static class WorkRules
         throw Invalid(field, code);
     }
 
+    /// <summary>Text that may be left out, but not longer than its column.</summary>
+    public static string? Optional(string? value, string field, int max) =>
+        string.IsNullOrWhiteSpace(value) ? null : Text(value, field, max);
+
     private static DomainException Invalid(string field, string code) =>
         DomainException.ForField(ErrorCodes.ValidationFailed, field, [code]);
 

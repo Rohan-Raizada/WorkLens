@@ -38,7 +38,7 @@ const members = [
 const api = (routes: FakeRoutes = {}, user = manager): string[] =>
   fakeApi({
     ...sessionOf(user),
-    'GET /api/v1/projects?page=1&pageSize=25&q=': {
+    'GET /api/v1/projects?page=1&pageSize=10&q=': {
       status: 200,
       body: { items: [row], totalCount: 1 },
     },
@@ -162,7 +162,7 @@ describe('projects', () => {
 
   it('includes archived projects when asked', async () => {
     const calls = api({
-      'GET /api/v1/projects?page=1&pageSize=25&q=&showArchived=true': {
+      'GET /api/v1/projects?page=1&pageSize=10&q=&showArchived=true': {
         status: 200,
         body: { items: [], totalCount: 0 },
       },
@@ -171,6 +171,6 @@ describe('projects', () => {
 
     await user.click(await screen.findByRole('checkbox', { name: 'Show archived' }));
 
-    expect(calls).toContain('GET /api/v1/projects?page=1&pageSize=25&q=&showArchived=true');
+    expect(calls).toContain('GET /api/v1/projects?page=1&pageSize=10&q=&showArchived=true');
   });
 });

@@ -31,8 +31,21 @@ export function RequestCorrection({ sheetId }: { sheetId: string }): React.JSX.E
     <AskButton
       label="Request correction"
       fields={[
-        { name: 'reason', label: 'Reason (10 characters or more)', required: true },
-        { name: 'changes', label: 'What needs to change', type: 'multiline', required: true },
+        {
+          name: 'reason',
+          minLength: 10,
+          maxLength: 500,
+          label: 'Reason (10 characters or more)',
+          required: true,
+        },
+        {
+          name: 'changes',
+          minLength: 10,
+          maxLength: 1000,
+          label: 'What needs to change',
+          type: 'multiline',
+          required: true,
+        },
       ]}
       call={(values) => ({ path: `/corrections/${sheetId}`, method: 'POST', body: values })}
     />

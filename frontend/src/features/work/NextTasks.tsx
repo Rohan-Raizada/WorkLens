@@ -1,3 +1,5 @@
+import { Pager } from '@/shared/components/Pager';
+import { usePaged } from '@/shared/usePaged';
 import { Chip, List, ListItemButton, ListItemText } from '@mui/material';
 import { Link } from 'react-router';
 import { EmptyState } from '@/shared/components/EmptyState';
@@ -22,12 +24,16 @@ function Task({ task }: { task: DueTask }): React.JSX.Element {
 }
 
 export function NextTasks({ tasks }: { tasks: DueTask[] }): React.JSX.Element {
+  const paged = usePaged(tasks);
   if (tasks.length === 0) return <EmptyState text="No open tasks are assigned to you." />;
   return (
-    <List aria-label="My next tasks" disablePadding>
-      {tasks.map((task) => (
-        <Task key={task.id} task={task} />
-      ))}
-    </List>
+    <>
+      <List aria-label="My next tasks" disablePadding>
+        {paged.shown.map((task) => (
+          <Task key={task.id} task={task} />
+        ))}
+      </List>
+      <Pager {...paged.pager} />
+    </>
   );
 }
