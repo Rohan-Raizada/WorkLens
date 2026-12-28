@@ -1,3 +1,5 @@
+import { Pager } from '@/shared/components/Pager';
+import { usePaged } from '@/shared/usePaged';
 import {
   Paper,
   Table,
@@ -35,9 +37,10 @@ interface TableProps {
   onToggle: (type: BlockerType) => void;
 }
 
-function Rows(props: TableProps): React.JSX.Element {
+function Rows(props: TableProps & { shown: BlockerType[]; start: number }): React.JSX.Element {
   const queries = useQueryClient();
   const reorder = useMutation({
+    meta: { showError: true },
     mutationFn: async (ids: string[]) => {
       await reorderBlockerTypes(ids);
       await queries.invalidateQueries();
@@ -45,12 +48,12 @@ function Rows(props: TableProps): React.JSX.Element {
   });
   return (
     <TableBody>
-      {props.types.map((type, index) => (
+      {props.shown.map((type, index) => (
         <BlockerTypeRow
           key={type.id}
           type={type}
-          isFirst={index === 0}
-          isLast={index === props.types.length - 1}
+          isFirst={props.start + index === 0}
+          isLast={props.start + index === props.types.length - 1}
           onEdit={props.onEdit}
           onToggle={props.onToggle}
           onMove={(moved, step) => {
@@ -63,6 +66,7 @@ function Rows(props: TableProps): React.JSX.Element {
 }
 
 export function BlockerTypesTable(props: TableProps): React.JSX.Element {
+  const paged = usePaged(props.types);
   return (
     <TableContainer component={Paper} variant="outlined">
       <Table aria-label={BlockerTypeMessages.title}>
@@ -78,8 +82,9 @@ export function BlockerTypesTable(props: TableProps): React.JSX.Element {
             ))}
           </TableRow>
         </TableHead>
-        <Rows {...props} />
+        <Rows {...props} shown={paged.shown} start={paged.start} />
       </Table>
+      <Pager {...paged.pager} />
     </TableContainer>
   );
 }

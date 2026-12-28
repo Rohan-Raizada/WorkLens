@@ -24,7 +24,7 @@ const api = (routes: FakeRoutes = {}): string[] =>
     'GET /api/v1/employees/e1': { status: 200, body: person },
     'GET /api/v1/roles': { status: 200, body: [{ id: 'r1', name: 'Developer' }] },
     'GET /api/v1/employees/e1/manager-options': { status: 200, body: [] },
-    'GET /api/v1/employees?page=1&pageSize=25': {
+    'GET /api/v1/employees?page=1&pageSize=10': {
       status: 200,
       body: { items: [person], totalCount: 1 },
     },

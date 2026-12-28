@@ -7,6 +7,7 @@ import { errorCodeOf } from '@/shared/api/ApiError';
 import { EmployeeMessages } from '@/shared/constants/employeeMessages';
 import { ErrorCodes } from '@/shared/constants/errorCodes';
 import { errorMessageFor } from '@/shared/constants/messages';
+import { emailProblem, nameProblem } from '@/shared/validation';
 
 export const fieldGrid = {
   display: 'grid',
@@ -28,8 +29,11 @@ interface FieldProps {
 
 export function Field(props: FieldProps): React.JSX.Element {
   const { form, name, label, type = 'text' } = props;
+  const problem = type === 'text' ? nameProblem(form.values[name]) : null;
   return (
     <TextField
+      error={problem !== null}
+      helperText={problem}
       label={label}
       type={type}
       required
@@ -52,6 +56,7 @@ function EmailField({ form }: { form: EmployeeFormState }): React.JSX.Element {
   useEffect(() => {
     if (isTaken) input.current?.focus();
   }, [isTaken]);
+  const problem = isTaken ? errorMessageFor(code) : emailProblem(form.values.email);
   return (
     <TextField
       label={EmployeeMessages.email}
@@ -59,8 +64,8 @@ function EmailField({ form }: { form: EmployeeFormState }): React.JSX.Element {
       required
       inputRef={input}
       value={form.values.email}
-      error={isTaken}
-      helperText={isTaken ? errorMessageFor(code) : EmployeeMessages.emailHelp}
+      error={problem !== null}
+      helperText={problem ?? EmployeeMessages.emailHelp}
       slotProps={startIcon(<MailOutlined fontSize="small" />)}
       sx={{ gridColumn: '1 / -1' }}
       onChange={(event) => {

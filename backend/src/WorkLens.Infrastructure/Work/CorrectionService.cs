@@ -59,7 +59,7 @@ public sealed class CorrectionService(WorkLensDbContext db, IEmployeeScope scope
 
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         request.Status = approve ? "APPROVED" : "REJECTED";
-        request.Comment = approve ? input.Comment?.Trim() : WorkRules.Text(input.Comment, "comment", 500);
+        request.Comment = approve ? WorkRules.Optional(input.Comment, "comment", 500) : WorkRules.Text(input.Comment, "comment", 500);
         request.DecidedById = callerId;
         var sheet = await db.Set<Timesheet>().SingleAsync(entry => entry.Id == request.TimesheetId, cancellationToken);
 

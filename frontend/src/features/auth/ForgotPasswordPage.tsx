@@ -7,7 +7,7 @@ import { AppRoutes } from '@/shared/constants/appRoutes';
 
 function Ask(): React.JSX.Element {
   const [email, setEmail] = useState('');
-  const act = useAct();
+  const act = useAct({ silent: true });
   const send = (event: React.SyntheticEvent): void => {
     event.preventDefault();
     act.mutate({ path: '/auth/forgot-password', method: 'POST', body: { email } });

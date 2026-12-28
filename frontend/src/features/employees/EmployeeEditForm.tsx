@@ -1,18 +1,14 @@
 import { Box, Button, Paper, Stack, TextField } from '@mui/material';
-import { useMutation, useQueryClient, type UseMutationResult } from '@tanstack/react-query';
-import { useState } from 'react';
-import { useNavigate } from 'react-router';
-import {
-  updateEmployee,
-  type EmployeeChanges,
-  type EmployeeDetail,
-} from '@/features/employees/employeesApi';
+import { AssignmentSections } from '@/features/employees/AssignmentSections';
+import type { EmployeeChanges, EmployeeDetail } from '@/features/employees/employeesApi';
 import { OfficeSelect } from '@/features/employees/OfficeSelect';
 import { SaveError } from '@/features/employees/SaveError';
+import { useEmployeeEdit, type EmployeeEdit } from '@/features/employees/useEmployeeEdit';
 import { AppRoutes } from '@/shared/constants/appRoutes';
 import { EmployeeMessages } from '@/shared/constants/employeeMessages';
 import { Messages } from '@/shared/constants/messages';
 import { formCard } from '@/shared/theme/theme';
+import { emailProblem, nameProblem } from '@/shared/validation';
 
 interface FieldsProps {
   values: EmployeeChanges;
@@ -25,6 +21,11 @@ const FIELDS = [
   { name: 'joiningDate', label: EmployeeMessages.joiningDate, type: 'date' },
 ] as const;
 
+const problemIn = (values: EmployeeChanges, name: string): string | null => {
+  if (name === 'displayName') return nameProblem(values.displayName);
+  return name === 'email' ? emailProblem(values.email) : null;
+};
+
 function Fields({ values, change }: FieldsProps): React.JSX.Element {
   return (
     <Box
@@ -32,6 +33,8 @@ function Fields({ values, change }: FieldsProps): React.JSX.Element {
     >
       {FIELDS.map(({ name, label, type }) => (
         <TextField
+          error={problemIn(values, name) !== null}
+          helperText={problemIn(values, name)}
           key={name}
           label={label}
           type={type}
@@ -46,39 +49,30 @@ function Fields({ values, change }: FieldsProps): React.JSX.Element {
   );
 }
 
-interface Edit {
-  values: EmployeeChanges;
-  change: (patch: Partial<EmployeeChanges>) => void;
-  save: UseMutationResult<void, Error, void>;
+function Details({ edit }: { edit: EmployeeEdit }): React.JSX.Element {
+  return (
+    <Paper variant="outlined" sx={{ ...formCard, display: 'grid', gap: 3 }}>
+      <Fields values={edit.values} change={edit.change} />
+      <OfficeSelect
+        value={edit.values.officeId ?? ''}
+        onChange={(officeId) => {
+          edit.change({ officeId: officeId === '' ? null : officeId });
+        }}
+      />
+    </Paper>
+  );
 }
 
-function useEdit(person: EmployeeDetail): Edit {
-  const [values, setValues] = useState<EmployeeChanges>(() => ({
-    displayName: person.displayName,
-    email: person.email,
-    joiningDate: person.joiningDate,
-    officeId: person.officeId,
-  }));
-  const queries = useQueryClient();
-  const navigate = useNavigate();
-  const save = useMutation({
-    mutationFn: async () => {
-      await updateEmployee(person, values);
-      await queries.invalidateQueries();
-      await navigate(AppRoutes.Employees);
-    },
-  });
-  const change = (patch: Partial<EmployeeChanges>): void => {
-    setValues((current) => ({ ...current, ...patch }));
-  };
-  return { values, change, save };
-}
-
-function FormActions({ isPending }: { isPending: boolean }): React.JSX.Element {
+function FormActions(props: { isPending: boolean; isInvalid: boolean }): React.JSX.Element {
   return (
     <Stack direction="row" spacing={2} sx={{ justifyContent: 'flex-end' }}>
       <Button href={AppRoutes.Employees}>{Messages.cancel}</Button>
-      <Button type="submit" variant="contained" loading={isPending}>
+      <Button
+        type="submit"
+        variant="contained"
+        disabled={props.isInvalid}
+        loading={props.isPending}
+      >
         {EmployeeMessages.save}
       </Button>
     </Stack>
@@ -87,28 +81,26 @@ function FormActions({ isPending }: { isPending: boolean }): React.JSX.Element {
 
 export function EmployeeEditForm(props: {
   person: EmployeeDetail;
+  isSelf: boolean;
   onReload: () => void;
 }): React.JSX.Element {
-  const { values, change, save } = useEdit(props.person);
+  const edit = useEmployeeEdit(props.person);
   return (
-    <Paper
-      variant="outlined"
-      sx={{ ...formCard, display: 'grid', gap: 3 }}
+    <Stack
       component="form"
+      spacing={3}
       onSubmit={(event: React.SyntheticEvent) => {
         event.preventDefault();
-        save.mutate();
+        edit.save.mutate();
       }}
     >
-      {save.isError && <SaveError error={save.error} onReload={props.onReload} />}
-      <Fields values={values} change={change} />
-      <OfficeSelect
-        value={values.officeId ?? ''}
-        onChange={(officeId) => {
-          change({ officeId: officeId === '' ? null : officeId });
-        }}
+      <Details edit={edit} />
+      <AssignmentSections person={props.person} isSelf={props.isSelf} edit={edit} />
+      {edit.save.isError && <SaveError error={edit.save.error} onReload={props.onReload} />}
+      <FormActions
+        isPending={edit.save.isPending}
+        isInvalid={FIELDS.some(({ name }) => problemIn(edit.values, name) !== null)}
       />
-      <FormActions isPending={save.isPending} />
-    </Paper>
+    </Stack>
   );
 }

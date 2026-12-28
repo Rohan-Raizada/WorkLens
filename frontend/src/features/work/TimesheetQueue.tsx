@@ -22,7 +22,7 @@ const columns: Column<Sheet>[] = [
   ['Status', (row) => <Chip size="small" label={row.status} />],
 ];
 
-const unlockReason = [{ name: 'text', label: 'Reason', required: true } as const];
+const unlockReason = [{ name: 'text', maxLength: 500, label: 'Reason', required: true } as const];
 
 function action(row: Sheet): React.ReactNode {
   const path = `/timesheets/${row.id ?? ''}`;

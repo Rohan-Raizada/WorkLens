@@ -24,12 +24,12 @@ const types = ['MEETING', 'TRAINING', 'TOWN_HALL', 'CELEBRATION', 'OTHER'];
 export const typeLabel = (type: string): string => type.replace('_', ' ');
 
 const baseFields: Field[] = [
-  { name: 'title', label: 'Title', required: true },
-  { name: 'description', label: 'Description', type: 'multiline' },
+  { name: 'title', minLength: 3, maxLength: 150, label: 'Title', required: true },
+  { name: 'description', maxLength: 2000, label: 'Description', type: 'multiline' },
   { name: 'startsAt', label: 'Starts', type: 'datetime-local', required: true },
-  { name: 'endsAt', label: 'Ends', type: 'datetime-local', required: true },
-  { name: 'location', label: 'Location' },
-  { name: 'capacity', label: 'Places', type: 'number' },
+  { name: 'endsAt', notBefore: 'startsAt', label: 'Ends', type: 'datetime-local', required: true },
+  { name: 'location', maxLength: 200, label: 'Location' },
+  { name: 'capacity', min: 1, whole: true, label: 'Places', type: 'number' },
   {
     name: 'eventType',
     label: 'Type',

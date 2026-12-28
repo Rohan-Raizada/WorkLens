@@ -10,7 +10,7 @@ import { Input } from '@/features/work/Input';
 
 function NewPassword({ token }: { token: string }): React.JSX.Element {
   const [password, setPassword] = useState('');
-  const act = useAct();
+  const act = useAct({ silent: true });
   const save = (event: React.SyntheticEvent): void => {
     event.preventDefault();
     const body = { token, newPassword: password };

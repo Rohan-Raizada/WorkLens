@@ -5,6 +5,7 @@ import {
   type Credential,
   type NewEmployee,
 } from '@/features/employees/employeesApi';
+import { emailProblem, nameProblem } from '@/shared/validation';
 
 export interface EmployeeFormState {
   values: NewEmployee;
@@ -19,7 +20,11 @@ const today = (): string => new Date().toLocaleDateString('en-CA');
 const isComplete = (values: NewEmployee): boolean =>
   [values.firstName, values.lastName, values.email, values.joiningDate].every(
     (value) => value.trim() !== '',
-  ) && values.roleIds.length > 0;
+  ) &&
+  values.roleIds.length > 0 &&
+  [nameProblem(values.firstName), nameProblem(values.lastName), emailProblem(values.email)].every(
+    (problem) => problem === null,
+  );
 
 export function useEmployeeForm(): EmployeeFormState {
   const [values, setValues] = useState<NewEmployee>(() => ({

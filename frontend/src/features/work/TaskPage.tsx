@@ -18,7 +18,7 @@ function Move({ task, to }: { task: Task; to: string }): React.JSX.Element {
   return (
     <AskButton
       label={label}
-      fields={[{ name: 'reason', label: 'Reason', required: true }]}
+      fields={[{ name: 'reason', maxLength: 500, label: 'Reason', required: true }]}
       call={(values) => ({
         path,
         method: 'POST',
@@ -83,7 +83,9 @@ function Comments({ task }: { task: Task }): React.JSX.Element {
       ))}
       <AskButton
         label="Add comment"
-        fields={[{ name: 'text', label: 'Comment', type: 'multiline', required: true }]}
+        fields={[
+          { name: 'text', maxLength: 2000, label: 'Comment', type: 'multiline', required: true },
+        ]}
         call={(values) => ({ path: `/tasks/${task.id}/comments`, method: 'POST', body: values })}
       />
     </Stack>

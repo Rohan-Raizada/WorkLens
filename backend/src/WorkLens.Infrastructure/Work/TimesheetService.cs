@@ -71,7 +71,7 @@ public sealed class TimesheetService(WorkLensDbContext db, IEmployeeScope scope,
         var sheet = await TeamSheetAsync(callerId, timesheetId, "SUBMITTED", cancellationToken);
         var approve = WorkRules.Required(input.Approve, "approve");
         sheet.Status = approve ? "APPROVED" : "REJECTED";
-        sheet.Comment = approve ? input.Comment?.Trim() : WorkRules.Text(input.Comment, "comment", 500);
+        sheet.Comment = approve ? WorkRules.Optional(input.Comment, "comment", 500) : WorkRules.Text(input.Comment, "comment", 500);
         sheet.DecidedById = callerId;
         sheet.TotalMinutes = await TotalAsync(sheet.EmployeeId, sheet.WeekStart, cancellationToken);
         WorkRules.Notify(db, sheet.EmployeeId, callerId, $"Your timesheet for week of {sheet.WeekStart:dd MMM} was {sheet.Status}", "/timesheets");

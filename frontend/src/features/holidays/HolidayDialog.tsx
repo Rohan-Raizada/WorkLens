@@ -50,6 +50,7 @@ function Fields({ values, onChange }: FieldsProps): React.JSX.Element {
       />
       <TextField
         label={CalendarMessages.name}
+        slotProps={{ htmlInput: { maxLength: 100 } }}
         required
         value={values.name}
         onChange={(event) => {

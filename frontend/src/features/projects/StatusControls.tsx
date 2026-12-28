@@ -65,6 +65,7 @@ function StatusMenu(props: {
 function Unarchive({ project }: { project: Project }): React.JSX.Element {
   const queries = useQueryClient();
   const run = useMutation({
+    meta: { showError: true },
     mutationFn: async () => {
       await unarchiveProject(project);
       await queries.invalidateQueries();

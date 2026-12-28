@@ -1,3 +1,5 @@
+import { Pager } from '@/shared/components/Pager';
+import { usePaged } from '@/shared/usePaged';
 import { RowMenu } from '@/shared/components/RowMenu';
 import {
   Paper,
@@ -52,6 +54,7 @@ export function MembersTable(props: {
   members: TeamMember[];
   onRemove: (member: TeamMember) => void;
 }): React.JSX.Element {
+  const paged = usePaged(props.members);
   return (
     <TableContainer component={Paper} variant="outlined">
       <Table aria-label={TeamMessages.members}>
@@ -65,11 +68,12 @@ export function MembersTable(props: {
           </TableRow>
         </TableHead>
         <TableBody>
-          {props.members.map((member) => (
+          {paged.shown.map((member) => (
             <MemberRow key={member.id} member={member} onRemove={props.onRemove} />
           ))}
         </TableBody>
       </Table>
+      <Pager {...paged.pager} />
     </TableContainer>
   );
 }

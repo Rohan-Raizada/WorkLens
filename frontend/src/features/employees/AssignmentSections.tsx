@@ -1,15 +1,16 @@
 import { Alert, Divider, Stack, Typography } from '@mui/material';
 import type { EmployeeDetail } from '@/features/employees/employeesApi';
-import { ManagerForm } from '@/features/employees/ManagerForm';
-import { RolesForm } from '@/features/employees/RolesForm';
+import { ManagerField } from '@/features/employees/ManagerField';
+import { RoleField } from '@/features/employees/RoleField';
+import type { EmployeeEdit } from '@/features/employees/useEmployeeEdit';
 import { EmployeeMessages } from '@/shared/constants/employeeMessages';
 
 export function AssignmentSections(props: {
   person: EmployeeDetail;
   isSelf: boolean;
-  onReload: () => void;
+  edit: EmployeeEdit;
 }): React.JSX.Element {
-  const { person, onReload } = props;
+  const { person, edit } = props;
   return (
     <Stack spacing={3}>
       <Divider />
@@ -19,9 +20,9 @@ export function AssignmentSections(props: {
       {props.isSelf ? (
         <Alert severity="info">{EmployeeMessages.ownRoles}</Alert>
       ) : (
-        <RolesForm person={person} onReload={onReload} />
+        <RoleField held={person.roleIds} selected={edit.roleIds} onChange={edit.chooseRole} />
       )}
-      <ManagerForm person={person} onReload={onReload} />
+      <ManagerField employeeId={person.id} value={edit.managerId} onChange={edit.chooseManager} />
     </Stack>
   );
 }

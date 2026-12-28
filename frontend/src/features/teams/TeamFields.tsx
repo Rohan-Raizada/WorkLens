@@ -37,6 +37,7 @@ export function TeamFields(props: FieldsProps): React.JSX.Element {
     <Stack spacing={2} sx={{ pt: 1 }}>
       <TextField
         label={TeamMessages.name}
+        slotProps={{ htmlInput: { maxLength: 80 } }}
         required
         value={values.name}
         onChange={(event) => {
@@ -45,6 +46,7 @@ export function TeamFields(props: FieldsProps): React.JSX.Element {
       />
       <TextField
         label={TeamMessages.description}
+        slotProps={{ htmlInput: { maxLength: 300 } }}
         multiline
         value={values.description ?? ''}
         onChange={(event) => {

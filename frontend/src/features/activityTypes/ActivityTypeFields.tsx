@@ -44,6 +44,7 @@ export function ActivityTypeFields(props: Props): React.JSX.Element {
       <CodeField {...props} />
       <TextField
         label={ActivityTypeMessages.name}
+        slotProps={{ htmlInput: { maxLength: 60 } }}
         required
         value={props.values.name}
         onChange={(event) => {

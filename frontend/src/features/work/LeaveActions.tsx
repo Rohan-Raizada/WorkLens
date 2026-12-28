@@ -5,14 +5,14 @@ import { AskButton, toBody } from './kit';
 const applyFields = (types: Option[]): Field[] => [
   { name: 'leaveTypeId', label: 'Leave type', type: 'select', options: types, required: true },
   { name: 'fromDate', label: 'From', type: 'date', required: true },
-  { name: 'toDate', label: 'To', type: 'date', required: true },
+  { name: 'toDate', notBefore: 'fromDate', label: 'To', type: 'date', required: true },
   {
     name: 'halfDay',
     label: 'Half day',
     type: 'select',
     options: [{ value: 'true', label: 'Yes' }],
   },
-  { name: 'reason', label: 'Reason', type: 'multiline' },
+  { name: 'reason', maxLength: 500, label: 'Reason', type: 'multiline' },
 ];
 
 export function ApplyLeave(): React.JSX.Element {
@@ -43,7 +43,7 @@ const compOffFields: Field[] = [
     ],
     required: true,
   },
-  { name: 'reason', label: 'Reason', type: 'multiline', required: true },
+  { name: 'reason', maxLength: 500, label: 'Reason', type: 'multiline', required: true },
 ];
 
 export function RequestCompOff(): React.JSX.Element {

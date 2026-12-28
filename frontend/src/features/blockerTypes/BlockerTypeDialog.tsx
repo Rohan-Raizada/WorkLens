@@ -29,6 +29,7 @@ function Fields(props: {
       />
       <TextField
         label={ReferenceMessages.name}
+        slotProps={{ htmlInput: { maxLength: 60 } }}
         required
         value={values.name}
         onChange={(event) => {

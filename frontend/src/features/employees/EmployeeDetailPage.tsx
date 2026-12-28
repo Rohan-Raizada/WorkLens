@@ -2,7 +2,6 @@ import { Chip, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { AccountStatusAction } from '@/features/employees/AccountStatusAction';
-import { AssignmentSections } from '@/features/employees/AssignmentSections';
 import { EmployeeEditForm } from '@/features/employees/EmployeeEditForm';
 import { getEmployee, type EmployeeDetail } from '@/features/employees/employeesApi';
 import { FullPageSpinner, LoadFailed } from '@/shared/components/PageStates';
@@ -36,19 +35,12 @@ function Sections(props: {
   const { person, onReload } = props;
   const reloads = props.reloads.toString();
   return (
-    <>
-      <EmployeeEditForm
-        key={`${person.id}-${reloads}-${String(person.isActive)}`}
-        person={person}
-        onReload={onReload}
-      />
-      <AssignmentSections
-        key={`assignments-${reloads}`}
-        person={person}
-        isSelf={props.isSelf}
-        onReload={onReload}
-      />
-    </>
+    <EmployeeEditForm
+      key={`${person.id}-${reloads}-${String(person.isActive)}`}
+      person={person}
+      isSelf={props.isSelf}
+      onReload={onReload}
+    />
   );
 }
 

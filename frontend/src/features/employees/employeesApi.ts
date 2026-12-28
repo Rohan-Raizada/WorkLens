@@ -1,7 +1,7 @@
 import { apiRequest } from '@/shared/api/apiClient';
 import { ApiRoutes } from '@/shared/constants/apiRoutes';
 
-export const PAGE_SIZE = 25;
+export const PAGE_SIZE = 10;
 
 export interface EmployeeSummary {
   id: string;

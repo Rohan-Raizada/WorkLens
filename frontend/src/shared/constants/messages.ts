@@ -2,6 +2,7 @@ import { ErrorCodes } from '@/shared/constants/errorCodes';
 
 /** All user-visible text, so it can be translated later (PLT-15). */
 export const Messages = {
+  saved: 'Changes saved.',
   appName: 'WorkLens',
   signIn: 'Sign in',
   signOut: 'Sign out',

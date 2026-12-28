@@ -5,11 +5,11 @@ import {
   TableCell,
   TableContainer,
   TableHead,
-  TablePagination,
   TableRow,
 } from '@mui/material';
-import { useState } from 'react';
 import { EmptyState } from '@/shared/components/EmptyState';
+import { Pager } from '@/shared/components/Pager';
+import { usePaged } from '@/shared/usePaged';
 import { usePrinting } from './usePrinting';
 
 export type Column<T> = [string, (row: T) => React.ReactNode];
@@ -22,6 +22,8 @@ interface Props<T> {
   /** Keeps about three rows on screen and scrolls to the rest, under a fixed header. */
   isShort?: boolean;
   emptyText?: string;
+  /** The rows are already one page; the screen shows its own pager. */
+  isPagedByServer?: boolean;
 }
 
 function Row<T>(props: Props<T> & { row: T }): React.JSX.Element {
@@ -35,63 +37,44 @@ function Row<T>(props: Props<T> & { row: T }): React.JSX.Element {
   );
 }
 
-const PAGE_SIZE = 25;
 const SHORT_HEIGHT = 160;
-
-function Pages(props: {
-  count: number;
-  page: number;
-  onChange: (page: number) => void;
-}): React.JSX.Element | null {
-  if (props.count <= PAGE_SIZE) return null;
-  return (
-    <TablePagination
-      component="div"
-      count={props.count}
-      page={props.page}
-      rowsPerPage={PAGE_SIZE}
-      rowsPerPageOptions={[PAGE_SIZE]}
-      onPageChange={(_, next) => {
-        props.onChange(next);
-      }}
-    />
-  );
-}
 
 const heightOf = (isShort: boolean | undefined): object =>
   isShort === true ? { maxHeight: SHORT_HEIGHT } : {};
 
 /** One page of rows on screen; all of them on paper. */
-function useShown<T>(rows: T[], page: number): T[] {
+function useShown<T>(props: Props<T>): { shown: T[]; pager: React.ReactNode } {
   const isPrinting = usePrinting();
-  return isPrinting ? rows : rows.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+  const paged = usePaged(props.rows);
+  if (isPrinting || props.isPagedByServer === true) return { shown: props.rows, pager: null };
+  return { shown: paged.shown, pager: <Pager {...paged.pager} /> };
 }
 
 export function DataTable<T>(props: Props<T>): React.JSX.Element {
-  const [wanted, setPage] = useState(0);
-  const page = Math.min(wanted, Math.max(0, Math.ceil(props.rows.length / PAGE_SIZE) - 1));
-  const shown = useShown(props.rows, page);
+  const { shown, pager } = useShown(props);
   if (props.rows.length === 0) {
     return <EmptyState text={props.emptyText ?? 'Nothing here yet.'} />;
   }
   return (
-    <TableContainer component={Paper} variant="outlined" sx={heightOf(props.isShort)}>
-      <Table size="small" aria-label={props.label} stickyHeader={props.isShort === true}>
-        <TableHead>
-          <TableRow>
-            {props.columns.map(([title]) => (
-              <TableCell key={title}>{title}</TableCell>
+    <Paper variant="outlined">
+      <TableContainer sx={heightOf(props.isShort)}>
+        <Table size="small" aria-label={props.label} stickyHeader={props.isShort === true}>
+          <TableHead>
+            <TableRow>
+              {props.columns.map(([title]) => (
+                <TableCell key={title}>{title}</TableCell>
+              ))}
+              {props.actions && <TableCell align="right">Action</TableCell>}
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {shown.map((row, index) => (
+              <Row key={index} {...props} row={row} />
             ))}
-            {props.actions && <TableCell align="right">Action</TableCell>}
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {shown.map((row, index) => (
-            <Row key={index} {...props} row={row} />
-          ))}
-        </TableBody>
-      </Table>
-      <Pages count={props.rows.length} page={page} onChange={setPage} />
-    </TableContainer>
+          </TableBody>
+        </Table>
+      </TableContainer>
+      {pager}
+    </Paper>
   );
 }

@@ -6,6 +6,7 @@ import { errorCodeOf } from '@/shared/api/ApiError';
 import { errorMessageFor } from '@/shared/constants/messages';
 import { ProfileMessages } from '@/shared/constants/profileMessages';
 import { formCard } from '@/shared/theme/theme';
+import { nameProblem, phoneProblem } from '@/shared/validation';
 
 interface Values {
   preferredName: string;
@@ -15,6 +16,7 @@ interface Values {
 function useSaveProfile(profile: Profile, values: Values): UseMutationResult<void, Error, void> {
   const queries = useQueryClient();
   return useMutation({
+    meta: { silent: true },
     mutationFn: async () => {
       await saveProfile(profile, values);
       await queries.invalidateQueries({ queryKey: ['profile'] });
@@ -28,6 +30,8 @@ function Fields(props: { values: Values; onChange: (values: Values) => void }): 
     <>
       <TextField
         label={ProfileMessages.preferredName}
+        error={nameProblem(values.preferredName) !== null}
+        helperText={nameProblem(values.preferredName)}
         value={values.preferredName}
         onChange={(event) => {
           onChange({ ...values, preferredName: event.target.value });
@@ -35,7 +39,8 @@ function Fields(props: { values: Values; onChange: (values: Values) => void }): 
       />
       <TextField
         label={ProfileMessages.phone}
-        helperText={ProfileMessages.phoneHelp}
+        error={phoneProblem(values.phone) !== null}
+        helperText={phoneProblem(values.phone) ?? ProfileMessages.phoneHelp}
         value={values.phone}
         onChange={(event) => {
           onChange({ ...values, phone: event.target.value });
@@ -60,6 +65,7 @@ export function ProfileForm({ profile }: { profile: Profile }): React.JSX.Elemen
         variant="contained"
         sx={{ alignSelf: 'flex-start' }}
         loading={save.isPending}
+        disabled={(nameProblem(values.preferredName) ?? phoneProblem(values.phone)) !== null}
         onClick={() => {
           save.mutate();
         }}

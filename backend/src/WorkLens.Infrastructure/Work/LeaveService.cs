@@ -102,7 +102,7 @@ public sealed class LeaveService(WorkLensDbContext db, IEmployeeScope scope, Wor
             ToDate = to,
             HalfDay = half,
             Days = count,
-            Reason = input.Reason?.Trim(),
+            Reason = WorkRules.Optional(input.Reason, "reason", 500),
             Status = type.RequiresApproval ? "PENDING" : "APPROVED",
         };
         if (type.Behavior != LeaveBehavior.Informational)
@@ -135,7 +135,7 @@ public sealed class LeaveService(WorkLensDbContext db, IEmployeeScope scope, Wor
         }
 
         request.Status = approve ? "APPROVED" : "REJECTED";
-        request.Comment = approve ? input.Comment?.Trim() : WorkRules.Text(input.Comment, "comment", 500);
+        request.Comment = approve ? WorkRules.Optional(input.Comment, "comment", 500) : WorkRules.Text(input.Comment, "comment", 500);
         request.DecidedById = callerId;
         WorkRules.Notify(db, request.EmployeeId, callerId, $"Your leave from {request.FromDate:dd MMM} was {(approve ? "approved" : "rejected")}", "/leave");
         await db.SaveChangesAsync(cancellationToken);

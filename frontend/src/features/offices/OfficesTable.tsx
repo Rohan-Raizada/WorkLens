@@ -1,3 +1,5 @@
+import { Pager } from '@/shared/components/Pager';
+import { usePaged } from '@/shared/usePaged';
 import { RowMenu, type RowChoice } from '@/shared/components/RowMenu';
 import {
   Chip,
@@ -76,6 +78,7 @@ const HEADINGS = [
 ];
 
 export function OfficesTable(props: TableProps): React.JSX.Element {
+  const paged = usePaged(props.offices);
   return (
     <TableContainer component={Paper} variant="outlined">
       <Table aria-label={OfficeMessages.title}>
@@ -88,11 +91,12 @@ export function OfficesTable(props: TableProps): React.JSX.Element {
           </TableRow>
         </TableHead>
         <TableBody>
-          {props.offices.map((office) => (
+          {paged.shown.map((office) => (
             <OfficeRow key={office.id} office={office} {...props} />
           ))}
         </TableBody>
       </Table>
+      <Pager {...paged.pager} />
     </TableContainer>
   );
 }

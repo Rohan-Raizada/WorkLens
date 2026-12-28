@@ -139,7 +139,7 @@ public sealed class TaskService(WorkLensDbContext db, ProjectAccess projects) : 
         var priority = string.IsNullOrEmpty(input.Priority) ? "MEDIUM" : input.Priority;
         task.Priority = Priorities.Contains(priority, StringComparer.Ordinal) ? priority : throw DomainException.ForField(ErrorCodes.ValidationFailed, "priority", ["FORMAT"]);
         task.EstimateHours = input.EstimateHours is null or (>= 0.25m and <= 1000m) ? input.EstimateHours : throw DomainException.ForField(ErrorCodes.ValidationFailed, "estimateHours", ["RANGE"]);
-        task.Description = string.IsNullOrWhiteSpace(input.Description) ? null : input.Description.Trim();
+        task.Description = WorkRules.Optional(input.Description, "description", 5000);
         task.DueDate = input.DueDate;
         task.AssigneeId = input.AssigneeId;
     }

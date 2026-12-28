@@ -37,6 +37,7 @@ export function CategoryFields(props: FieldsProps): React.JSX.Element {
       <CodeField {...props} />
       <TextField
         label={CategoryMessages.name}
+        slotProps={{ htmlInput: { maxLength: 60 } }}
         required
         value={values.name}
         onChange={(event) => {
@@ -45,6 +46,7 @@ export function CategoryFields(props: FieldsProps): React.JSX.Element {
       />
       <TextField
         label={CategoryMessages.description}
+        slotProps={{ htmlInput: { maxLength: 250 } }}
         value={values.description}
         onChange={(event) => {
           change({ description: event.target.value });
