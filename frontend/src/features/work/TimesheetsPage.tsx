@@ -1,3 +1,4 @@
+import { Section } from '@/shared/components/Section';
 import { Chip, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 import { Corrections, RequestCorrection } from './Corrections';
@@ -54,10 +55,9 @@ export function TimesheetsPage({ canApprove, canUnlock }: Rights): React.JSX.Ele
       {tracksWork && <Corrections isTeam={false} />}
       {canUnlock && <Corrections isTeam />}
       {canApprove && (
-        <>
-          <Typography variant="h6">Team</Typography>
+        <Section title="Team">
           <TimesheetQueue />
-        </>
+        </Section>
       )}
     </Page>
   );

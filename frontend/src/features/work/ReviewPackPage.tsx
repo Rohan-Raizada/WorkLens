@@ -1,3 +1,4 @@
+import { Section } from '@/shared/components/Section';
 import { Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 import { today, useApi, useLookup } from './data';
@@ -32,14 +33,13 @@ function Sections({ pack }: { pack: Pack }): React.JSX.Element {
     <Stack spacing={3}>
       <Typography>{`${pack.employeeName}, ${pack.from} to ${pack.to}`}</Typography>
       {pack.sections.map((section) => (
-        <Stack key={section.title} spacing={1}>
-          <Typography variant="h6">{section.title}</Typography>
+        <Section key={section.title} title={section.title}>
           <DataTable
             label={section.title}
             rows={section.table.rows}
             columns={columnsOf(section.table.columns)}
           />
-        </Stack>
+        </Section>
       ))}
     </Stack>
   );

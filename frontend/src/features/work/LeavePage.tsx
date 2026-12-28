@@ -1,4 +1,5 @@
-import { Alert, Chip, Stack, Typography } from '@mui/material';
+import { Section } from '@/shared/components/Section';
+import { Alert, Chip, Stack } from '@mui/material';
 import { useApi } from './data';
 import { Page } from './kit';
 import { ApplyLeave, RequestCompOff } from './LeaveActions';
@@ -24,15 +25,6 @@ function Balances(): React.JSX.Element {
         />
       ))}
     </Stack>
-  );
-}
-
-function Section(props: { title: string; children: React.ReactNode }): React.JSX.Element {
-  return (
-    <>
-      <Typography variant="h6">{props.title}</Typography>
-      {props.children}
-    </>
   );
 }
 

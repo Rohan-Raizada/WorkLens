@@ -1,4 +1,5 @@
-import { Chip, Stack, Typography } from '@mui/material';
+import { Section } from '@/shared/components/Section';
+import { Chip } from '@mui/material';
 import { useApi } from './data';
 import { DataTable, type Column } from './DataTable';
 import { Decide } from './Decide';
@@ -57,8 +58,7 @@ export function Corrections({ isTeam }: { isTeam: boolean }): React.JSX.Element 
   const list = useApi<Correction[]>(isTeam ? '/corrections/team' : '/corrections');
   const title = isTeam ? 'Correction requests' : 'My correction requests';
   return (
-    <Stack spacing={1}>
-      <Typography variant="h6">{title}</Typography>
+    <Section title={title}>
       <Loaded query={list}>
         {(rows) => (
           <DataTable
@@ -69,6 +69,6 @@ export function Corrections({ isTeam }: { isTeam: boolean }): React.JSX.Element 
           />
         )}
       </Loaded>
-    </Stack>
+    </Section>
   );
 }

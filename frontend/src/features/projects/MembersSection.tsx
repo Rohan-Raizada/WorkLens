@@ -1,5 +1,6 @@
+import { Section } from '@/shared/components/Section';
 import { PersonAdd } from '@mui/icons-material';
-import { Button, Stack, Typography } from '@mui/material';
+import { Button } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { AddMembersDialog } from '@/features/projects/AddMembersDialog';
@@ -14,18 +15,11 @@ import {
 } from '@/features/projects/projectsApi';
 import { ProjectMessages } from '@/shared/constants/projectMessages';
 
-function Heading({ onAdd }: { onAdd: (() => void) | null }): React.JSX.Element {
+function AddButton({ onClick }: { onClick: () => void }): React.JSX.Element {
   return (
-    <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
-      <Typography variant="h6" component="h2" sx={{ flexGrow: 1 }}>
-        {ProjectMessages.members}
-      </Typography>
-      {onAdd !== null && (
-        <Button variant="outlined" startIcon={<PersonAdd />} onClick={onAdd}>
-          {ProjectMessages.addMembers}
-        </Button>
-      )}
-    </Stack>
+    <Button variant="outlined" startIcon={<PersonAdd />} onClick={onClick}>
+      {ProjectMessages.addMembers}
+    </Button>
   );
 }
 
@@ -67,8 +61,10 @@ export function MembersSection({ project }: { project: Project }): React.JSX.Ele
     setOpen({ kind: 'add' });
   };
   return (
-    <Stack spacing={2}>
-      <Heading onAdd={project.canManageMembers ? add : null} />
+    <Section
+      title={ProjectMessages.members}
+      action={project.canManageMembers && <AddButton onClick={add} />}
+    >
       <MembersTable
         members={members}
         canManage={project.canManageMembers}
@@ -83,6 +79,6 @@ export function MembersSection({ project }: { project: Project }): React.JSX.Ele
           setOpen(null);
         }}
       />
-    </Stack>
+    </Section>
   );
 }
