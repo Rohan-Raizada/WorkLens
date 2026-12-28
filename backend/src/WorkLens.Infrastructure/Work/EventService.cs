@@ -1,6 +1,8 @@
 #pragma warning disable MA0006 // Status codes are compared ordinally, which == already does.
 using Microsoft.EntityFrameworkCore;
+using WorkLens.Application.Authentication;
 using WorkLens.Application.Work;
+using WorkLens.Domain.Constants;
 using WorkLens.Domain.Entities;
 using WorkLens.Infrastructure.Employees;
 using WorkLens.Infrastructure.Persistence;
@@ -9,7 +11,8 @@ using WorkLens.Shared;
 namespace WorkLens.Infrastructure.Work;
 
 /// <summary>Company events, registration and attendance (EVT).</summary>
-public sealed class EventService(WorkLensDbContext db, AccountAccess writes, WorkLogRules rules) : IEventService
+public sealed class EventService(WorkLensDbContext db, AccountAccess writes, WorkLogRules rules, IPermissionLookup permissions, TimeProvider clock)
+    : IEventService
 {
     private const string Link = "/events";
     private static readonly string[] Types = ["MEETING", "TRAINING", "TOWN_HALL", "CELEBRATION", "OTHER"];
@@ -138,12 +141,14 @@ public sealed class EventService(WorkLensDbContext db, AccountAccess writes, Wor
         return [.. seats.Select(seat => new Attendee(seat.EmployeeId, names.GetValueOrDefault(seat.EmployeeId, string.Empty), seat.Attended)).OrderBy(person => person.Name, StringComparer.OrdinalIgnoreCase)];
     }
 
-    public async Task MarkAttendanceAsync(Guid eventId, Guid employeeId, bool attended, CancellationToken cancellationToken = default)
+    public async Task MarkAttendanceAsync(Guid callerId, Guid eventId, Guid employeeId, bool attended, CancellationToken cancellationToken = default)
     {
+        await EnsureMayMarkAsync(callerId, employeeId, cancellationToken);
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         await writes.LockWritesAsync(cancellationToken);
         var entry = await FindAsync(eventId, cancellationToken);
-        if (entry.Status == "CANCELLED")
+        // Times are kept as typed, so "started" is judged by the local clock.
+        if (entry.Status == "CANCELLED" || entry.StartsAt > clock.GetLocalNow().DateTime)
         {
             throw new DomainException(ErrorCodes.InvalidState);
         }
@@ -153,6 +158,21 @@ public sealed class EventService(WorkLensDbContext db, AccountAccess writes, Wor
         await SyncLogAsync(entry, employeeId, attended, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+    }
+
+    /// <summary>Organisers mark anyone; everyone else only checks themselves in (EVT-04).</summary>
+    private async Task EnsureMayMarkAsync(Guid callerId, Guid employeeId, CancellationToken cancellationToken)
+    {
+        if (callerId == employeeId)
+        {
+            return;
+        }
+
+        var snapshot = await permissions.GetAccessSnapshotAsync(callerId, cancellationToken);
+        if (snapshot?.Permissions.Contains(PermissionCatalog.EventsManage) != true)
+        {
+            throw new DomainException(ErrorCodes.Forbidden);
+        }
     }
 
     private static DateOnly DayOf(CompanyEvent entry) => DateOnly.FromDateTime(entry.StartsAt);

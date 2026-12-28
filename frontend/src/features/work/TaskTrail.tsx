@@ -1,4 +1,4 @@
-import { Stack, Typography } from '@mui/material';
+import { Section } from '@/shared/components/Section';
 import { hours } from './data';
 import { DataTable, type Column } from './DataTable';
 import type { Task } from './tasks';
@@ -19,20 +19,40 @@ const CHANGE_COLUMNS: Column<Change>[] = [
   ['Change', (entry) => entry.change],
 ];
 
-function Section<T>(props: { title: string; columns: Column<T>[]; rows: T[] }): React.JSX.Element {
+function Trail<T>(props: {
+  title: string;
+  emptyText: string;
+  columns: Column<T>[];
+  rows: T[];
+}): React.JSX.Element {
   return (
-    <Stack spacing={1}>
-      <Typography variant="h6">{props.title}</Typography>
-      <DataTable label={props.title} columns={props.columns} rows={props.rows} isShort />
-    </Stack>
+    <Section title={props.title}>
+      <DataTable
+        label={props.title}
+        columns={props.columns}
+        rows={props.rows}
+        emptyText={props.emptyText}
+        isShort
+      />
+    </Section>
   );
 }
 
 export function TaskTrail({ task }: { task: Task }): React.JSX.Element {
   return (
     <>
-      <Section title="Time logged" columns={LOG_COLUMNS} rows={task.logs ?? []} />
-      <Section title="History" columns={CHANGE_COLUMNS} rows={task.history ?? []} />
+      <Trail
+        title="Time logged"
+        emptyText="No time logged yet."
+        columns={LOG_COLUMNS}
+        rows={task.logs ?? []}
+      />
+      <Trail
+        title="History"
+        emptyText="No changes yet."
+        columns={CHANGE_COLUMNS}
+        rows={task.history ?? []}
+      />
     </>
   );
 }

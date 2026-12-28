@@ -22,9 +22,11 @@ interface TableProps {
   onAction: (action: MemberAction) => void;
 }
 
+const hasMenu = (props: TableProps, member: Member): boolean => props.canManage && !member.isOwner;
+
 function RowActions(props: TableProps & { member: Member }): React.JSX.Element | null {
   const { member, onAction } = props;
-  if (!props.canManage || member.isOwner) return null;
+  if (!hasMenu(props, member)) return null;
   const choices: RowChoice[] = [];
   if (props.ownerIds.has(member.employeeId)) {
     choices.push({
@@ -53,9 +55,11 @@ function MemberRow(props: TableProps & { member: Member }): React.JSX.Element {
       </TableCell>
       <TableCell>{member.role}</TableCell>
       <TableCell>{member.joinedOn}</TableCell>
-      <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-        <RowActions {...props} />
-      </TableCell>
+      {props.members.some((other) => hasMenu(props, other)) && (
+        <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+          <RowActions {...props} />
+        </TableCell>
+      )}
     </TableRow>
   );
 }
@@ -70,7 +74,9 @@ export function MembersTable(props: TableProps): React.JSX.Element {
             <TableCell>{ProjectMessages.name}</TableCell>
             <TableCell>{ProjectMessages.role}</TableCell>
             <TableCell>{ProjectMessages.joined}</TableCell>
-            <TableCell align="right">{ProjectMessages.actions}</TableCell>
+            {props.members.some((member) => hasMenu(props, member)) && (
+              <TableCell align="right">{ProjectMessages.actions}</TableCell>
+            )}
           </TableRow>
         </TableHead>
         <TableBody>

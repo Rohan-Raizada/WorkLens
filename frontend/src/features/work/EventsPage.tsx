@@ -58,6 +58,7 @@ export function EventsPage(props: EventRights): React.JSX.Element {
       {marking !== null && (
         <Attendance
           eventId={marking}
+          canManage={props.canManage}
           onClose={() => {
             setMarking(null);
           }}

@@ -26,13 +26,13 @@ interface Props<T> {
   isPagedByServer?: boolean;
 }
 
-function Row<T>(props: Props<T> & { row: T }): React.JSX.Element {
+function Row<T>(props: Props<T> & { row: T; hasActions: boolean }): React.JSX.Element {
   return (
     <TableRow hover>
       {props.columns.map(([title, cell]) => (
         <TableCell key={title}>{cell(props.row)}</TableCell>
       ))}
-      {props.actions && <TableCell align="right">{props.actions(props.row)}</TableCell>}
+      {props.hasActions && <TableCell align="right">{props.actions?.(props.row)}</TableCell>}
     </TableRow>
   );
 }
@@ -52,6 +52,8 @@ function useShown<T>(props: Props<T>): { shown: T[]; pager: React.ReactNode } {
 
 export function DataTable<T>(props: Props<T>): React.JSX.Element {
   const { shown, pager } = useShown(props);
+  // No column when there is nothing to do on any row.
+  const hasActions = props.rows.some((row) => Boolean(props.actions?.(row)));
   if (props.rows.length === 0) {
     return <EmptyState text={props.emptyText ?? 'Nothing here yet.'} />;
   }
@@ -64,12 +66,12 @@ export function DataTable<T>(props: Props<T>): React.JSX.Element {
               {props.columns.map(([title]) => (
                 <TableCell key={title}>{title}</TableCell>
               ))}
-              {props.actions && <TableCell align="right">Action</TableCell>}
+              {hasActions && <TableCell align="right">Action</TableCell>}
             </TableRow>
           </TableHead>
           <TableBody>
             {shown.map((row, index) => (
-              <Row key={index} {...props} row={row} />
+              <Row key={index} {...props} row={row} hasActions={hasActions} />
             ))}
           </TableBody>
         </Table>

@@ -46,7 +46,12 @@ public sealed class WorkLogService(WorkLensDbContext db, ProjectAccess projects,
 
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         await projects.LockWritesAsync(cancellationToken);
-        await projects.FindAsync(await projects.CallerAsync(callerId, cancellationToken), projectId, cancellationToken);
+        var project = await projects.FindAsync(await projects.CallerAsync(callerId, cancellationToken), projectId, cancellationToken);
+        if (project.Status is ProjectStatus.Completed or ProjectStatus.Archived)
+        {
+            throw new DomainException(ErrorCodes.InvalidState);
+        }
+
         await rules.EnsureEditableAsync(callerId, date, cancellationToken);
         await rules.EnsureFitsAsync(callerId, logId, date, minutes, cancellationToken);
         var holidayReason = await HolidayReasonAsync(callerId, date, input.HolidayReason, cancellationToken);
@@ -61,11 +66,12 @@ public sealed class WorkLogService(WorkLensDbContext db, ProjectAccess projects,
             await rules.EnsureEditableAsync(callerId, log.WorkDate, cancellationToken);
         }
 
+        var taskId = await TaskAsync(callerId, projectId, input.TaskId, log.TaskId, cancellationToken);
         log.WorkDate = date;
         log.Minutes = minutes;
         log.ProjectId = projectId;
         log.ActivityTypeId = activityId;
-        log.TaskId = input.TaskId is { } taskId && await db.Set<WorkTask>().AnyAsync(task => task.Id == taskId && task.ProjectId == projectId, cancellationToken) ? taskId : null;
+        log.TaskId = taskId;
         log.Note = string.IsNullOrWhiteSpace(input.Note) ? null : WorkRules.Text(input.Note, "note", 1000);
         log.HolidayReason = holidayReason;
         await db.SaveChangesAsync(cancellationToken);
@@ -76,8 +82,22 @@ public sealed class WorkLogService(WorkLensDbContext db, ProjectAccess projects,
     {
         var log = await OwnAsync(callerId, logId, cancellationToken);
         await rules.EnsureEditableAsync(callerId, log.WorkDate, cancellationToken);
-        db.Set<WorkLog>().Remove(log);
+        log.MarkDeleted(callerId, DateTime.UtcNow);
         await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>Time goes on one's own tasks; a log keeps the task it already has, even after reassignment.</summary>
+    private async Task<Guid?> TaskAsync(Guid callerId, Guid projectId, Guid? chosen, Guid? current, CancellationToken cancellationToken)
+    {
+        if (chosen is null)
+        {
+            return null;
+        }
+
+        var allowed = await db.Set<WorkTask>().AnyAsync(
+            task => task.Id == chosen && task.ProjectId == projectId && (task.AssigneeId == callerId || task.Id == current),
+            cancellationToken);
+        return allowed ? chosen : throw DomainException.ForField(ErrorCodes.ValidationFailed, "taskId", ["NOT_ASSIGNED"]);
     }
 
     /// <summary>No time on a day of leave; a day off needs a reason, and only a day off takes one.</summary>

@@ -20,6 +20,12 @@ function manageActions(event: CompanyEvent): Action[] {
   ];
 }
 
+/** Attendance opens once the event has begun; without organiser rights, only to check oneself in. */
+function canOpenAttendance(event: CompanyEvent, { canMark, canManage }: EventRights): boolean {
+  const hasStarted = new Date(event.startsAt) <= new Date();
+  return canMark && event.status !== 'CANCELLED' && hasStarted && (canManage || event.isRegistered);
+}
+
 export function EventActions(props: Props): React.JSX.Element {
   const { event } = props;
   const isScheduled = event.status === 'SCHEDULED';
@@ -29,7 +35,7 @@ export function EventActions(props: Props): React.JSX.Element {
     const label = event.isRegistered ? 'Leave event' : 'Register';
     actions.push({ label, call: { path, method: 'POST' } });
   }
-  if (props.canMark && event.status !== 'CANCELLED') {
+  if (canOpenAttendance(event, props)) {
     actions.push({
       label: 'Attendance',
       run: () => {

@@ -1,5 +1,7 @@
+import { Section } from '@/shared/components/Section';
+import { EmptyState } from '@/shared/components/EmptyState';
 import { Add } from '@mui/icons-material';
-import { Alert, Button, Stack, Typography } from '@mui/material';
+import { Button } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { AddMembersDialog } from '@/features/teams/AddMembersDialog';
@@ -21,18 +23,11 @@ function Dialogs(props: { team: Team; open: Open; onClose: () => void }): React.
   );
 }
 
-function Heading(props: { team: Team; onAdd: () => void }): React.JSX.Element {
+function AddButton({ onClick }: { onClick: () => void }): React.JSX.Element {
   return (
-    <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
-      <Typography variant="h6" component="h2" sx={{ flexGrow: 1 }}>
-        {TeamMessages.members}
-      </Typography>
-      {props.team.isActive && (
-        <Button variant="contained" startIcon={<Add />} onClick={props.onAdd}>
-          {TeamMessages.addMembers}
-        </Button>
-      )}
-    </Stack>
+    <Button variant="outlined" startIcon={<Add />} onClick={onClick}>
+      {TeamMessages.addMembers}
+    </Button>
   );
 }
 
@@ -41,7 +36,7 @@ function Members(props: {
   onRemove: (member: TeamMember) => void;
 }): React.JSX.Element {
   return props.members.length === 0 ? (
-    <Alert severity="info">{TeamMessages.noMembers}</Alert>
+    <EmptyState text={TeamMessages.noMembers} />
   ) : (
     <MembersTable members={props.members} onRemove={props.onRemove} />
   );
@@ -65,10 +60,9 @@ export function TeamMembers({ team }: { team: Team }): React.JSX.Element {
     setOpen(null);
   };
   return (
-    <Stack spacing={2}>
-      <Heading team={team} onAdd={add} />
+    <Section title={TeamMessages.members} action={team.isActive && <AddButton onClick={add} />}>
       <Members members={members.data} onRemove={remove} />
       <Dialogs team={team} open={open} onClose={close} />
-    </Stack>
+    </Section>
   );
 }

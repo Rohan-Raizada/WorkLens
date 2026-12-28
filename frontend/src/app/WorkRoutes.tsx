@@ -20,12 +20,26 @@ import { Permissions as P } from '@/shared/constants/permissions';
 
 const myDay = gated([P.WorklogsCreate, P.SettingsManage], <MyDayPage />);
 
+const tasks = (
+  <Gate any={[P.TasksView]}>{(can) => <TasksPage canManage={can(P.TasksManage)} />}</Gate>
+);
+
+const task = (
+  <Gate any={[P.TasksView]}>{(can) => <TaskPage canManage={can(P.TasksManage)} />}</Gate>
+);
+
+const blockers = (
+  <Gate any={[P.BlockersView]}>
+    {(can) => <BlockersPage canRaise={can(P.BlockersRaise)} canResolve={can(P.BlockersResolve)} />}
+  </Gate>
+);
+
 const dailyRoutes = (): React.JSX.Element => (
   <>
     <Route path={AppRoutes.MyDay} element={myDay} />
-    <Route path={AppRoutes.Tasks} element={gated([P.TasksView], <TasksPage />)} />
-    <Route path={`${AppRoutes.Tasks}/:taskId`} element={gated([P.TasksView], <TaskPage />)} />
-    <Route path={AppRoutes.Blockers} element={gated([P.BlockersView], <BlockersPage />)} />
+    <Route path={AppRoutes.Tasks} element={tasks} />
+    <Route path={`${AppRoutes.Tasks}/:taskId`} element={task} />
+    <Route path={AppRoutes.Blockers} element={blockers} />
   </>
 );
 

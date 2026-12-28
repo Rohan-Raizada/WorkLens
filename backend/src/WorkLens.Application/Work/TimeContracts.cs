@@ -57,5 +57,5 @@ public interface IEventService
     Task CancelAsync(Guid callerId, Guid eventId, CancellationToken cancellationToken = default);
     Task RegisterAsync(Guid callerId, Guid eventId, bool join, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<Attendee>> AttendeesAsync(Guid eventId, CancellationToken cancellationToken = default);
-    Task MarkAttendanceAsync(Guid eventId, Guid employeeId, bool attended, CancellationToken cancellationToken = default);
+    Task MarkAttendanceAsync(Guid callerId, Guid eventId, Guid employeeId, bool attended, CancellationToken cancellationToken = default);
 }

@@ -1,4 +1,4 @@
-import { Stack, Typography } from '@mui/material';
+import { Section } from '@/shared/components/Section';
 import { useQuery } from '@tanstack/react-query';
 import { listHistory, type HistoryEntry } from '@/features/projects/projectsApi';
 import { DataTable, type Column } from '@/features/work/DataTable';
@@ -21,10 +21,7 @@ export function StatusHistory({ projectId }: { projectId: string }): React.JSX.E
     queryFn: () => listHistory(projectId),
   });
   return (
-    <Stack spacing={1}>
-      <Typography variant="h6" component="h2">
-        {ProjectMessages.history}
-      </Typography>
+    <Section title={ProjectMessages.history}>
       <DataTable
         label={ProjectMessages.history}
         columns={COLUMNS}
@@ -32,6 +29,6 @@ export function StatusHistory({ projectId }: { projectId: string }): React.JSX.E
         emptyText={ProjectMessages.noHistory}
         isShort
       />
-    </Stack>
+    </Section>
   );
 }

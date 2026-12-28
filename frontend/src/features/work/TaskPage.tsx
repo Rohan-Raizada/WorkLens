@@ -1,7 +1,10 @@
-import { Box, Button, Paper, Stack, Typography } from '@mui/material';
+import { Section } from '@/shared/components/Section';
+import { Box, Button, List, ListItem, ListItemText, Paper, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useParams } from 'react-router';
 import { useApi } from './data';
+import type { Field } from './Input';
+import { EmptyState } from '@/shared/components/EmptyState';
 import { ActButton, AskButton, Loaded, Page } from './kit';
 import { TaskDialog } from './TaskDialog';
 import { statusLabel, type Task } from './tasks';
@@ -74,25 +77,49 @@ function Summary({ task }: { task: Task }): React.JSX.Element {
   );
 }
 
-function Comments({ task }: { task: Task }): React.JSX.Element {
+const COMMENT_FIELDS: Field[] = [
+  { name: 'text', maxLength: 2000, label: 'Comment', type: 'multiline', required: true },
+];
+
+function Comment({ comment }: { comment: Task['comments'][number] }): React.JSX.Element {
   return (
-    <Stack spacing={1}>
-      <Typography variant="h6">Comments</Typography>
-      {task.comments.map((comment) => (
-        <Typography key={comment.atUtc}>{`${comment.author}: ${comment.text}`}</Typography>
-      ))}
-      <AskButton
-        label="Add comment"
-        fields={[
-          { name: 'text', maxLength: 2000, label: 'Comment', type: 'multiline', required: true },
-        ]}
-        call={(values) => ({ path: `/tasks/${task.id}/comments`, method: 'POST', body: values })}
+    <ListItem divider>
+      <ListItemText
+        primary={comment.text}
+        secondary={`${comment.author} · ${new Date(`${comment.atUtc}Z`).toLocaleString()}`}
+        slotProps={{ primary: { sx: { whiteSpace: 'pre-wrap' } } }}
       />
-    </Stack>
+    </ListItem>
   );
 }
 
-function Details({ task }: { task: Task }): React.JSX.Element {
+function Comments({ task }: { task: Task }): React.JSX.Element {
+  const add = (
+    <AskButton
+      label="Add comment"
+      variant="outlined"
+      fields={COMMENT_FIELDS}
+      call={(values) => ({ path: `/tasks/${task.id}/comments`, method: 'POST', body: values })}
+    />
+  );
+  return (
+    <Section title="Comments" action={add}>
+      {task.comments.length === 0 ? (
+        <EmptyState text="No comments yet." />
+      ) : (
+        <Paper variant="outlined">
+          <List disablePadding aria-label="Comments">
+            {task.comments.map((comment) => (
+              <Comment key={comment.atUtc} comment={comment} />
+            ))}
+          </List>
+        </Paper>
+      )}
+    </Section>
+  );
+}
+
+function Details({ task, canManage }: { task: Task; canManage: boolean }): React.JSX.Element {
   const [isEditing, setIsEditing] = useState(false);
   const edit = (
     <Button
@@ -104,7 +131,7 @@ function Details({ task }: { task: Task }): React.JSX.Element {
     </Button>
   );
   return (
-    <Page title={`${task.key} ${task.title}`} actions={edit}>
+    <Page title={`${task.key} ${task.title}`} actions={canManage && edit}>
       <Summary task={task} />
       <Comments task={task} />
       <TaskTrail task={task} />
@@ -120,8 +147,8 @@ function Details({ task }: { task: Task }): React.JSX.Element {
   );
 }
 
-export function TaskPage(): React.JSX.Element {
+export function TaskPage({ canManage }: { canManage: boolean }): React.JSX.Element {
   const { taskId = '' } = useParams();
   const task = useApi<Task>(`/tasks/${taskId}`);
-  return <Loaded query={task}>{(data) => <Details task={data} />}</Loaded>;
+  return <Loaded query={task}>{(data) => <Details task={data} canManage={canManage} />}</Loaded>;
 }

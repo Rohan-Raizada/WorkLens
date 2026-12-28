@@ -142,7 +142,7 @@ public sealed class EventsController(IEventService events, ICurrentUserContext u
     [HttpPost("{eventId:guid}/attendees/{employeeId:guid}"), HasPermission(P.EventsAttendanceMark)]
     public async Task<IActionResult> AttendanceAsync(Guid eventId, Guid employeeId, [FromQuery] bool? attended, CancellationToken cancellationToken)
     {
-        await events.MarkAttendanceAsync(eventId, employeeId, attended == true, cancellationToken);
+        await events.MarkAttendanceAsync(CallerId, eventId, employeeId, attended == true, cancellationToken);
         return NoContent();
     }
 }

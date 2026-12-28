@@ -65,9 +65,9 @@ public class ScreenFindingTests(TestDatabase database) : IAsyncLifetime
         context.Set<CompanyEvent>().Add(cancelled);
         await context.SaveChangesAsync();
         using var cache = new MemoryCache(new MemoryCacheOptions());
-        var events = new EventService(context, Access(context, cache), new WorkLogRules(context, new SettingsService(context, Access(context, cache)), TimeProvider.System));
+        var events = new EventService(context, Access(context, cache), new WorkLogRules(context, new SettingsService(context, Access(context, cache)), TimeProvider.System), new PermissionLookup(context, cache, Options.Create(new AuthOptions())), TimeProvider.System);
 
-        var refused = await Should.ThrowAsync<DomainException>(() => events.MarkAttendanceAsync(cancelled.Id, Guid.NewGuid(), true));
+        var refused = await Should.ThrowAsync<DomainException>(() => events.MarkAttendanceAsync(Guid.Empty, cancelled.Id, Guid.Empty, true));
 
         refused.ErrorCode.ShouldBe(ErrorCodes.InvalidState);
     }
