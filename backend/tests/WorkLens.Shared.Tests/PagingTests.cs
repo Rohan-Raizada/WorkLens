@@ -71,28 +71,6 @@ public class PagingTests
     }
 
     /// <summary>
-    /// PLT-S39 (Platform — Paging): Given two rows with equal sort values,
-    /// ordering stays stable across pages via the Id tie-break.
-    /// </summary>
-    [Fact(Skip = "PENDING")]
-    [Trait("Scenario", "PLT-S39")]
-    public void Query_GivenEqualSortValues_OrdersStablyByIdAcrossPages()
-    {
-        // Pending: EF Core SQL Server integration test (implemented with Phase 0.4).
-    }
-
-    /// <summary>
-    /// PLT-S40 (Platform — Paging): Given a contains filter containing %,
-    /// the % character is matched literally instead of acting as a wildcard.
-    /// </summary>
-    [Fact(Skip = "PENDING")]
-    [Trait("Scenario", "PLT-S40")]
-    public void ContainsFilter_GivenPercentSign_MatchesLiterally()
-    {
-        // Pending: EF Core SQL Server integration test (implemented with Phase 0.4).
-    }
-
-    /// <summary>
     /// PLT-S41 (Platform — Paging): Given scope plus filter specifications,
     /// generated SQL applies both predicates and excludes soft-deleted rows.
     /// </summary>

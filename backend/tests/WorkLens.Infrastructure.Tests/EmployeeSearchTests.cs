@@ -30,6 +30,36 @@ public class EmployeeSearchTests(TestDatabase database)
         (await NamesAsync(new EmployeeQuery(tag, Status: "INACTIVE"))).ShouldBe(["Gone " + tag]);
     }
 
+    /// <summary>PLT-S39: rows with equal sort values are not repeated or lost between pages.</summary>
+    [Fact]
+    [Trait("Scenario", "PLT-S39")]
+    public async Task List_GivenEqualNames_PagesThroughEachOnce()
+    {
+        var name = "Twin " + Guid.NewGuid().ToString("N")[..8];
+        Guid[] added = [await AddAsync(name, isActive: true), await AddAsync(name, isActive: true), await AddAsync(name, isActive: true)];
+
+        var paged = new List<Guid>();
+        for (var page = 1; page <= added.Length; page++)
+        {
+            paged.AddRange(await IdsAsync(new EmployeeQuery(name), page, pageSize: 1));
+        }
+
+        paged.ShouldBe(await IdsAsync(new EmployeeQuery(name), page: 1, pageSize: 25));
+        paged.ShouldBe(added, ignoreOrder: true);
+    }
+
+    /// <summary>PLT-S40: a percent sign in a search is text, not a wildcard.</summary>
+    [Fact]
+    [Trait("Scenario", "PLT-S40")]
+    public async Task List_SearchingForAPercentSign_MatchesItLiterally()
+    {
+        var tag = Guid.NewGuid().ToString("N")[..8];
+        await AddAsync($"{tag} 50% time", isActive: true);
+        await AddAsync($"{tag} 50 hours", isActive: true);
+
+        (await NamesAsync(new EmployeeQuery($"{tag} 50%"))).ShouldBe([$"{tag} 50% time"]);
+    }
+
     /// <summary>EMP-S79: people can read their own record.</summary>
     [Fact]
     [Trait("Scenario", "EMP-S79")]
@@ -76,7 +106,13 @@ public class EmployeeSearchTests(TestDatabase database)
         return employee.Id;
     }
 
-    private async Task<IReadOnlyList<string>> NamesAsync(EmployeeQuery query)
+    private async Task<IReadOnlyList<string>> NamesAsync(EmployeeQuery query) =>
+        [.. (await ListAsync(query, page: 1, pageSize: 25)).Select(item => item.DisplayName)];
+
+    private async Task<IReadOnlyList<Guid>> IdsAsync(EmployeeQuery query, int page, int pageSize) =>
+        [.. (await ListAsync(query, page, pageSize)).Select(item => item.Id)];
+
+    private async Task<IReadOnlyList<EmployeeSummary>> ListAsync(EmployeeQuery query, int page, int pageSize)
     {
         await using var scope = database.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<WorkLensDbContext>();
@@ -85,8 +121,8 @@ public class EmployeeSearchTests(TestDatabase database)
         var lookup = new PermissionLookup(context, cache, Options.Create(new AuthOptions()));
         var access = new AccountAccess(context, lookup, TimeProvider.System);
         var service = new EmployeeService(context, access, hasher, TimeProvider.System);
-        var page = await service.ListAsync(new PageRequest { Page = 1, PageSize = 25 }, query);
-        return [.. page.Items.Select(item => item.DisplayName)];
+        var found = await service.ListAsync(new PageRequest { Page = page, PageSize = pageSize }, query);
+        return [.. found.Items];
     }
 
     private async Task<Profile> ProfileAsync(Func<ProfileService, Task<Profile>> action)
