@@ -34,14 +34,24 @@ function NewPassword({ token }: { token: string }): React.JSX.Element {
   );
 }
 
-/** The token arrives in the URL fragment, which servers never see; it is kept in memory only. */
-function useResetToken(): string {
+function tokenFromHash(hash: string): string {
+  return new URLSearchParams(hash.slice(1)).get('token') ?? '';
+}
+
+/** Removes the #fragment from the address bar without adding a history entry. */
+function useClearHash(): void {
   const { hash, pathname } = useLocation();
   const navigate = useNavigate();
-  const [token] = useState(() => new URLSearchParams(hash.slice(1)).get('token') ?? '');
   useEffect(() => {
     if (hash !== '') void navigate(pathname, { replace: true });
   }, [hash, pathname, navigate]);
+}
+
+/** The token arrives in the URL fragment, which servers never see; it is kept in memory only. */
+function useResetToken(): string {
+  const { hash } = useLocation();
+  const [token] = useState(() => tokenFromHash(hash));
+  useClearHash();
   return token;
 }
 
