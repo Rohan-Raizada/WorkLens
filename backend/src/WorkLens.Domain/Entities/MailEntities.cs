@@ -25,3 +25,11 @@ public sealed class PasswordResetToken : EntityBase
     public required DateTime ExpiresUtc { get; init; }
     public DateTime? UsedUtc { get; set; }
 }
+
+/// <summary>Hash of a password the person used before, so it cannot be chosen again (AUTH-04).</summary>
+public sealed class PreviousPassword : EntityBase
+{
+    public required Guid EmployeeId { get; init; }
+    public required string PasswordHash { get; init; }
+    public required DateTime CreatedUtc { get; init; }
+}

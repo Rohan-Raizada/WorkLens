@@ -1,6 +1,6 @@
 import { Alert, Button, Stack } from '@mui/material';
-import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { useAct } from '@/features/work/data';
 import { errorCodeOf } from '@/shared/api/ApiError';
 import { AuthLayout } from '@/shared/components/AuthLayout';
@@ -34,11 +34,22 @@ function NewPassword({ token }: { token: string }): React.JSX.Element {
   );
 }
 
+/** The token arrives in the URL fragment, which servers never see; it is kept in memory only. */
+function useResetToken(): string {
+  const { hash, pathname } = useLocation();
+  const navigate = useNavigate();
+  const [token] = useState(() => new URLSearchParams(hash.slice(1)).get('token') ?? '');
+  useEffect(() => {
+    if (hash !== '') void navigate(pathname, { replace: true });
+  }, [hash, pathname, navigate]);
+  return token;
+}
+
 export function ResetPasswordPage(): React.JSX.Element {
-  const [query] = useSearchParams();
+  const token = useResetToken();
   return (
     <AuthLayout title="Choose a new password" subtitle="The link can be used once.">
-      <NewPassword token={query.get('token') ?? ''} />
+      <NewPassword token={token} />
       <Button component={Link} to={AppRoutes.Login} sx={{ mt: 2 }}>
         Go to sign in
       </Button>

@@ -49,12 +49,12 @@ public sealed class LookupsController(ITaskService tasks, ICurrentUserContext us
 
 [ApiController]
 [Route("api/v1/worklogs")]
-public sealed class WorkLogsController(IWorkLogService logs, ICurrentUserContext user) : CallerController(user)
+public sealed class WorkLogsController(IWorkLogService logs, ICurrentUserContext user, TimeProvider clock) : CallerController(user)
 {
     [HttpGet, HasPermission(P.WorkLogsView)]
     public async Task<IActionResult> ListAsync([FromQuery] DateOnly? from, [FromQuery] DateOnly? to, CancellationToken cancellationToken)
     {
-        var start = from ?? DateOnly.FromDateTime(DateTime.Now);
+        var start = from ?? DateOnly.FromDateTime(clock.GetLocalNow().DateTime);
         return Ok(await logs.RangeAsync(CallerId, start, to ?? start, cancellationToken));
     }
 

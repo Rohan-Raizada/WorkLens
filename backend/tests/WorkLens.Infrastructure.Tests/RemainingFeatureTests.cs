@@ -140,10 +140,11 @@ public sealed class RemainingFeatureTests(TestDatabase database) : IAsyncLifetim
     {
         await Resets().RequestAsync(new ForgotPasswordRequest(TestDatabase.AdminEmail));
         var mail = await _db.Set<EmailMessage>().SingleAsync();
-        var token = Uri.UnescapeDataString(mail.Body.Split("token=")[1].Split('\n')[0]);
+        var token = Uri.UnescapeDataString(mail.Body.Split("#token=")[1].Split('\n')[0]);
         var request = new ResetPasswordRequest(token, $"Zz9!{Guid.NewGuid():N}");
 
         await Resets().ResetAsync(request);
+        await Resets().RequestAsync(new ForgotPasswordRequest(TestDatabase.AdminEmail.ToUpperInvariant()));
         var again = await Should.ThrowAsync<DomainException>(() => Resets().ResetAsync(request));
 
         again.ErrorCode.ShouldBe(ErrorCodes.AuthResetLinkInvalid);

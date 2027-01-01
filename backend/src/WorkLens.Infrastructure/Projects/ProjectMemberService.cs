@@ -131,7 +131,7 @@ public sealed class ProjectMemberService(
     private IQueryable<ProjectMember> CurrentMembers(Guid projectId) =>
         dbContext.ProjectMembers.Where(member => member.ProjectId == projectId && member.LeftOn == null);
 
-    private DateOnly Today() => DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
+    private DateOnly Today() => DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime);
 
     private async Task<Project> LoadForChangeAsync(
         Guid callerId,

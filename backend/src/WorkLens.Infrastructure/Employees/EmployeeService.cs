@@ -4,6 +4,7 @@ using WorkLens.Application.Employees;
 using WorkLens.Application.Security;
 using WorkLens.Domain.Constants;
 using WorkLens.Domain.Entities;
+using WorkLens.Infrastructure.Authentication;
 using WorkLens.Infrastructure.Persistence;
 using WorkLens.Shared;
 using WorkLens.Shared.Paging;
@@ -214,6 +215,7 @@ public sealed class EmployeeService(
 
     private async Task ReplacePasswordAsync(Employee employee, string password, CancellationToken cancellationToken)
     {
+        await PasswordHistory.RememberAsync(dbContext, employee, timeProvider.GetUtcNow().UtcDateTime, cancellationToken);
         employee.PasswordHash = passwordHasher.HashPassword(password);
         employee.MustChangePassword = true;
         employee.FailedLoginCount = 0;

@@ -20,7 +20,8 @@ public static class InfrastructureServiceExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        services.AddSingleton(TimeProvider.System);
+        var zone = TimeZoneInfo.FindSystemTimeZoneById(configuration[AppClock.SettingName] ?? AppClock.DefaultZoneId);
+        services.AddSingleton<TimeProvider>(new AppClock(zone));
         services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
         services.Configure<DatabaseSeedOptions>(seedOptions => BindSeedOptions(configuration, seedOptions));
         services.AddScoped<AuditSaveChangesInterceptor>();

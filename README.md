@@ -2,7 +2,7 @@
 
 Developer work tracking and progress reporting: projects and tasks, daily work logs, time tracking, leave and company events, blockers, timesheets, and role-based reports. Built with .NET 10 and React 19.
 
-**Status:** Phase 0 (foundations). Planning is in `docs/`; the feature tracker is `WorkLens-Feature-Tracker.xlsx`.
+**Status:** first release, a working subset of the planned features (accounts and roles, projects, tasks, work logs, timesheets, leave, events, blockers, reports). Planning is in `docs/`; the feature tracker is `WorkLens-Feature-Tracker.xlsx`.
 
 ## Start here
 

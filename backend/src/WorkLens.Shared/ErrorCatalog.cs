@@ -55,6 +55,7 @@ public static class ErrorCatalog
             new() { Code = ErrorCodes.AuthCurrentPasswordInvalid, HttpStatus = StatusBadRequest, Title = "Current password is wrong", TypeSlug = "current-password-invalid", Detail = "The current password is not correct." },
             new() { Code = ErrorCodes.AuthPasswordPolicyViolation, HttpStatus = StatusBadRequest, Title = "Password not accepted", TypeSlug = "password-policy", Detail = "The new password does not meet the password rules." },
             new() { Code = ErrorCodes.AuthPasswordUnchanged, HttpStatus = StatusBadRequest, Title = "Password unchanged", TypeSlug = "password-unchanged", Detail = "The new password must differ from the current one." },
+            new() { Code = ErrorCodes.AuthPasswordReused, HttpStatus = StatusBadRequest, Title = "Password used before", TypeSlug = "password-reused", Detail = "Choose a password you have not used recently." },
             new() { Code = ErrorCodes.AuthRateLimited, HttpStatus = StatusTooManyRequests, Title = "Too many attempts", TypeSlug = "rate-limited", Detail = "Too many attempts. Please wait before trying again." },
             new() { Code = ErrorCodes.RoleNotFound, HttpStatus = StatusNotFound, Title = "Role not found", TypeSlug = "role-not-found", Detail = "The role does not exist." },
             new() { Code = ErrorCodes.RoleNameDuplicate, HttpStatus = StatusBadRequest, Title = "Role name taken", TypeSlug = "role-name-duplicate", Detail = "Another role already has this name." },

@@ -3,6 +3,7 @@ using WorkLens.Application.Employees;
 using WorkLens.Application.Security;
 using WorkLens.Domain.Constants;
 using WorkLens.Domain.Entities;
+using WorkLens.Infrastructure.Authentication;
 using WorkLens.Infrastructure.Persistence;
 using WorkLens.Shared;
 
@@ -131,6 +132,7 @@ public sealed class EmployeeLifecycleService(
         var password = TemporaryPassword.Generate();
         employee.IsActive = true;
         employee.LastWorkingDate = null;
+        await PasswordHistory.RememberAsync(dbContext, employee, timeProvider.GetUtcNow().UtcDateTime, cancellationToken);
         employee.PasswordHash = passwordHasher.HashPassword(password);
         employee.MustChangePassword = true;
         employee.FailedLoginCount = 0;

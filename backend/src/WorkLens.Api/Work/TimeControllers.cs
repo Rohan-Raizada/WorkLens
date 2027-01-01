@@ -12,7 +12,7 @@ namespace WorkLens.Api.Work;
 
 [ApiController]
 [Route("api/v1/leave")]
-public sealed class LeaveController(ILeaveService leave, ICurrentUserContext user) : CallerController(user)
+public sealed class LeaveController(ILeaveService leave, ICurrentUserContext user, TimeProvider clock) : CallerController(user)
 {
     [HttpGet, HasPermission(P.LeavesApply)]
     public async Task<IActionResult> MineAsync(CancellationToken cancellationToken) => Ok(await leave.ListAsync(CallerId, team: false, cancellationToken));
@@ -24,7 +24,7 @@ public sealed class LeaveController(ILeaveService leave, ICurrentUserContext use
     public async Task<IActionResult> PolicyAsync(CancellationToken cancellationToken) => Ok(await leave.PolicyAsync(CallerId, cancellationToken));
 
     [HttpGet("balances"), HasPermission(P.LeavesApply)]
-    public async Task<IActionResult> BalancesAsync([FromQuery] int? year, CancellationToken cancellationToken) => Ok(await leave.BalancesAsync(CallerId, year ?? DateTime.Now.Year, cancellationToken));
+    public async Task<IActionResult> BalancesAsync([FromQuery] int? year, CancellationToken cancellationToken) => Ok(await leave.BalancesAsync(CallerId, year ?? clock.GetLocalNow().Year, cancellationToken));
 
     [HttpPost, HasPermission(P.LeavesApply)]
     public async Task<IActionResult> ApplyAsync([FromBody] LeaveInput input, CancellationToken cancellationToken)
@@ -70,11 +70,11 @@ public sealed class LeaveController(ILeaveService leave, ICurrentUserContext use
 
 [ApiController]
 [Route("api/v1/timesheets")]
-public sealed class TimesheetsController(ITimesheetService timesheets, ICurrentUserContext user) : CallerController(user)
+public sealed class TimesheetsController(ITimesheetService timesheets, ICurrentUserContext user, TimeProvider clock) : CallerController(user)
 {
     [HttpGet, HasPermission(P.TimesheetsSubmit)]
     public async Task<IActionResult> WeekAsync([FromQuery] DateOnly? date, CancellationToken cancellationToken) =>
-        Ok(await timesheets.WeekAsync(CallerId, date ?? DateOnly.FromDateTime(DateTime.Now), cancellationToken));
+        Ok(await timesheets.WeekAsync(CallerId, date ?? DateOnly.FromDateTime(clock.GetLocalNow().DateTime), cancellationToken));
 
     [HttpGet("team"), HasPermission(P.TimesheetsApprove)]
     public async Task<IActionResult> QueueAsync(CancellationToken cancellationToken) => Ok(await timesheets.QueueAsync(CallerId, cancellationToken));
@@ -82,7 +82,7 @@ public sealed class TimesheetsController(ITimesheetService timesheets, ICurrentU
     [HttpPost("submit"), HasPermission(P.TimesheetsSubmit)]
     public async Task<IActionResult> SubmitAsync([FromQuery] DateOnly? date, CancellationToken cancellationToken)
     {
-        await timesheets.SubmitAsync(CallerId, date ?? DateOnly.FromDateTime(DateTime.Now), cancellationToken);
+        await timesheets.SubmitAsync(CallerId, date ?? DateOnly.FromDateTime(clock.GetLocalNow().DateTime), cancellationToken);
         return NoContent();
     }
 
@@ -149,16 +149,16 @@ public sealed class EventsController(IEventService events, ICurrentUserContext u
 
 [ApiController]
 [Route("api/v1/reports")]
-public sealed class ReportsController(IReportService reports, ICurrentUserContext user) : CallerController(user)
+public sealed class ReportsController(IReportService reports, ICurrentUserContext user, TimeProvider clock) : CallerController(user)
 {
     [HttpGet("{kind}"), HasPermission(P.ReportsViewSelf)]
     public async Task<IActionResult> RunAsync(string kind, [FromQuery] DateOnly? from, [FromQuery] DateOnly? to, CancellationToken cancellationToken) =>
-        Ok(await reports.RunAsync(CallerId, kind, from ?? MonthStart(), to ?? DateOnly.FromDateTime(DateTime.Now), cancellationToken));
+        Ok(await reports.RunAsync(CallerId, kind, from ?? MonthStart(), to ?? Today(), cancellationToken));
 
     [HttpGet("{kind}/csv"), HasPermission(P.ReportsExport)]
     public async Task<IActionResult> ExportAsync(string kind, [FromQuery] DateOnly? from, [FromQuery] DateOnly? to, CancellationToken cancellationToken)
     {
-        var table = await reports.RunAsync(CallerId, kind, from ?? MonthStart(), to ?? DateOnly.FromDateTime(DateTime.Now), cancellationToken);
+        var table = await reports.RunAsync(CallerId, kind, from ?? MonthStart(), to ?? Today(), cancellationToken);
         var csv = new StringBuilder();
         foreach (var row in table.Rows.Prepend(table.Columns))
         {
@@ -168,7 +168,9 @@ public sealed class ReportsController(IReportService reports, ICurrentUserContex
         return File([.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(csv.ToString())], "text/csv", $"{kind}-report.csv");
     }
 
-    private static DateOnly MonthStart() => new(DateTime.Now.Year, DateTime.Now.Month, 1);
+    private DateOnly Today() => DateOnly.FromDateTime(clock.GetLocalNow().DateTime);
+
+    private DateOnly MonthStart() => new(Today().Year, Today().Month, 1);
 
     /// <summary>Quotes every cell, and defuses text a spreadsheet would run as a formula.</summary>
     private static string Cell(string value)

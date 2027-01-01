@@ -24,7 +24,7 @@ public sealed class PasswordResetService(
 
     public async Task RequestAsync(ForgotPasswordRequest request, CancellationToken cancellationToken = default)
     {
-        var address = (request.Email ?? string.Empty).Trim();
+        var address = LoginInputValidator.NormalizeEmail(request.Email ?? string.Empty);
         var employee = await db.Employees.SingleOrDefaultAsync(person => person.Email == address && person.IsActive, cancellationToken);
         var now = clock.GetUtcNow().UtcDateTime;
         var since = now - BetweenMails;
@@ -42,7 +42,7 @@ public sealed class PasswordResetService(
             ExpiresUtc = now + Lifetime,
         });
         mail.Add(employee.Email, "WorkLens: reset your password",
-            $"Choose a new password within {Lifetime.TotalMinutes:0} minutes:\n\n{email.Value.AppUrl}/reset-password?token={Uri.EscapeDataString(raw)}\n\nIf you did not ask for this, ignore this mail.");
+            $"Choose a new password within {Lifetime.TotalMinutes:0} minutes:\n\n{email.Value.AppUrl}/reset-password#token={Uri.EscapeDataString(raw)}\n\nIf you did not ask for this, ignore this mail.");
         await db.SaveChangesAsync(cancellationToken);
     }
 
@@ -65,6 +65,8 @@ public sealed class PasswordResetService(
             throw DomainException.PasswordPolicy("newPassword", violations);
         }
 
+        await PasswordHistory.EnsureUnusedAsync(db, passwordHasher, employee, password, cancellationToken);
+        await PasswordHistory.RememberAsync(db, employee, now, cancellationToken);
         employee.PasswordHash = passwordHasher.HashPassword(password);
         employee.MustChangePassword = false;
         employee.FailedLoginCount = 0;
