@@ -44,5 +44,6 @@ internal static class WorkRules
     public static async Task<Dictionary<Guid, string>> NamesAsync(WorkLensDbContext db, CancellationToken cancellationToken) =>
         await db.Employees.AsNoTracking().ToDictionaryAsync(employee => employee.Id, employee => employee.DisplayName, cancellationToken);
 
+    /// <summary>The date in the application's time zone.</summary>
     public static DateOnly Today(TimeProvider clock) => DateOnly.FromDateTime(clock.GetLocalNow().DateTime);
 }

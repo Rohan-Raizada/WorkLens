@@ -41,6 +41,8 @@ public sealed class PasswordChangeService(
 
         var rules = PasswordRules.From(await settings.ValuesAsync(cancellationToken));
         EnsureAcceptable(request, employee, rules);
+        await PasswordHistory.EnsureUnusedAsync(dbContext, passwordHasher, employee, request.NewPassword, cancellationToken);
+        await PasswordHistory.RememberAsync(dbContext, employee, nowUtc, cancellationToken);
         ApplyNewPassword(employee, request.NewPassword);
         await RevokeAllSessionsAsync(employee.Id, nowUtc, cancellationToken);
         return await StartSessionAsync(employee, nowUtc, cancellationToken);

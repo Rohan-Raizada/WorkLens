@@ -29,6 +29,7 @@ public static class ErrorCodes
     public const string AuthCurrentPasswordInvalid = "AUTH_CURRENT_PASSWORD_INVALID";
     public const string AuthPasswordPolicyViolation = "AUTH_PASSWORD_POLICY_VIOLATION";
     public const string AuthPasswordUnchanged = "AUTH_PASSWORD_UNCHANGED";
+    public const string AuthPasswordReused = "AUTH_PASSWORD_REUSED";
     public const string AuthRateLimited = "AUTH_RATE_LIMITED";
     public const string EmpEmailDuplicate = "EMP_EMAIL_DUPLICATE";
     public const string EmpRoleInvalid = "EMP_ROLE_INVALID";

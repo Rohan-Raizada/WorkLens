@@ -5,6 +5,7 @@ export const ErrorCodes = {
   RefreshRace: 'AUTH_REFRESH_RACE',
   CurrentPasswordInvalid: 'AUTH_CURRENT_PASSWORD_INVALID',
   PasswordUnchanged: 'AUTH_PASSWORD_UNCHANGED',
+  PasswordReused: 'AUTH_PASSWORD_REUSED',
   PasswordPolicyViolation: 'AUTH_PASSWORD_POLICY_VIOLATION',
   RateLimited: 'AUTH_RATE_LIMITED',
   ValidationFailed: 'VALIDATION_FAILED',

@@ -59,6 +59,7 @@ const errorMessages: Record<string, string> = {
   [ErrorCodes.InvalidCredentials]: 'Email or password is incorrect, or the account is unavailable.',
   [ErrorCodes.CurrentPasswordInvalid]: 'The current password is not correct.',
   [ErrorCodes.PasswordUnchanged]: 'The new password must differ from the current one.',
+  [ErrorCodes.PasswordReused]: 'Choose a password you have not used recently.',
   [ErrorCodes.PasswordPolicyViolation]: 'The new password does not meet the password rules.',
   [ErrorCodes.RateLimited]: 'Too many attempts. Please wait before trying again.',
   [ErrorCodes.ConcurrencyConflict]: 'Somebody else changed this. Reload to see their version.',

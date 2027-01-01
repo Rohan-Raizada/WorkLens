@@ -72,6 +72,32 @@ public class PasswordChangeTests(TestDatabase database)
         (await context.RefreshTokens.AnyAsync(t => t.EmployeeId == employeeId && t.RevokedUtc == null)).ShouldBeFalse();
     }
 
+    /// <summary>AUTH-S57: the last five passwords are refused; the sixth oldest is accepted again.</summary>
+    [Fact]
+    [Trait("Scenario", "AUTH-S57")]
+    public async Task Change_GivenAnEarlierPassword_RefusesOnlyTheLastFive()
+    {
+        var employeeId = await AddEmployeeAsync("history@worklens.test");
+        var current = Temporary;
+        for (var number = 1; number <= 4; number++)
+        {
+            current = await MoveToAsync(employeeId, current, $"Fresh-Secret-{number}00?");
+        }
+
+        var reused = await Should.ThrowAsync<DomainException>(() => MoveToAsync(employeeId, current, Temporary));
+        reused.ErrorCode.ShouldBe(ErrorCodes.AuthPasswordReused);
+
+        current = await MoveToAsync(employeeId, current, "Fresh-Secret-500?");
+        await MoveToAsync(employeeId, current, Temporary);
+    }
+
+    private async Task<string> MoveToAsync(Guid employeeId, string from, string to)
+    {
+        var outcome = await ChangeAsync(employeeId, new(from, to), new CapturingTokenGenerator());
+        outcome.IsSuccess.ShouldBeTrue();
+        return to;
+    }
+
     private async Task<Result<SessionTokenOutcome<RefreshResponse>>> ChangeAsync(
         Guid employeeId,
         ChangePasswordRequest request,

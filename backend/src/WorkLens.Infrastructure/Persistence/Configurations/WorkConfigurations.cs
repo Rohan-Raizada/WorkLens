@@ -183,6 +183,18 @@ internal sealed class PasswordResetTokenConfiguration : IEntityTypeConfiguration
     }
 }
 
+internal sealed class PreviousPasswordConfiguration : IEntityTypeConfiguration<PreviousPassword>
+{
+    public void Configure(EntityTypeBuilder<PreviousPassword> builder)
+    {
+        builder.ToTable("PreviousPasswords");
+        builder.HasKey(entry => entry.Id);
+        builder.Property(entry => entry.Id).ValueGeneratedNever();
+        builder.Property(entry => entry.PasswordHash).HasMaxLength(512);
+        builder.HasIndex(entry => entry.EmployeeId);
+    }
+}
+
 internal sealed class TimesheetCorrectionConfiguration : IEntityTypeConfiguration<TimesheetCorrection>
 {
     public void Configure(EntityTypeBuilder<TimesheetCorrection> builder)
