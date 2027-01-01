@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using WorkLens.Application.Employees;
 using WorkLens.Application.Security;
 using WorkLens.Application.Teams;
 using WorkLens.Domain.Entities;
@@ -10,6 +11,7 @@ using WorkLens.Infrastructure.Employees;
 using WorkLens.Infrastructure.Persistence;
 using WorkLens.Infrastructure.Teams;
 using WorkLens.Shared;
+using WorkLens.Shared.Paging;
 
 namespace WorkLens.Infrastructure.Tests;
 
@@ -139,6 +141,51 @@ public class TeamServiceTests(TestDatabase database) : IAsyncLifetime
 
         failure.ErrorCode.ShouldBe(ErrorCodes.ConcurrencyConflict);
     }
+
+    /// <summary>EMP-S75: a renamed team keeps its ID, and people are shown with its current name.</summary>
+    [Fact]
+    [Trait("Scenario", "EMP-S75")]
+    public async Task Rename_KeepsTheIdAndShowsTheNewName()
+    {
+        var person = await PersonAsync();
+        var team = await CreateAsync("Before", person);
+
+        var renamed = await TeamsAsync(service => service.UpdateAsync(team.Id, team.Version, new("After", null, person, true)));
+
+        renamed.Id.ShouldBe(team.Id);
+        (await ListedAsync([person])).Single().TeamNames.ShouldBe(["After"]);
+    }
+
+    /// <summary>EMP-S76: members added to a team are in its lead's view at once.</summary>
+    [Fact]
+    [Trait("Scenario", "EMP-S76")]
+    public async Task AddingMembers_PutsThemInTheLeadsEmployeeList()
+    {
+        var lead = await PersonAsync();
+        var joiner = await PersonAsync();
+        var team = await CreateAsync("Core", lead);
+        var before = await VisibleAsync(lead);
+
+        await MembersAsync(service => service.AddAsync(team.Id, new MembersInput([joiner])));
+
+        before.ShouldNotContain(joiner);
+        (await ListedAsync(await VisibleAsync(lead))).Select(row => row.Id).ShouldBe([lead, joiner], ignoreOrder: true);
+    }
+
+    private Task<IReadOnlyList<Guid>> VisibleAsync(Guid callerId) => RunAsync(async (context, _) =>
+    {
+        using var cache = new MemoryCache(new MemoryCacheOptions());
+        var scope = new EmployeeScope(context, new PermissionLookup(context, cache, Options.Create(new AuthOptions())));
+        return (await scope.VisibleIdsAsync(callerId))!;
+    });
+
+    private Task<IReadOnlyList<EmployeeSummary>> ListedAsync(IReadOnlyList<Guid> visible) => RunAsync(async (context, access) =>
+    {
+        await using var scope = database.CreateScope();
+        var service = new EmployeeService(context, access, scope.ServiceProvider.GetRequiredService<IPasswordHasher>(), TimeProvider.System);
+        var page = await service.ListAsync(new PageRequest { Page = 1, PageSize = 25 }, new EmployeeQuery() with { VisibleIds = visible });
+        return page.Items;
+    });
 
     /// <summary>A deactivated employee leaves their team and stops being its lead.</summary>
     [Fact]
