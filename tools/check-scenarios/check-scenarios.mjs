@@ -46,7 +46,11 @@ function scanTests() {
 }
 
 function readDoneFeatures() {
-  return existsSync(DONE_FILE) ? JSON.parse(readFileSync(DONE_FILE, 'utf8')).features ?? [] : [];
+  if (!existsSync(DONE_FILE)) return [];
+  const listed = JSON.parse(readFileSync(DONE_FILE, 'utf8')).fullyTestedFeatures;
+  // A renamed or missing key must fail, not silently check nothing.
+  if (!Array.isArray(listed)) throw new Error('done-features.json needs a "fullyTestedFeatures" list');
+  return listed.map((feature) => feature.id);
 }
 
 function printSummary(label, summary) {

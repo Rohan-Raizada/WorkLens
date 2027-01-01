@@ -37,7 +37,7 @@ This is the rule file. It is short on purpose. If a rule here conflicts with ano
    - C#: `[Fact(Skip = "PENDING")]`
    - TypeScript: `it.skip('TSK-S73: ... PENDING', ...)` or `it.todo('TSK-S73: ...')`
    Any other skip is a hook failure. Pending is allowed on a feature branch and in `dev`/`main` only for features not yet declared done.
-3. **A feature is done** only when `tools/check-scenarios` reports zero PENDING and zero MISSING for it (the feature is then added to `tools/check-scenarios/done-features.json`, and CI enforces it forever after).
+3. **A feature is done** only when `tools/check-scenarios` reports zero PENDING and zero MISSING for it (the feature is then added, with its ID and name, to `fullyTestedFeatures` in `tools/check-scenarios/done-features.json`, and CI enforces it forever after).
 4. **Layer by scenario.** Use the layer in the spec table. Pure rules and calculators are unit tests with no IO. Anything about SQL, filters, concurrency or permissions through the pipeline is an integration test. Screens are component tests. Only the named journeys are E2E.
 5. **Test quality:** one behaviour per test, Arrange/Act/Assert, no logic in tests, `Method_Condition_ExpectedResult` names, builders for data, `FakeClock` for time, no real network, no sleeping. A test must fail when the behaviour is removed (check once by breaking the code).
 6. **Boundaries are scenarios too:** 0, 1, max, max+1, empty, null, unicode, DST, year end, leap day. If the spec lacks one you think of, add the scenario row to the spec in the same PR.

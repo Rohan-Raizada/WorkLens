@@ -1,1 +1,16 @@
-{ "features": ["PLT-02", "EMP-05"] }
+{
+  "about": "Only fullyTestedFeatures is checked: every spec scenario of those has a passing test, and CI fails if one loses it. Add a feature there only when it is fully tested. nearlyComplete is for information and is not checked: one to three scenarios of each still need code. For every other feature, see the 'First release' column in docs/03-feature-catalog-and-permission-matrix.md.",
+  "fullyTestedFeatures": [
+    { "id": "PLT-02", "name": "Error handling" },
+    { "id": "EMP-05", "name": "Teams" }
+  ],
+  "nearlyComplete": [
+    { "id": "AUTH-01", "name": "Email and password login, JWT access token" },
+    { "id": "AUTH-04", "name": "Change password; forced change on first login" },
+    { "id": "AUTH-05", "name": "Account lockout and login throttling" },
+    { "id": "EMP-01", "name": "Employee directory: search, filter, sort, paginate" },
+    { "id": "CFG-06", "name": "Blocker types (data, not an enum)" },
+    { "id": "PLT-05", "name": "Generic paging, sorting and filtering (specification pattern)" },
+    { "id": "PLT-11", "name": "Health checks (liveness and readiness)" }
+  ]
+}
