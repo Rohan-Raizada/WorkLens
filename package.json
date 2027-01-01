@@ -1,0 +1,16 @@
+{
+  "name": "worklens",
+  "private": true,
+  "version": "0.0.0",
+  "description": "WorkLens repository tooling (hooks, verification, scenario traceability). App code lives in backend/ and frontend/.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "verify": "node scripts/verify.mjs --stage=pre-commit --all",
+    "verify:full": "node scripts/verify.mjs --stage=pre-push",
+    "check:scenarios": "node tools/check-scenarios/check-scenarios.mjs",
+    "check:scenarios:matrix": "node tools/check-scenarios/check-scenarios.mjs --matrix",
+    "test:tools": "node --test tools/check-scenarios/scenario-parsing.test.mjs"
+  }
+}
